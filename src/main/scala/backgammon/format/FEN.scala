@@ -18,6 +18,14 @@ final case class FEN(value: String) extends AnyVal {
 
   def player2Score: Int = intFromFen(5).getOrElse(0)
 
+  def matchTarget: Int = intFromFen(7).getOrElse(1)
+
+  def p1MatchPoints: Int = intFromFen(8).getOrElse(0)
+
+  def p2MatchPoints: Int = intFromFen(9).getOrElse(0)
+
+  def isCrawford: Boolean = value.split(' ').lift(10).contains("C")
+
   def fullMove: Option[Int] = intFromFen(FEN.fullMoveIndex)
 
   def ply: Option[Int] =
@@ -106,12 +114,12 @@ final case class FEN(value: String) extends AnyVal {
     else fen
   }
 
-  def initialiseCube: FEN = FEN(
-    value.split(' ').updated(6, "0").mkString(" ")
+  def initialiseCube(target: Int = 1): FEN = FEN(
+    value.split(' ').updated(6, "0").updated(7, target.toString).mkString(" ")
   )
 
   def withoutCube: FEN = FEN(
-    (value.split(' ').dropRight(2) ++ value.split(' ').takeRight(1)).mkString(" ")
+    (value.split(' ').take(6) ++ value.split(' ').drop(7)).mkString(" ")
   )
 
   def initial = value == Forsyth.initial.value
@@ -122,7 +130,7 @@ object FEN {
 
   def clean(source: String): FEN = FEN(source.replace("_", " ").trim)
 
-  def fullMoveIndex: Int = 7
+  def fullMoveIndex: Int = 11
 
   // val cubeDataR  = s"^([0-6])([WwBb])$$".r
   val cubeOwnedR  = s"^([0-6])([WB])$$".r

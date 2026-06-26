@@ -4,7 +4,7 @@ import cats.implicits._
 import scala.math.log
 import scalalib.extensions.*
 
-import strategygames.{ Player, Score }
+import strategygames.{ MultiPointState, Player, Score }
 import strategygames.backgammon._
 import strategygames.backgammon.variant.Variant
 
@@ -13,7 +13,7 @@ import strategygames.backgammon.variant.Variant
   */
 object Forsyth {
 
-  val initial = FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1")
+  val initial = FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 - 1")
 
   def <<@(variant: Variant, fen: FEN): Option[Situation] = {
     Some(
@@ -37,6 +37,14 @@ object Forsyth {
             .filter(_.nonEmpty)
             .map(Uci.DiceRoll(_)),
           score = Score(fen.player1Score, fen.player2Score),
+          multiPointState = {
+            val target = fen.matchTarget
+            val p1mp   = fen.p1MatchPoints
+            val p2mp   = fen.p2MatchPoints
+            if (target > 1 || p1mp > 0 || p2mp > 0)
+              Some(MultiPointState(target, p1mp, p2mp, fen.isCrawford))
+            else None
+          },
           // seems like we might be using History.halfMoveClock incorrectly
           halfMoveClock = fen.fullMove.getOrElse(0)
         )
@@ -77,12 +85,13 @@ object Forsyth {
     }
 
   def >>(game: Game): FEN = {
-    val boardFen = exportBoard(game.situation.board)
-    val player   = game.situation.player.fold('w', 'b')
-    val scoreStr = game.situation.board.history.score.fenStr
-    val cube     = cubePart(game.situation.board.cubeData)
-    val moves    = game.fullTurnCount
-    FEN(s"${boardFen} ${player} ${scoreStr} ${cube} ${moves}")
+    val boardFen  = exportBoard(game.situation.board)
+    val player    = game.situation.player.fold('w', 'b')
+    val scoreStr  = game.situation.board.history.score.fenStr
+    val cube      = cubePart(game.situation.board.cubeData)
+    val matchStr  = matchPart(game.situation.board.history.multiPointState)
+    val moves     = game.fullTurnCount
+    FEN(s"${boardFen} ${player} ${scoreStr} ${cube} ${matchStr} ${moves}")
   }
 
   def exportBoard(board: Board): String =
@@ -132,6 +141,13 @@ object Forsyth {
             .map(p => if (cubeData.underOffer) p.letter else p.letter.toUpper)
             .getOrElse("")}${if (cubeData.rejected) "x" else ""}"
       case _              => "-"
+    }
+
+  def matchPart(mps: Option[MultiPointState]): String =
+    mps match {
+      case Some(mps) =>
+        s"${mps.target} ${mps.p1Points} ${mps.p2Points} ${if (mps.isCrawford) "C" else "-"}"
+      case None      => "1 0 0 -"
     }
 
   def boardAndPlayer(situation: Situation): String =

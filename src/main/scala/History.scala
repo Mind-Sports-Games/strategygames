@@ -20,7 +20,7 @@ case class Score(p1: Int = 0, p2: Int = 0) {
 
 }
 
-case class MultiPointState(target: Int, p1Points: Int = 0, p2Points: Int = 0)
+case class MultiPointState(target: Int, p1Points: Int = 0, p2Points: Int = 0, isCrawford: Boolean = false)
 
 sealed abstract class History(
     val lastTurn: List[Uci] = List.empty,

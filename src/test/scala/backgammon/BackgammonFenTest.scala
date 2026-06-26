@@ -144,7 +144,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
       )
       playActionStrs(actionStrs) .toOption must beSome.like { case g =>
         val fen = Forsyth.>>(g)
-        fen === FEN("5S,3,3s,1,4s,3,1S,1S/5s,3,2S,1,5S,2,1s,1,1s[1S,1s] 1 2 w 0 0 - 2")
+        fen === FEN("5S,3,3s,1,4s,3,1S,1S/5s,3,2S,1,5S,2,1s,1,1s[1S,1s] 1 2 w 0 0 - 1 0 0 - 2")
         fen.pocketData.map(_.pockets(Player.P1).roles.size) === Some(1)
         fen.pocketData.map(_.pockets(Player.P2).roles.size) === Some(1)
       }
@@ -501,7 +501,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
 
   // cube fen tests
   "Starting fen with a cube" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 0 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 0 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -522,7 +522,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an initial cube offer from white" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 0w 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 0w 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -542,7 +542,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an initial cube offer from black" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 0b 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 0b 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -562,7 +562,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an accepted cube offer from white" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1W 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1W 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -582,7 +582,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an accepted cube offer from black" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1B 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1B 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -602,7 +602,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an initial cube offer from white" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 1w 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 1w 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -622,7 +622,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an initial cube offer from black" should {
-    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1b 1"
+    val fenStr = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1b 1 0 0 - 1"
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
@@ -642,7 +642,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Fen with an rejected cube offer" should {
-    val fenStr    = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1bx 1"
+    val fenStr    = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 1bx 1 0 0 - 1"
     val fen       = FEN(fenStr)
     val board     = Board(
       fen.pieces,
