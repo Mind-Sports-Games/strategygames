@@ -139,7 +139,11 @@ object Board {
   def apply(pieces: Iterable[(Pos, (Piece, Int))], variant: Variant): Board =
     Board(pieces.toMap, History(), variant, Some(PocketData.init))
 
-  def init(variant: Variant): Board = Board(variant.pieces, variant)
+  // A fresh board is the start of the first point, so isFirstRollOfPoint is true
+  // until the opening dice roll (cleared by DiceRoll.finalizeAfter). This keeps
+  // Board.init consistent with the F pointState in the variants' initial FENs.
+  def init(variant: Variant): Board =
+    Board(variant.pieces, History(isFirstRollOfPoint = true), variant, Some(PocketData.init))
 
   sealed abstract class BoardSize(
       val width: Int,

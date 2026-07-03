@@ -16,7 +16,9 @@ case class DiceRoll(
 
   def finalizeAfter: Board = after updateHistory { h =>
     h.copy(
-      currentTurn = h.currentTurn :+ toUci
+      currentTurn = h.currentTurn :+ toUci,
+      // the first roll of a point has happened, so the start-of-point constraint lifts
+      isFirstRollOfPoint = false
     )
   }
 

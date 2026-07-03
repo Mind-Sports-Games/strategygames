@@ -77,12 +77,34 @@ class BackgammonMatchFenTest extends BackgammonTest with ValidatedMatchers {
 
   // ── Forsyth.>> emits the correct pointState character ────────────────────
 
-  "Forsyth.>> emits '-' when no constraints" should {
+  "Forsyth.>> emits 'F' for a fresh board (first roll of the first point)" should {
     val sit = Situation(Board.init(Variant.default), strategygames.Player.P1)
+    "isFirstRollOfPoint is true, isCrawford false" in {
+      val emitted = Forsyth.>>(sit)
+      emitted.isCrawford === false
+      emitted.isFirstRollOfPoint === true
+    }
+  }
+
+  "Forsyth.>> emits '-' when no constraints (past the first roll)" should {
+    val hist  = History(isFirstRollOfPoint = false)
+    val board = Board.init(Variant.default).copy(history = hist)
+    val sit   = Situation(board, strategygames.Player.P1)
     "pointState is '-'" in {
       val emitted = Forsyth.>>(sit)
       emitted.isCrawford === false
       emitted.isFirstRollOfPoint === false
+    }
+  }
+
+  "the opening dice roll clears isFirstRollOfPoint" should {
+    val sit = Situation(Board.init(Variant.default), strategygames.Player.P1)
+    val dr  = Variant.default.validDiceRolls(sit).head
+    "isFirstRollOfPoint is false after the roll" in {
+      dr.situationAfter.board.history.isFirstRollOfPoint === false
+    }
+    "and the emitted FEN pointState is no longer 'F'" in {
+      Forsyth.>>(dr.situationAfter).isFirstRollOfPoint === false
     }
   }
 
@@ -164,11 +186,11 @@ class BackgammonMatchFenTest extends BackgammonTest with ValidatedMatchers {
     val cubed = Backgammon.initialFen.initialiseCube(7)
     "cube field is 0" in { cubed.cubeData === Some(CubeData.init) }
     "matchTarget is 7" in { cubed.matchTarget === 7 }
-    "match points unchanged" in {
+    "match points unchanged, first-roll flag preserved from initial FEN" in {
       cubed.p1MatchPoints === 0
       cubed.p2MatchPoints === 0
       cubed.isCrawford === false
-      cubed.isFirstRollOfPoint === false
+      cubed.isFirstRollOfPoint === true
     }
   }
 
