@@ -505,7 +505,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -526,7 +526,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -546,7 +546,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -566,7 +566,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -586,7 +586,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -606,7 +606,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -626,7 +626,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen    = FEN(fenStr)
     val board  = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
@@ -646,7 +646,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
     val fen       = FEN(fenStr)
     val board     = Board(
       fen.pieces,
-      History(),
+      History(isFirstRollOfPoint = false),
       variant.Backgammon,
       fen.pocketData,
       fen.unusedDice,
