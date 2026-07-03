@@ -620,17 +620,20 @@ abstract class Variant private[variant] (
       else Player.fromName("p2")
     } else None
 
+  private def cubeValue(board: Board): Int = board.cubeData.map(_.value).getOrElse(1)
+
   // situation.player is the loser's perspective at game end: the game-ending Lift has
   // playerAfter = !player, so situation.player is the player who just lost the point.
-  // Cube drop is handled first because a dropped cube ends the game before any bear-off.
-  def pointValue(situation: Situation): Int = {
-    val cubeValue = situation.board.cubeData.map(_.value).getOrElse(1)
-    if (cubeRejected(situation.board)) cubeValue
-    else if (!situation.board.racePosition) cubeValue * 3
-    else if (backgammonPosition(situation, situation.player)) cubeValue * 3
-    else if (gammonPosition(situation, situation.player)) cubeValue * 2
-    else cubeValue
-  }
+  // Cube drop is handled first (a dropped cube ends the game before any bear-off). A loser
+  // still in contact (!racePosition) or with a checker in the opponent's home scores a
+  // backgammon; both paths give cubeValue * 3, so either classification of a finished
+  // position yields the same value.
+  def pointValue(situation: Situation): Int =
+    if (cubeRejected(situation.board)) cubeValue(situation.board)
+    else if (!situation.board.racePosition) cubeValue(situation.board) * 3
+    else if (backgammonPosition(situation, situation.player)) cubeValue(situation.board) * 3
+    else if (gammonPosition(situation, situation.player)) cubeValue(situation.board) * 2
+    else cubeValue(situation.board)
 
   // need to count pieces in pockets so just look at score
   def materialImbalance(board: Board): Int = board.history.score.p2 - board.history.score.p1

@@ -8,11 +8,12 @@ import strategygames.backgammon.variant.{ Backgammon, Hyper, Variant }
 
 class BackgammonPointValueTest extends BackgammonTest with ValidatedMatchers {
 
-  // Build a board where P1 is the winner (high score) and P2 the loser. `pointValue` is
-  // evaluated from the loser's perspective, so all tests query Situation(_, P2).pointValue.
-  // The winner has borne everything off; unless the loser still has a checker on the bar
-  // there is no contact left (a race position), so the single/gammon/backgammon split
-  // reduces to the loser's own state (score, bar, and pieces in the opponent's home).
+  // Build a board where P1 has won the point (borne off every checker) and P2 is the loser.
+  // pointValue is scored from the loser's perspective, so all tests query
+  // Situation(_, P2).pointValue. Once the point is complete it depends only on the loser's
+  // own state: whether they have borne any checker off (single), and if not, whether a
+  // checker is stuck on the bar or in the opponent's home (backgammon) rather than safely
+  // home (gammon).
   private def board(fenStr: String, p1Score: Int, p2Score: Int, variant: Variant): Board = {
     val fen = FEN(fenStr)
     Board(
