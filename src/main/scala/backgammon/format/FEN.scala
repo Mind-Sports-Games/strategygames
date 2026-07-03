@@ -9,16 +9,28 @@ import scala.math.pow
 //
 //  Idx  Field            Values          Description
 //  ───────────────────────────────────────────────────────────────────────────
-//   0   board            5S,3,...[...]   Piece layout: two rows separated by '/'.
+//   0   board            5S,3,...[...]  Piece layout: two rows separated by '/'.
 //                                        Each token is either a plain count (empty
 //                                        points) or NS/Ns where N is stack size and
 //                                        S/s is P1/P2. The [...] suffix lists bar
 //                                        pieces in the same NS/Ns notation.
-//   1   unusedDice       3/5 | -         Remaining dice for this turn; '-' if none
-//   2   usedDice         1 | -           Dice already consumed this turn; '-' if none
-//   3   activePlayer     w | b           w = P1 to move, b = P2 to move
-//   4   p1GameScore      0..15           Pieces P1 has borne off in the current point
-//   5   p2GameScore      0..15           Pieces P2 has borne off in the current point
+//                                        The board is two rows separated by '/'.
+//                                        Tokens map to Pos indices as follows,
+//                                        reading each row left → right:
+//                                        - row BEFORE '/' → points 12 → 23 (ascending)
+//                                        - row AFTER  '/' → points 11 →  0 (descending,
+//                                          i.e. reversed)
+//                                        So each row's RIGHT-hand end is a home board:
+//                                        P1's home is points 0–5 (bottom-right, after
+//                                        the '/'), P2's home is points 18–23 (top-right,
+//                                        before the '/').
+//                                        P1 moves high→low and bears off at point 0;
+//                                        P2 moves low→high and bears off at point 23.
+//   1   unusedDice       3/5 | -        Remaining dice for this turn; '-' if none
+//   2   usedDice         1 | -          Dice already consumed this turn; '-' if none
+//   3   activePlayer     w | b          w = P1 to move, b = P2 to move
+//   4   p1GameScore      0..15          Pieces P1 has borne off in the current point
+//   5   p2GameScore      0..15          Pieces P2 has borne off in the current point
 //   6   cubeData         - | 0 | NP[x]  Doubling cube:
 //                                          -   = no cube (single-game or Crawford)
 //                                          0   = cube centred (either player may double)
@@ -26,9 +38,9 @@ import scala.math.pow
 //                                                W or B (uppercase) = firm ownership;
 //                                                w or b (lowercase) = under offer
 //                                          NPx = cube rejected — game over by drop
-//   7   matchTarget      1..             Points needed to win the match (1 = single game)
-//   8   p1MatchPoints    0..             Match points P1 has accumulated
-//   9   p2MatchPoints    0..             Match points P2 has accumulated
+//   7   matchTarget      1..            Points needed to win the match (1 = single game)
+//   8   p1MatchPoints    0..            Match points P1 has accumulated
+//   9   p2MatchPoints    0..            Match points P2 has accumulated
 //  10   pointState       - | C | F | f  Constraint state at the start of a point:
 //                                          -  = normal play (no constraint)
 //                                          C  = Crawford game; cube not allowed this point
@@ -36,8 +48,9 @@ import scala.math.pow
 //                                               doubles not allowed on this roll
 //                                          f  = first roll of the Crawford point;
 //                                               both constraints apply (no doubles, no cube)
-//  11   fullMove         1..             Full-turn counter; increments after each side
+//  11   fullMove         1..            Full-turn counter; increments after each side
 //                                        completes a turn
+//
 final case class FEN(value: String) extends AnyVal {
 
   override def toString = value
