@@ -345,7 +345,7 @@ case class Situation(board: Board, player: Player) {
   def insufficientMaterialStatus: Status.type => Status =
     board.variant.insufficientMaterialStatus(this)
 
-  def pointValue(player: Option[Player]): Option[Int] = board.variant.pointValue(this, player)
+  def pointValue: Int = board.variant.pointValue(this)
 
   def move(from: Pos, to: Pos): Validated[String, Move] =
     board.variant.move(this, from, to)

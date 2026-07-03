@@ -114,7 +114,7 @@ sealed abstract class Situation(val board: Board, val player: Player) {
 
   def resignMatchStatus: Status.type => Status = _.ResignMatch
 
-  def pointValue(player: Option[Player]): Option[Int]
+  def pointValue: Option[Int]
 
   def move(
       from: Pos,
@@ -268,7 +268,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     def move(
         from: Pos,
@@ -426,7 +426,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     private def draughtsCaptures(captures: Option[List[Pos]]): Option[List[draughts.Pos]] =
       captures match {
@@ -610,7 +610,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     def move(
         from: Pos,
@@ -787,7 +787,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     def move(
         from: Pos,
@@ -942,7 +942,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     def move(
         from: Pos,
@@ -1078,7 +1078,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     def move(
         from: Pos,
@@ -1271,7 +1271,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = s.resignStatus(player)
 
-    def pointValue(player: Option[Player]): Option[Int] = s.pointValue(player)
+    def pointValue: Option[Int] = Some(s.pointValue)
 
     def move(
         from: Pos,
@@ -1424,7 +1424,7 @@ object Situation {
 
     override def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    override def pointValue(player: Option[Player]): Option[Int] = None
+    override def pointValue: Option[Int] = None
 
     override def move(
         from: Pos,
@@ -1577,7 +1577,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue(player: Option[Player]): Option[Int] = None
+    def pointValue: Option[Int] = None
 
     def move(
         from: Pos,
