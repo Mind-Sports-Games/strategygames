@@ -45,6 +45,7 @@ object Forsyth {
               Some(MultiPointState(target, p1mp, p2mp, fen.isCrawford))
             else None
           },
+          isFirstRollOfPoint = fen.isFirstRollOfPoint,
           // seems like we might be using History.halfMoveClock incorrectly
           halfMoveClock = fen.fullMove.getOrElse(0)
         )
@@ -89,7 +90,10 @@ object Forsyth {
     val player    = game.situation.player.fold('w', 'b')
     val scoreStr  = game.situation.board.history.score.fenStr
     val cube      = cubePart(game.situation.board.cubeData)
-    val matchStr  = matchPart(game.situation.board.history.multiPointState)
+    val matchStr  = matchPart(
+      game.situation.board.history.multiPointState,
+      game.situation.board.history.isFirstRollOfPoint
+    )
     val moves     = game.fullTurnCount
     FEN(s"${boardFen} ${player} ${scoreStr} ${cube} ${matchStr} ${moves}")
   }
@@ -143,12 +147,18 @@ object Forsyth {
       case _              => "-"
     }
 
-  def matchPart(mps: Option[MultiPointState]): String =
-    mps match {
-      case Some(mps) =>
-        s"${mps.target} ${mps.p1Points} ${mps.p2Points} ${if (mps.isCrawford) "C" else "-"}"
-      case None      => "1 0 0 -"
+  def matchPart(mps: Option[MultiPointState], isFirstRoll: Boolean): String = {
+    val pointState = (mps.exists(_.isCrawford), isFirstRoll) match {
+      case (true, true)   => "f" // first roll of Crawford point: no doubles, no cube
+      case (true, false)  => "C" // Crawford game, past first roll: no cube
+      case (false, true)  => "F" // first roll of non-Crawford point: no doubles
+      case (false, false) => "-" // normal play
     }
+    mps match {
+      case Some(mps) => s"${mps.target} ${mps.p1Points} ${mps.p2Points} $pointState"
+      case None      => s"1 0 0 $pointState"
+    }
+  }
 
   def boardAndPlayer(situation: Situation): String =
     boardAndPlayer(situation.board, situation.player)

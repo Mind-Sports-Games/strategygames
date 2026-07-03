@@ -5,6 +5,39 @@ import strategygames.backgammon.{ CubeData, Piece, PieceMap, PocketData, Pos, Ro
 
 import scala.math.pow
 
+// Backgammon FEN — 12 space-separated fields:
+//
+//  Idx  Field            Values          Description
+//  ───────────────────────────────────────────────────────────────────────────
+//   0   board            5S,3,...[...]   Piece layout: two rows separated by '/'.
+//                                        Each token is either a plain count (empty
+//                                        points) or NS/Ns where N is stack size and
+//                                        S/s is P1/P2. The [...] suffix lists bar
+//                                        pieces in the same NS/Ns notation.
+//   1   unusedDice       3/5 | -         Remaining dice for this turn; '-' if none
+//   2   usedDice         1 | -           Dice already consumed this turn; '-' if none
+//   3   activePlayer     w | b           w = P1 to move, b = P2 to move
+//   4   p1GameScore      0..15           Pieces P1 has borne off in the current point
+//   5   p2GameScore      0..15           Pieces P2 has borne off in the current point
+//   6   cubeData         - | 0 | NP[x]  Doubling cube:
+//                                          -   = no cube (single-game or Crawford)
+//                                          0   = cube centred (either player may double)
+//                                          NP  = cube at level 2^N, owned by P;
+//                                                W or B (uppercase) = firm ownership;
+//                                                w or b (lowercase) = under offer
+//                                          NPx = cube rejected — game over by drop
+//   7   matchTarget      1..             Points needed to win the match (1 = single game)
+//   8   p1MatchPoints    0..             Match points P1 has accumulated
+//   9   p2MatchPoints    0..             Match points P2 has accumulated
+//  10   pointState       - | C | F | f  Constraint state at the start of a point:
+//                                          -  = normal play (no constraint)
+//                                          C  = Crawford game; cube not allowed this point
+//                                          F  = first roll of a new non-Crawford point;
+//                                               doubles not allowed on this roll
+//                                          f  = first roll of the Crawford point;
+//                                               both constraints apply (no doubles, no cube)
+//  11   fullMove         1..             Full-turn counter; increments after each side
+//                                        completes a turn
 final case class FEN(value: String) extends AnyVal {
 
   override def toString = value
@@ -24,7 +57,9 @@ final case class FEN(value: String) extends AnyVal {
 
   def p2MatchPoints: Int = intFromFen(9).getOrElse(0)
 
-  def isCrawford: Boolean = value.split(' ').lift(10).contains("C")
+  // pointState field (index 10): see format comment above
+  def isCrawford: Boolean        = value.split(' ').lift(10).exists(s => s == "C" || s == "f")
+  def isFirstRollOfPoint: Boolean = value.split(' ').lift(10).exists(s => s == "F" || s == "f")
 
   def fullMove: Option[Int] = intFromFen(FEN.fullMoveIndex)
 
