@@ -177,9 +177,10 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
         Backgammon.maybeTransitionMatch(endSituation(singleP2, 5, 15, MultiPointState(5), loser = Player.P1, halfMoveClock = 7))
       out.board.history.halfMoveClock === 7
     }
-    "persist unchanged on a cube drop (no lift)" in {
+    "advance on a cube drop won by P1 when P1 starts next (same rule as a lift)" in {
+      // cubeDrop's cube is owned by P1, so P1 wins the point
       val (out, _) = Backgammon.maybeTransitionMatch(endSituation(cubeDrop, 0, 0, MultiPointState(5), halfMoveClock = 7))
-      out.board.history.halfMoveClock === 7
+      out.board.history.halfMoveClock === 7 + (if (out.player == Player.P1) 1 else 0)
     }
   }
 

@@ -662,19 +662,18 @@ abstract class Variant private[variant] (
           val nextIsCrawford =
             !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
               (p1Points == mps.target - 1 || p2Points == mps.target - 1)
-          val startPlayer   = Random.shuffle(Player.all).head
-          // halfMoveClock (the full-move counter) persists across the match. It advances by
-          // one only when P1 made the final lift and P1 also starts the next point — the one
-          // boundary the per-action counters do not already cover.
-          val finalLiftByP1 = outcome != "cubedrop" && pWinner.contains(P1)
-          val advance       = if (finalLiftByP1 && startPlayer == P1) 1 else 0
-          val resetHistory  = History(
+          val startPlayer = Random.shuffle(Player.all).head
+          val resetHistory = History(
             multiPointState = Some(
               mps.copy(p1Points = p1Points, p2Points = p2Points, isCrawford = nextIsCrawford)
             ),
-            halfMoveClock = situation.board.history.halfMoveClock + advance
+            // halfMoveClock (the full-move counter) persists across the match. It advances by
+            // 1 only when P1 won the point and P1 also starts the next point — moving on to a
+            // new P1 turn, the one boundary the per-action counters do not already cover.
+            halfMoveClock = situation.board.history.halfMoveClock +
+              (if (pWinner.contains(P1) && startPlayer == P1) 1 else 0)
           )
-          val resetBoard    = Board
+          val resetBoard   = Board
             .init(this)
             .copy(
               history = resetHistory,
