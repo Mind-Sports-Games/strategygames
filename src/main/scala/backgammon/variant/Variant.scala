@@ -636,8 +636,7 @@ abstract class Variant private[variant] (
     situation.board.history.multiPointState match {
       case Some(mps) if endFromBoard(situation.board) =>
         val pv                   = pointValue(situation)
-        val pWinner              = pointWinner(situation)
-        val (p1Points, p2Points) = pWinner match {
+        val (p1Points, p2Points) = pointWinner(situation) match {
           case Some(P1) => (mps.p1Points + pv, mps.p2Points)
           case Some(P2) => (mps.p1Points, mps.p2Points + pv)
           case None     => (mps.p1Points, mps.p2Points)
@@ -652,7 +651,7 @@ abstract class Variant private[variant] (
             None
           )
         else {
-          val outcome =
+          val outcome        =
             if (cubeRejected(situation.board)) "cubedrop"
             else if (backgammonWin(situation)) "backgammon"
             else if (gammonWin(situation)) "gammon"
@@ -662,18 +661,19 @@ abstract class Variant private[variant] (
           val nextIsCrawford =
             !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
               (p1Points == mps.target - 1 || p2Points == mps.target - 1)
-          val startPlayer = Random.shuffle(Player.all).head
-          val resetHistory = History(
+          val startPlayer    = Random.shuffle(Player.all).head
+          val resetHistory   = History(
             multiPointState = Some(
               mps.copy(p1Points = p1Points, p2Points = p2Points, isCrawford = nextIsCrawford)
             ),
-            // halfMoveClock (the full-move counter) persists across the match. It advances by
-            // 1 only when P1 won the point and P1 also starts the next point — moving on to a
-            // new P1 turn, the one boundary the per-action counters do not already cover.
+            // halfMoveClock (the full-move counter) persists across the match. The per-action
+            // counters already increment it whenever an action passes play to P1, so the only
+            // handoff they miss is when the point's final action nominally passed play to P2
+            // (situation.player == P2) but P1 actually starts the next point.
             halfMoveClock = situation.board.history.halfMoveClock +
-              (if (pWinner.contains(P1) && startPlayer == P1) 1 else 0)
+              (if (situation.player == P2 && startPlayer == P1) 1 else 0)
           )
-          val resetBoard   = Board
+          val resetBoard     = Board
             .init(this)
             .copy(
               history = resetHistory,
