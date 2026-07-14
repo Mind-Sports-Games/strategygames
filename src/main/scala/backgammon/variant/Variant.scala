@@ -5,7 +5,7 @@ import cats.syntax.option._
 import scalalib.extensions.*
 
 import strategygames.backgammon._
-import strategygames.backgammon.format.{ FEN, Forsyth, Uci }
+import strategygames.backgammon.format.{ FEN, Uci }
 import strategygames.{ GameFamily, Player, Score, Status }
 
 import scala.util.Random
@@ -342,9 +342,6 @@ abstract class Variant private[variant] (
         .flatten
     else List.empty
 
-  private def isInitialPosition(situation: Situation): Boolean =
-    initialFens.map(_.withoutCube).contains(Forsyth.>>(situation).withoutCube)
-
   private def diceCombinations(diceCount: Int, diceMax: Int = 6): Iterator[List[Int]] =
     List
       .fill(diceCount)((1 to diceMax).toList)
@@ -360,7 +357,7 @@ abstract class Variant private[variant] (
     )
       diceCombinations(2).toList
         .filter { dr =>
-          !isInitialPosition(situation) ||
+          !situation.board.history.isFirstRollOfPoint ||
           dr.toSet.size == 2
         }
         .map { dice =>
@@ -448,7 +445,7 @@ abstract class Variant private[variant] (
   def validCubeActions(situation: Situation): List[CubeAction] =
     if (
       situation.board.history.hasRolledDiceThisTurn ||
-      isInitialPosition(situation) ||
+      situation.board.history.isFirstRollOfPoint ||
       situation.board.variant.endFromBoard(situation.board)
     )
       List.empty
@@ -612,13 +609,74 @@ abstract class Variant private[variant] (
     else if (situation.opponentHasInsufficientMaterialForGammon) _.GinGammon
     else _.RuleOfGin
 
+  // Who won the current point: the cube owner if the cube was dropped, otherwise whoever
+  // has borne off all their pieces. None while the point is still in progress.
+  private def pointWinner(situation: Situation): Option[Player] =
+    if (cubeRejected(situation.board)) situation.board.cubeData.flatMap(_.owner)
+    else if (situation.board.history.score.p1 == numStartingPiecesPerPlayer) Player.fromName("p1")
+    else if (situation.board.history.score.p2 == numStartingPiecesPerPlayer) Player.fromName("p2")
+    else None
+
+  // In a match the winner is decided by the match score (points reaching the target); a
+  // single game (no multiPointState) falls back to the winner of the one point.
   def winner(situation: Situation): Option[Player] =
-    if (cubeRejected(situation.board)) situation.board.cubeData.fold(None: Option[Player])(_.owner)
-    else if (specialEnd(situation)) {
-      if (situation.board.history.score.p1 > situation.board.history.score.p2)
-        Player.fromName("p1")
-      else Player.fromName("p2")
-    } else None
+    situation.board.history.multiPointState match {
+      case Some(mps) if mps.p1Points >= mps.target => Player.fromName("p1")
+      case Some(mps) if mps.p2Points >= mps.target => Player.fromName("p2")
+      case Some(_)                                 => None
+      case None                                    => pointWinner(situation)
+    }
+
+  // Called after an action that may have ended a point. For a single game (no
+  // multiPointState) or an unfinished point it returns the situation unchanged with no
+  // token. When a point ends mid-match it awards the point value to the point winner and
+  // either ends the match (points updated in place, no token) or resets the board for the
+  // next point, returning an "endgame:<outcome>" token so the caller can mark the boundary.
+  def maybeTransitionMatch(situation: Situation): (Situation, Option[String]) =
+    situation.board.history.multiPointState match {
+      case Some(mps) if endFromBoard(situation.board) =>
+        val outcome =
+          if (cubeRejected(situation.board)) "cubedrop"
+          else if (backgammonWin(situation)) "backgammon"
+          else if (gammonWin(situation)) "gammon"
+          else "single"
+        val pv                   = pointValue(situation)
+        val (p1Points, p2Points) = pointWinner(situation) match {
+          case Some(P1) => (mps.p1Points + pv, mps.p2Points)
+          case Some(P2) => (mps.p1Points, mps.p2Points + pv)
+          case None     => (mps.p1Points, mps.p2Points)
+        }
+        if (p1Points >= mps.target || p2Points >= mps.target)
+          (
+            situation.withHistory(
+              situation.board.history.copy(
+                multiPointState = Some(mps.copy(p1Points = p1Points, p2Points = p2Points))
+              )
+            ),
+            None
+          )
+        else {
+          // Crawford: the first point after a player reaches match point (target - 1) is
+          // played with no cube; only triggered once.
+          val nextIsCrawford =
+            !mps.isCrawford &&
+              !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
+              (p1Points == mps.target - 1 || p2Points == mps.target - 1)
+          val resetHistory   = History(
+            multiPointState = Some(
+              mps.copy(p1Points = p1Points, p2Points = p2Points, isCrawford = nextIsCrawford)
+            )
+          )
+          val resetBoard     = Board
+            .init(this)
+            .copy(
+              history = resetHistory,
+              cubeData = if (nextIsCrawford) None else Some(CubeData.init)
+            )
+          (Situation(resetBoard, Random.shuffle(Player.all).head), Some(s"endgame:$outcome"))
+        }
+      case _                                          => (situation, None)
+    }
 
   private def cubeValue(board: Board): Int = board.cubeData.map(_.value).getOrElse(1)
 
