@@ -16,13 +16,14 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
       p2Score: Int,
       mps: MultiPointState,
       loser: Player = Player.P2,
-      variant: Variant = Backgammon
+      variant: Variant = Backgammon,
+      halfMoveClock: Int = 0
   ): Situation = {
     val fen = FEN(fenStr)
     Situation(
       Board(
         fen.pieces,
-        History(score = Score(p1Score, p2Score), multiPointState = Some(mps)),
+        History(score = Score(p1Score, p2Score), multiPointState = Some(mps), halfMoveClock = halfMoveClock),
         variant,
         fen.pocketData,
         List.empty,
@@ -160,6 +161,25 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
       out.board.history.multiPointState.map(m => (m.p1Points, m.p2Points)) === Some((4, 3))
       out.board.history.multiPointState.map(_.isCrawford) === Some(false)
       out.board.cubeData === Some(CubeData.init)
+    }
+  }
+
+  // ── halfMoveClock persistence across points ───────────────────────────────
+
+  "the reset board's halfMoveClock" should {
+    "persist and add one only when P1 made the final lift and P1 starts next" in {
+      // P1 wins the point (final lift by P1): +1 iff the (random) next start player is P1
+      val (out, _) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5), halfMoveClock = 7))
+      out.board.history.halfMoveClock === 7 + (if (out.player == Player.P1) 1 else 0)
+    }
+    "persist unchanged when P2 made the final lift" in {
+      val (out, _) =
+        Backgammon.maybeTransitionMatch(endSituation(singleP2, 5, 15, MultiPointState(5), loser = Player.P1, halfMoveClock = 7))
+      out.board.history.halfMoveClock === 7
+    }
+    "persist unchanged on a cube drop (no lift)" in {
+      val (out, _) = Backgammon.maybeTransitionMatch(endSituation(cubeDrop, 0, 0, MultiPointState(5), halfMoveClock = 7))
+      out.board.history.halfMoveClock === 7
     }
   }
 

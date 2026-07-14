@@ -635,13 +635,9 @@ abstract class Variant private[variant] (
   def maybeTransitionMatch(situation: Situation): (Situation, Option[String]) =
     situation.board.history.multiPointState match {
       case Some(mps) if endFromBoard(situation.board) =>
-        val outcome =
-          if (cubeRejected(situation.board)) "cubedrop"
-          else if (backgammonWin(situation)) "backgammon"
-          else if (gammonWin(situation)) "gammon"
-          else "single"
         val pv                   = pointValue(situation)
-        val (p1Points, p2Points) = pointWinner(situation) match {
+        val pWinner              = pointWinner(situation)
+        val (p1Points, p2Points) = pWinner match {
           case Some(P1) => (mps.p1Points + pv, mps.p2Points)
           case Some(P2) => (mps.p1Points, mps.p2Points + pv)
           case None     => (mps.p1Points, mps.p2Points)
@@ -656,24 +652,35 @@ abstract class Variant private[variant] (
             None
           )
         else {
-          // Crawford: the first point after a player reaches match point (target - 1) is
-          // played with no cube; only triggered once.
+          val outcome =
+            if (cubeRejected(situation.board)) "cubedrop"
+            else if (backgammonWin(situation)) "backgammon"
+            else if (gammonWin(situation)) "gammon"
+            else "single"
+          // Crawford: the first point after a player first reaches match point (target - 1)
+          // is played with no cube.
           val nextIsCrawford =
-            !mps.isCrawford &&
-              !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
+            !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
               (p1Points == mps.target - 1 || p2Points == mps.target - 1)
-          val resetHistory   = History(
+          val startPlayer   = Random.shuffle(Player.all).head
+          // halfMoveClock (the full-move counter) persists across the match. It advances by
+          // one only when P1 made the final lift and P1 also starts the next point — the one
+          // boundary the per-action counters do not already cover.
+          val finalLiftByP1 = outcome != "cubedrop" && pWinner.contains(P1)
+          val advance       = if (finalLiftByP1 && startPlayer == P1) 1 else 0
+          val resetHistory  = History(
             multiPointState = Some(
               mps.copy(p1Points = p1Points, p2Points = p2Points, isCrawford = nextIsCrawford)
-            )
+            ),
+            halfMoveClock = situation.board.history.halfMoveClock + advance
           )
-          val resetBoard     = Board
+          val resetBoard    = Board
             .init(this)
             .copy(
               history = resetHistory,
               cubeData = if (nextIsCrawford) None else Some(CubeData.init)
             )
-          (Situation(resetBoard, Random.shuffle(Player.all).head), Some(s"endgame:$outcome"))
+          (Situation(resetBoard, startPlayer), Some(s"endgame:$outcome"))
         }
       case _                                          => (situation, None)
     }
