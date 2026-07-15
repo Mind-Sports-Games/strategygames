@@ -72,18 +72,7 @@ case class Game(
       applyLift(lift) -> lift
     }
 
-  def applyLift(lift: Lift): Game = {
-    val newSituation = lift.situationAfter
-    val switchPlayer = situation.player != newSituation.player
-
-    copy(
-      situation = newSituation,
-      plies = plies + 1,
-      turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(lift.toUci.uci),
-      clock = applyClock(lift.metrics, newSituation.status.isEmpty, switchPlayer)
-    )
-  }
+  def applyLift(lift: Lift): Game = applyPointEndingAction(lift.toUci.uci, lift.situationAfter, lift.metrics)
 
   def diceRoll(
       dice: List[Int],
@@ -154,16 +143,39 @@ case class Game(
       applyCubeAction(ca) -> ca
     }
 
-  def applyCubeAction(ca: CubeAction): Game = {
-    val newSituation = ca.situationAfter
-    val switchPlayer = situation.player != newSituation.player
+  def applyCubeAction(ca: CubeAction): Game =
+    applyPointEndingAction(ca.toUci.uci, ca.situationAfter, ca.metrics)
+
+  // Shared by the two actions that can end a point (Lift, cube drop). After the raw action
+  // situation is computed, maybeTransitionMatch decides whether a point (and possibly the
+  // match) has ended: it either leaves the situation as-is (no transition), leaves it with
+  // updated match points (match over), or resets the board for the next point and returns an
+  // "endgame:*" token. Non-point-ending versions of these actions (mid-turn lift, cube
+  // offer/accept) get no token and reduce to the ordinary single-action bookkeeping.
+  private def applyPointEndingAction(uci: String, rawSituation: Situation, metrics: MoveMetrics): Game = {
+    val (finalSituation, matchToken) = situation.board.variant.maybeTransitionMatch(rawSituation)
+    val actionSwitchPlayer           = situation.player != rawSituation.player
+    val clockSwitchPlayer            = situation.player != finalSituation.player
+    // A point ended (token) and the same player who just acted also starts the next point.
+    val samePlayerStartsNext         = matchToken.isDefined && !clockSwitchPlayer
+
+    val baseActionStrs  = applyActionStr(uci)
+    // The endgame token joins the turn that just ended (the final action's outer entry).
+    val withToken       = matchToken.fold(baseActionStrs) { token =>
+      baseActionStrs.updated(baseActionStrs.size - 1, baseActionStrs(baseActionStrs.size - 1) :+ token)
+    }
+    // When the same player starts the next point, force a fresh (empty) turn entry — the next
+    // dice roll would otherwise be appended to the just-ended turn since the player is unchanged.
+    val finalActionStrs = if (samePlayerStartsNext) withToken :+ Vector() else withToken
 
     copy(
-      situation = newSituation,
-      plies = plies + 1,
-      turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(ca.toUci.uci),
-      clock = applyClock(ca.metrics, newSituation.status.isEmpty, switchPlayer)
+      situation = finalSituation,
+      plies = plies + 1 + matchToken.fold(0)(_ => 1),
+      turnCount = turnCount +
+        (if (actionSwitchPlayer) 1 else 0) +
+        (if (samePlayerStartsNext) 1 else 0),
+      actionStrs = finalActionStrs,
+      clock = applyClock(metrics, finalSituation.status.isEmpty, clockSwitchPlayer)
     )
   }
 
