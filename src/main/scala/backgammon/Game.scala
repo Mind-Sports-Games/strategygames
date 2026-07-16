@@ -175,7 +175,12 @@ case class Game(
         (if (actionSwitchPlayer) 1 else 0) +
         (if (samePlayerStartsNext) 1 else 0),
       actionStrs = finalActionStrs,
-      clock = applyClock(metrics, finalSituation.status.isEmpty, clockSwitchPlayer)
+      clock = applyClock(
+        metrics,
+        finalSituation.status.isEmpty,
+        switchClock = clockSwitchPlayer || samePlayerStartsNext,
+        restartSamePlayer = samePlayerStartsNext
+      )
     )
   }
 
@@ -208,10 +213,20 @@ case class Game(
     case u                 => sys.error(s"Cannot apply uci $u")
   }) map { case (g, a) => g -> a }
 
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
+  private def applyClock(
+      metrics: MoveMetrics,
+      gameActive: Boolean,
+      switchClock: Boolean,
+      restartSamePlayer: Boolean = false
+  ) =
     clock.map { c =>
       {
-        val newC = c.step(metrics, gameActive, switchClock)
+        val stepped = c.step(metrics, gameActive, switchClock)
+        // restartSamePlayer: a point ended and the SAME player starts the next point. The
+        // step above ended their turn (crediting them their one turn-boundary grace) and
+        // switched to the opponent; switch back so that player is on move for the new point,
+        // WITHOUT crediting the skipped opponent (switch flips the player without grace).
+        val newC    = if (restartSamePlayer) stepped.switch(true) else stepped
         if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
       }
     }

@@ -2,7 +2,7 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ MultiPointState, Player, Score }
+import strategygames.{ Clock, MultiPointState, Player, Score }
 import strategygames.backgammon.format.FEN
 import strategygames.backgammon.variant.Backgammon
 
@@ -72,6 +72,28 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
       rolled must beSome.like { case g =>
         g.actionStrs.last === Vector("3/4")
         g.actionStrs.size === (if (lifted.situation.player == Player.P1) 3 else 2)
+      }
+    }
+  }
+
+  "the clock across a same-player point restart" should {
+    "credit the actor's increment and leave the skipped opponent's clock untouched" in {
+      // Fischer 10+5, P1 to move (matches the near-win game's active player)
+      val clock  = Clock(600, 5).start
+      val lifted = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(clock)))
+      lifted.clock must beSome.like { case c =>
+        if (lifted.situation.player == Player.P1) {
+          // Case B — P1 wins the point and also starts the next one
+          c.player === Player.P1
+          // the skipped opponent's clock is byte-for-byte unchanged (no stray increment)
+          c.remainingTime(Player.P2) === clock.remainingTime(Player.P2)
+          // and the actor was credited their increment, so they now have more time than P2
+          (c.remainingTime(Player.P1).centis > c.remainingTime(Player.P2).centis) === true
+        } else {
+          // Case A — normal handoff to P2 (now the active player). Just confirm the switch;
+          // P2's remaining now nets a tiny pending elapsed, so it isn't byte-comparable.
+          c.player === Player.P2
+        }
       }
     }
   }
