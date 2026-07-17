@@ -2,7 +2,8 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ Clock, MultiPointState, Player, Score }
+import strategygames.{ Centis, Clock, MultiPointState, Player, Score, Timestamp, Timestamper }
+import strategygames.Clock.SimpleDelayConfig
 import strategygames.backgammon.format.FEN
 import strategygames.backgammon.variant.Backgammon
 
@@ -94,6 +95,25 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
           // P2's remaining now nets a tiny pending elapsed, so it isn't byte-comparable.
           c.player === Player.P2
         }
+      }
+    }
+  }
+
+  "a simple-delay (US delay) clock across a same-player point restart" should {
+    "credit the finisher's delay for time used and leave the skipped opponent untouched" in {
+      // 10min d/3, P1 to move; simulate P1 using 5s on the point-winning turn via a fixed
+      // timestamper. The finisher is credited regardless of who starts next, so the stored
+      // remainings are deterministic in both the Case A and Case B branches.
+      val started = Clock(SimpleDelayConfig(600, 3))
+        .copy(timestamper = new Timestamper { val now = Timestamp(0) })
+        .start
+      val used5s  = started.withTimestamper(new Timestamper { val now = started.timestamper.now + Centis(500) })
+      val lifted  = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(used5s)))
+      lifted.clock must beSome.like { case c =>
+        // finisher P1 used 5s and gets back min(5s, 3s) = 3s of delay → 600s - 5s + 3s
+        c.clockPlayer(Player.P1).remaining === Centis(60100)
+        // the skipped opponent's clock is completely untouched (no free delay period)
+        c.clockPlayer(Player.P2).remaining === Centis(60300)
       }
     }
   }
