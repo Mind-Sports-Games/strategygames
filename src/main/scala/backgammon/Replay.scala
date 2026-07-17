@@ -17,6 +17,7 @@ import strategygames.{
   EndTurn => StratEndTurn,
   Lift => StratLift,
   Move => StratMove,
+  Player,
   Situation => StratSituation
 }
 
@@ -215,11 +216,11 @@ object Replay {
         }
       }
 
-    def replayLiftFromUci(orig: Option[Pos]): (Game, Lift) =
+    def replayLiftFromUci(orig: Option[Pos], forcedStartPlayer: Option[Player]): (Game, Lift) =
       orig match {
         case Some(orig) => {
           val lift = replayLift(state, orig)
-          state = state.applyLift(lift)
+          state = state.applyLift(lift, forcedStartPlayer)
           (state, lift)
         }
         case orig       => {
@@ -235,11 +236,14 @@ object Replay {
       (state, diceRoll)
     }
 
-    def replayCubeActionFromUci(interaction: Option[CubeInteraction]): (Game, CubeAction) =
+    def replayCubeActionFromUci(
+        interaction: Option[CubeInteraction],
+        forcedStartPlayer: Option[Player]
+    ): (Game, CubeAction) =
       interaction match {
         case Some(interaction) => {
           val cubeAction = replayCubeAction(state, interaction)
-          state = state.applyCubeAction(cubeAction)
+          state = state.applyCubeAction(cubeAction, forcedStartPlayer)
           (state, cubeAction)
         }
         case interaction       => {
@@ -255,30 +259,58 @@ object Replay {
       (state, endTurn)
     }
 
-    val gameWithActions: List[(Game, Action)] =
-      // can flatten as specific EndTurn action marks turn end
-      actionStrs.flatten.toList.map {
+    // The multipoint "endgame:<outcome>:<p1|p2>" token is not a Uci action. It always
+    // immediately follows the point-ending lift or cube action, and records the next point's
+    // start player so replay can reproduce the otherwise-random choice. We walk the flattened
+    // strings with one-token lookahead: when a lift/cube is followed by a token we apply the
+    // action with that start player forced and consume both as a single step (the token adds
+    // no (Game, Action) pair — the applied Game already accounts for its ply). A token in any
+    // other position is an error.
+    def isEndgameToken(s: String): Boolean = s.startsWith("endgame:")
+    def startPlayerFromToken(s: String): Option[Player] =
+      s.split(':').lift(2).flatMap {
+        case "p1" => Player.fromName("p1")
+        case "p2" => Player.fromName("p2")
+        case _    => None
+      }
+
+    // can flatten as specific EndTurn action marks turn end
+    val flat  = actionStrs.flatten.toVector
+    val built = scala.collection.mutable.ListBuffer.empty[(Game, Action)]
+    var i     = 0
+    // if the next string is an endgame token, consume it and return its start player
+    def consumeTokenAfter(): Option[Player] =
+      if (i + 1 < flat.size && isEndgameToken(flat(i + 1))) {
+        val sp = startPlayerFromToken(flat(i + 1))
+        i += 1
+        sp
+      } else None
+
+    while (i < flat.size) {
+      val pair: (Game, Action) = flat(i) match {
         case Uci.Move.moveR(orig, dest, _)  =>
-          replayMoveFromUci(
-            Pos.fromKey(orig),
-            Pos.fromKey(dest)
-          )
+          replayMoveFromUci(Pos.fromKey(orig), Pos.fromKey(dest))
         case Uci.Drop.dropR(role, dest, _)  =>
           replayDropFromUci(
             Role.allByForsyth(init.situation.board.variant.gameFamily).get(role(0).toLower),
             Pos.fromKey(dest)
           )
         case Uci.Lift.liftR(_, orig)        =>
-          replayLiftFromUci(Pos.fromKey(orig))
+          replayLiftFromUci(Pos.fromKey(orig), consumeTokenAfter())
         case Uci.DiceRoll.diceRollR(dr)     =>
           replayDiceRollFromUci(Uci.DiceRoll.fromStrings(dr).dice)
         case Uci.CubeAction.cubeActionR(ca) =>
-          replayCubeActionFromUci(Uci.CubeAction.fromChar(ca).map(_.interaction))
+          replayCubeActionFromUci(Uci.CubeAction.fromChar(ca).map(_.interaction), consumeTokenAfter())
         case Uci.EndTurn.endTurnR()         =>
           replayEndTurnFromUci()
         case (action: String)               =>
+          errors += action + ","
           sys.error(s"Invalid action for replay: $action")
       }
+      built += pair
+      i += 1
+    }
+    val gameWithActions: List[(Game, Action)] = built.toList
 
     (init, gameWithActions, errors match { case "" => None; case _ => errors.some })
   }

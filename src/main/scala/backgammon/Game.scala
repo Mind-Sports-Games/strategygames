@@ -72,7 +72,8 @@ case class Game(
       applyLift(lift) -> lift
     }
 
-  def applyLift(lift: Lift): Game = applyPointEndingAction(lift.toUci.uci, lift.situationAfter, lift.metrics)
+  def applyLift(lift: Lift, forcedStartPlayer: Option[Player] = None): Game =
+    applyPointEndingAction(lift.toUci.uci, lift.situationAfter, lift.metrics, forcedStartPlayer)
 
   def diceRoll(
       dice: List[Int],
@@ -143,8 +144,8 @@ case class Game(
       applyCubeAction(ca) -> ca
     }
 
-  def applyCubeAction(ca: CubeAction): Game =
-    applyPointEndingAction(ca.toUci.uci, ca.situationAfter, ca.metrics)
+  def applyCubeAction(ca: CubeAction, forcedStartPlayer: Option[Player] = None): Game =
+    applyPointEndingAction(ca.toUci.uci, ca.situationAfter, ca.metrics, forcedStartPlayer)
 
   // Shared by the two actions that can end a point (Lift, cube drop). After the raw action
   // situation is computed, maybeTransitionMatch decides whether a point (and possibly the
@@ -152,8 +153,14 @@ case class Game(
   // updated match points (match over), or resets the board for the next point and returns an
   // "endgame:*" token. Non-point-ending versions of these actions (mid-turn lift, cube
   // offer/accept) get no token and reduce to the ordinary single-action bookkeeping.
-  private def applyPointEndingAction(uci: String, rawSituation: Situation, metrics: MoveMetrics): Game = {
-    val (finalSituation, matchToken) = situation.board.variant.maybeTransitionMatch(rawSituation)
+  private def applyPointEndingAction(
+      uci: String,
+      rawSituation: Situation,
+      metrics: MoveMetrics,
+      forcedStartPlayer: Option[Player]
+  ): Game = {
+    val (finalSituation, matchToken) =
+      situation.board.variant.maybeTransitionMatch(rawSituation, forcedStartPlayer)
     val actionSwitchPlayer           = situation.player != rawSituation.player
     val clockSwitchPlayer            = situation.player != finalSituation.player
     // A point ended (token) and the same player who just acted also starts the next point.

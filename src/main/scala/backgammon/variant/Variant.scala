@@ -631,8 +631,14 @@ abstract class Variant private[variant] (
   // multiPointState) or an unfinished point it returns the situation unchanged with no
   // token. When a point ends mid-match it awards the point value to the point winner and
   // either ends the match (points updated in place, no token) or resets the board for the
-  // next point, returning an "endgame:<outcome>" token so the caller can mark the boundary.
-  def maybeTransitionMatch(situation: Situation): (Situation, Option[String]) =
+  // next point, returning an "endgame:<outcome>:<p1|p2>" token so the caller can mark the
+  // boundary — the trailing player is the next point's start player, which makes the token
+  // self-describing so a replay can reproduce the (otherwise random) choice. Live play passes
+  // forcedStartPlayer = None (random); replay passes the recorded start player.
+  def maybeTransitionMatch(
+      situation: Situation,
+      forcedStartPlayer: Option[Player] = None
+  ): (Situation, Option[String]) =
     situation.board.history.multiPointState match {
       case Some(mps) if endFromBoard(situation.board) =>
         val pv                   = pointValue(situation)
@@ -661,7 +667,7 @@ abstract class Variant private[variant] (
           val nextIsCrawford =
             !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
               (p1Points == mps.target - 1 || p2Points == mps.target - 1)
-          val startPlayer    = Random.shuffle(Player.all).head
+          val startPlayer    = forcedStartPlayer.getOrElse(Random.shuffle(Player.all).head)
           val resetHistory   = History(
             multiPointState = Some(
               mps.copy(p1Points = p1Points, p2Points = p2Points, isCrawford = nextIsCrawford)
@@ -679,7 +685,7 @@ abstract class Variant private[variant] (
               history = resetHistory,
               cubeData = if (nextIsCrawford) None else Some(CubeData.init)
             )
-          (Situation(resetBoard, startPlayer), Some(s"endgame:$outcome"))
+          (Situation(resetBoard, startPlayer), Some(s"endgame:$outcome:${startPlayer.fold("p1", "p2")}"))
         }
       case _                                          => (situation, None)
     }

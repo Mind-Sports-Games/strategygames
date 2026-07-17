@@ -35,80 +35,83 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
     )
   }
 
-  private def winningLift(g: Game): Game = g.applyLift(g.situation.lifts.head)
+  // forcedStartPlayer makes the otherwise-random next start player deterministic.
+  private def winningLift(g: Game, forcedStartPlayer: Option[Player] = None): Game =
+    g.applyLift(g.situation.lifts.head, forcedStartPlayer)
 
-  "a point-ending lift that continues the match" should {
-    val lifted = winningLift(nearWinGame(MultiPointState(5)))
+  "a point-ending lift, Case B (winner P1 also starts the next point)" should {
+    val lifted = winningLift(nearWinGame(MultiPointState(5)), Some(Player.P1))
 
     "add two plies (the lift and the endgame token)" in { lifted.plies === 3 }
-    "record the roll, lift and endgame token in the winning turn" in {
+    "record the roll, lift and self-describing endgame token in the winning turn" in {
       lifted.actionStrs.head(0) === "1/2"
-      lifted.actionStrs.head.last === "endgame:single"
+      lifted.actionStrs.head.last === "endgame:single:p1"
       lifted.actionStrs.head.size === 3
     }
-    "keep the plies / actionStrs.flatten invariant" in {
-      lifted.plies - lifted.startedAtPly === lifted.actionStrs.flatten.size
+    "append a phantom (empty) P2 turn, bumping turnCount to 2" in {
+      lifted.situation.player === Player.P1
+      lifted.turnCount === 2
+      lifted.actionStrs.size === 2
+      lifted.actionStrs.last === Vector()
     }
-    "keep the turnCount / actionStrs.size invariant (between turns)" in {
+    "keep both counting invariants" in {
+      lifted.plies - lifted.startedAtPly === lifted.actionStrs.flatten.size
       lifted.turnCount - lifted.startedAtTurn === lifted.actionStrs.size
     }
-    "shape follows the random start player (Case A: P2 starts / Case B: P1 starts)" in {
-      if (lifted.situation.player == Player.P1) {
-        // Case B — P1 also starts next; a phantom (empty) P2 turn is appended
-        lifted.turnCount === 2
-        lifted.actionStrs.size === 2
-        lifted.actionStrs.last === Vector()
-      } else {
-        // Case A — P2 starts next
-        lifted.turnCount === 1
-        lifted.actionStrs.size === 1
-      }
-    }
-  }
-
-  "the next dice roll after a continued match" should {
-    "open a fresh turn entry for the point's start player" in {
-      val lifted = winningLift(nearWinGame(MultiPointState(5)))
-      val rolled = lifted.diceRoll(List(3, 4)).toOption.map(_._1)
-      rolled must beSome.like { case g =>
+    "have P1's next dice roll fill a fresh turn entry" in {
+      lifted.diceRoll(List(3, 4)).toOption.map(_._1) must beSome.like { case g =>
         g.actionStrs.last === Vector("3/4")
-        g.actionStrs.size === (if (lifted.situation.player == Player.P1) 3 else 2)
+        g.actionStrs.size === 3
       }
     }
   }
 
-  "the clock across a same-player point restart" should {
+  "a point-ending lift, Case A (loser P2 starts the next point)" should {
+    val lifted = winningLift(nearWinGame(MultiPointState(5)), Some(Player.P2))
+
+    "add two plies and emit the endgame token with p2 as the start player" in {
+      lifted.plies === 3
+      lifted.actionStrs.head.last === "endgame:single:p2"
+    }
+    "start P2 next with turnCount 1 and no phantom turn" in {
+      lifted.situation.player === Player.P2
+      lifted.turnCount === 1
+      lifted.actionStrs.size === 1
+    }
+    "keep both counting invariants" in {
+      lifted.plies - lifted.startedAtPly === lifted.actionStrs.flatten.size
+      lifted.turnCount - lifted.startedAtTurn === lifted.actionStrs.size
+    }
+    "have P2's next dice roll open a fresh turn entry" in {
+      lifted.diceRoll(List(3, 4)).toOption.map(_._1) must beSome.like { case g =>
+        g.actionStrs.last === Vector("3/4")
+        g.actionStrs.size === 2
+      }
+    }
+  }
+
+  "the clock across a same-player (Case B) point restart — Fischer 10+5" should {
     "credit the actor's increment and leave the skipped opponent's clock untouched" in {
-      // Fischer 10+5, P1 to move (matches the near-win game's active player)
       val clock  = Clock(600, 5).start
-      val lifted = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(clock)))
+      val lifted = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(clock)), Some(Player.P1))
       lifted.clock must beSome.like { case c =>
-        if (lifted.situation.player == Player.P1) {
-          // Case B — P1 wins the point and also starts the next one
-          c.player === Player.P1
-          // the skipped opponent's clock is byte-for-byte unchanged (no stray increment)
-          c.remainingTime(Player.P2) === clock.remainingTime(Player.P2)
-          // and the actor was credited their increment, so they now have more time than P2
-          (c.remainingTime(Player.P1).centis > c.remainingTime(Player.P2).centis) === true
-        } else {
-          // Case A — normal handoff to P2 (now the active player). Just confirm the switch;
-          // P2's remaining now nets a tiny pending elapsed, so it isn't byte-comparable.
-          c.player === Player.P2
-        }
+        c.player === Player.P1
+        // the skipped opponent's clock is byte-for-byte unchanged (no stray increment)
+        c.remainingTime(Player.P2) === clock.remainingTime(Player.P2)
+        // and the actor was credited their increment, so they now have more time than P2
+        (c.remainingTime(Player.P1).centis > c.remainingTime(Player.P2).centis) === true
       }
     }
   }
 
-  "a simple-delay (US delay) clock across a same-player point restart" should {
+  "a simple-delay (US delay) clock across a Case B point restart" should {
     "credit the finisher's delay for time used and leave the skipped opponent untouched" in {
-      // 10min d/3, P1 to move; simulate P1 using 5s on the point-winning turn via a fixed
-      // timestamper. The finisher is credited regardless of who starts next, so the stored
-      // remainings are deterministic in both the Case A and Case B branches.
+      // 10min d/3, P1 to move; simulate P1 using 5s on the point-winning turn via a fixed timestamper
       val started = Clock(SimpleDelayConfig(600, 3))
         .copy(timestamper = new Timestamper { val now = Timestamp(0) })
         .start
       val used5s  = started.withTimestamper(new Timestamper { val now = started.timestamper.now + Centis(500) })
-      val lifted  = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(used5s)))
+      val lifted  = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(used5s)), Some(Player.P1))
       lifted.clock must beSome.like { case c =>
         // finisher P1 used 5s and gets back min(5s, 3s) = 3s of delay → 600s - 5s + 3s
         c.clockPlayer(Player.P1).remaining === Centis(60100)
@@ -124,7 +127,8 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
     "add only the lift, with no reset and no token" in {
       lifted.plies === 2
       lifted.turnCount === 1
-      lifted.actionStrs.flatten.contains("endgame:single") === false
+      // just the roll and the lift — no endgame token would be a third entry
+      lifted.actionStrs.flatten.size === 2
     }
     "leave the game over with P1 as the match winner" in {
       Backgammon.winner(lifted.situation) === Some(Player.P1)

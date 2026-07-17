@@ -76,8 +76,11 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
   // ── point wins mid-match (match continues) ────────────────────────────────
 
   "a single-point win mid-match" should {
-    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5)))
-    "awards 1 point and emits endgame:single" in { token === Some("endgame:single") }
+    val (out, token) =
+      Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5)), Some(Player.P1))
+    "awards 1 point and emits endgame:single with the start player" in {
+      token === Some("endgame:single:p1")
+    }
     "resets the board with P1 on 1 point" in {
       out.board.history.multiPointState.map(m => (m.p1Points, m.p2Points)) === Some((1, 0))
       out.board.history.score === Score(0, 0)
@@ -87,17 +90,19 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
   }
 
   "a gammon win mid-match" should {
-    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(gammon, 15, 0, MultiPointState(5)))
-    "awards 2 points and emits endgame:gammon" in {
-      token === Some("endgame:gammon")
+    val (out, token) =
+      Backgammon.maybeTransitionMatch(endSituation(gammon, 15, 0, MultiPointState(5)), Some(Player.P2))
+    "awards 2 points and emits endgame:gammon with the start player" in {
+      token === Some("endgame:gammon:p2")
       out.board.history.multiPointState.map(_.p1Points) === Some(2)
     }
   }
 
   "a backgammon win mid-match" should {
-    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(backgammon, 15, 0, MultiPointState(9)))
-    "awards 3 points and emits endgame:backgammon" in {
-      token === Some("endgame:backgammon")
+    val (out, token) =
+      Backgammon.maybeTransitionMatch(endSituation(backgammon, 15, 0, MultiPointState(9)), Some(Player.P1))
+    "awards 3 points and emits endgame:backgammon with the start player" in {
+      token === Some("endgame:backgammon:p1")
       out.board.history.multiPointState.map(_.p1Points) === Some(3)
     }
   }
@@ -105,9 +110,12 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
   "a dropped-cube win mid-match" should {
     // P2 rejected P1's cube, so play was nominally passed to the winner P1
     val (out, token) =
-      Backgammon.maybeTransitionMatch(endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1))
-    "awards the cube value (2) and emits endgame:cubedrop" in {
-      token === Some("endgame:cubedrop")
+      Backgammon.maybeTransitionMatch(
+        endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1),
+        Some(Player.P1)
+      )
+    "awards the cube value (2) and emits endgame:cubedrop with the start player" in {
+      token === Some("endgame:cubedrop:p1")
       out.board.history.multiPointState.map(_.p1Points) === Some(2)
     }
   }
@@ -137,9 +145,9 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
 
   "reaching match point (target - 1) for the first time" should {
     val start        = MultiPointState(target = 5, p1Points = 3, p2Points = 0)
-    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, start))
+    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, start), Some(Player.P1))
     "triggers Crawford: isCrawford true and no cube on the reset board" in {
-      token === Some("endgame:single")
+      token === Some("endgame:single:p1")
       out.board.history.multiPointState.map(_.p1Points) === Some(4)
       out.board.history.multiPointState.map(_.isCrawford) === Some(true)
       out.board.cubeData === None
@@ -149,9 +157,9 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
   "the point after the Crawford game" should {
     // currently the Crawford game (isCrawford = true); P1 wins a single but stays below target
     val start        = MultiPointState(target = 5, p1Points = 2, p2Points = 4, isCrawford = true)
-    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, start))
+    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, start), Some(Player.P1))
     "clears Crawford and restores the cube" in {
-      token === Some("endgame:single")
+      token === Some("endgame:single:p1")
       out.board.history.multiPointState.map(_.isCrawford) === Some(false)
       out.board.cubeData === Some(CubeData.init)
     }
@@ -162,9 +170,9 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
     // and Crawford must not re-trigger.
     val start        = MultiPointState(target = 5, p1Points = 4, p2Points = 2)
     val (out, token) =
-      Backgammon.maybeTransitionMatch(endSituation(singleP2, 5, 15, start, player = Player.P1))
+      Backgammon.maybeTransitionMatch(endSituation(singleP2, 5, 15, start, player = Player.P1), Some(Player.P2))
     "does not re-trigger Crawford" in {
-      token === Some("endgame:single")
+      token === Some("endgame:single:p2")
       out.board.history.multiPointState.map(m => (m.p1Points, m.p2Points)) === Some((4, 3))
       out.board.history.multiPointState.map(_.isCrawford) === Some(false)
       out.board.cubeData === Some(CubeData.init)
@@ -173,39 +181,43 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
 
   // ── halfMoveClock persistence across points ───────────────────────────────
 
+  // forcedStartPlayer makes the (otherwise random) next start player deterministic here.
   "the reset board's halfMoveClock" should {
-    "persist, adding one when P1's final lift is followed by P1 starting the next point" in {
-      // P1's game-ending lift passes play to P2 (+0 from the lift): the P2→P1 handoff is
-      // only real if the (random) next start player is P1, so +1 iff that happens
-      val (out, _) =
-        Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5), halfMoveClock = 7))
-      out.board.history.halfMoveClock === 7 + (if (out.player == Player.P1) 1 else 0)
+    "advance by one when P1's final lift is followed by P1 starting the next point" in {
+      // P1's lift passes play to P2 (+0 from the lift): the P2→P1 handoff is only real when P1 starts
+      val (out, _) = Backgammon.maybeTransitionMatch(
+        endSituation(single, 15, 5, MultiPointState(5), halfMoveClock = 7),
+        Some(Player.P1)
+      )
+      out.board.history.halfMoveClock === 8
     }
-    "persist unchanged when P2 made the final lift" in {
-      // P2's game-ending lift already counted the pass to P1 (+1 in Lift.finalizeAfter)
-      val (out, _) =
-        Backgammon.maybeTransitionMatch(
-          endSituation(singleP2, 5, 15, MultiPointState(5), player = Player.P1, halfMoveClock = 7)
-        )
+    "stay unchanged when P1's final lift is followed by P2 starting the next point" in {
+      val (out, _) = Backgammon.maybeTransitionMatch(
+        endSituation(single, 15, 5, MultiPointState(5), halfMoveClock = 7),
+        Some(Player.P2)
+      )
       out.board.history.halfMoveClock === 7
     }
-    "persist unchanged on a cube drop won by P1" in {
-      // P2's reject already counted the pass to P1 (+1 in CubeAction.finalizeAfter), so no
-      // further advance regardless of who starts the next point
-      val (out, _) =
-        Backgammon.maybeTransitionMatch(
-          endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1, halfMoveClock = 7)
-        )
+    "stay unchanged when P2 made the final lift (the pass to P1 was already counted)" in {
+      val (out, _) = Backgammon.maybeTransitionMatch(
+        endSituation(singleP2, 5, 15, MultiPointState(5), player = Player.P1, halfMoveClock = 7),
+        Some(Player.P1)
+      )
       out.board.history.halfMoveClock === 7
     }
-    "advance on a cube drop won by P2 when P1 starts next" in {
-      // P1's reject passes play to P2 (+0), so as with a P1 lift the handoff is uncounted:
-      // +1 iff P1 starts the next point
-      val (out, _) =
-        Backgammon.maybeTransitionMatch(
-          endSituation(cubeDropP2, 0, 0, MultiPointState(5), player = Player.P2, halfMoveClock = 7)
-        )
-      out.board.history.halfMoveClock === 7 + (if (out.player == Player.P1) 1 else 0)
+    "stay unchanged on a cube drop won by P1 (P2's reject already counted the pass)" in {
+      val (out, _) = Backgammon.maybeTransitionMatch(
+        endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1, halfMoveClock = 7),
+        Some(Player.P1)
+      )
+      out.board.history.halfMoveClock === 7
+    }
+    "advance by one on a cube drop won by P2 when P1 starts next" in {
+      val (out, _) = Backgammon.maybeTransitionMatch(
+        endSituation(cubeDropP2, 0, 0, MultiPointState(5), player = Player.P2, halfMoveClock = 7),
+        Some(Player.P1)
+      )
+      out.board.history.halfMoveClock === 8
     }
   }
 
