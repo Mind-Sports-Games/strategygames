@@ -59,11 +59,13 @@ round ≈ the roll-off).
 
 ### Phase
 
-- `Situation` exposes `phase: Playing | Transition`, **derived, not stored**:
-  `phase = if isFirstRollOfPoint then Transition else Playing`.
-- No new FEN field and no new stored state — `isFirstRollOfPoint` already lives in the FEN's
-  `pointState` and is already set `true` by the reset (Step 3) and by the initial position
-  (Step 1). Point 1 / match start is therefore `Transition` for free.
+- `Situation` exposes `phase: Playing | Transition`. It is the **single stored bit** for "first
+  roll of the point not yet made"; the FEN round-trips it via `pointState` (no FEN change), and the
+  initial position already encodes it, so point 1 / match start is `Transition` for free.
+- This **replaces `History.isFirstRollOfPoint`**. That field was added earlier in PLA-1591 (Step 1)
+  and isn't in the db yet, so we simply remove it and store `phase` instead — same storage cost,
+  one home, no migration for this flag. We do **not** derive `phase` from the piece layout — that's
+  the fragile `isInitialPosition` check deleted in Step 3.
 - We deliberately do **not** add an `Ended` phase — `Situation.status` already owns "has it
   ended"; two sources would drift.
 - `player: Player` is **unchanged** (no `Option[Player]` across all of SG). During `Transition`
@@ -125,26 +127,26 @@ step of this rework.
 
 1. **Turn counting through the roll-off.** A `Game` always starts with `startedAtTurn = 0`. If the
    **first point's** roll-off resolves P2 as the starter, `applyDiceRoll` updates
-   `startedAtTurn = 1`; later points do **not** touch `startedAtTurn`. `actionStrs` gets **no**
-   empty vector in either case. We still need `turnCount - startedAtTurn == actionStrs.size` and
-   `plies - startedAtPly == actionStrs.flatten.size` to hold between turns — to be verified by
-   trace during implementation.
-2. **No phantom empty vector between points.** The Step 4 phantom vector (Case B) is dropped — the
-   starter of each point is now explicit in that point's first action (the roll-off), so we don't
-   need an empty vector to preserve parity. _Risk:_ this leans on the natural turn grouping holding
-   across the point boundary for points 2+, and may trip an assumption elsewhere — so it's the item
-   most likely to need iteration during implementation (flagged, not blocking; we try without and
-   revisit if needed).
+   `startedAtTurn = 1`; later points do **not** touch `startedAtTurn`. The opening roll-off itself
+   adds no phantom vector (nothing precedes it). We keep
+   `turnCount - startedAtTurn == actionStrs.size` and
+   `plies - startedAtPly == actionStrs.flatten.size` holding between turns — verified by trace
+   during implementation.
+2. **Phantom empty vector at point boundaries — kept.** The nested `actionStrs` makes
+   index → player total only if turns strictly alternate, so when a point's roll-off resolves a
+   starter equal to the previous point's last player (the winner), we insert a phantom "skipped
+   opponent" turn to preserve alternation (otherwise it alternates naturally — no phantom). This is
+   Step 4's Case-B logic moved from the lift to `applyDiceRoll` (the starter is now known only at
+   the roll-off). Keeping it also lets the single match-level `startedAtTurn` anchor stay correct
+   throughout, instead of needing per-point fixups.
 3. **Clock pauses during `Transition`.** Reuse the existing `paused` concept (already used by Go /
    dead-stone selection): the clock is paused for the whole `Transition` phase and un-paused onto
    the resolved starter the moment the roll-off is applied. This replaces Step 4's
    same-player-restart `step(true).switch(true)` trick. No clock re-architecture — only a change to
    how backgammon drives the clock.
 4. **Only the roll-off is valid in `Transition`** (cube actions etc. are gated until `Playing`).
-   Representation note: there is really **one** bit here — "first roll of the point not yet made"
-   == `Transition`. It still has to persist (the FEN round-trips it via `pointState`), so we keep a
-   single stored flag and expose `phase` as its derived view. We can rename `isFirstRollOfPoint` to
-   a phase-oriented name, but we must not store the same bit twice.
+   The `Transition`/first-roll bit is stored once as `Situation.phase` (see _Phase_ above),
+   replacing `History.isFirstRollOfPoint`, and round-tripped by the FEN's `pointState`.
 
 ## Deliberately out of scope (follow-ups)
 
