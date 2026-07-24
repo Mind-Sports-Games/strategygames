@@ -24,7 +24,9 @@ Progress on PLA-1591 so far:
 Who starts the next point is a random choice made inside `maybeTransitionMatch`. A single lift
 can't express "board reset **and** a starter was chosen", so Step 4 recorded the starter as an
 `endgame` **token** in `actionStrs` — a non-action marker that every replay path has to
-special-case. It works, but it's a shortcut on top of a shortcut:
+special-case. It works for _play_, but **replay is where it falls down**: a game can't be
+faithfully reconstructed from its actions when the random starter lives outside them. And it's a
+shortcut on top of a shortcut:
 
 PLA-775 (commit `b455132`) fixed the _single_-point starter by randomising at game creation and
 baking `w`/`b` into the initial FEN — "decide the starter during setup, before any roll". A match
@@ -49,8 +51,9 @@ which — as the engine has always assumed — produces the next state from a si
 Replay then has nothing special to do — it replays the roll like any other action. The `endgame`
 token, `Uci.EndGame`, `forcedStartPlayer`, and all replay lookahead are **deleted**.
 
-This is also the reusable "setup phase whose randomness is a recorded event" primitive we'll want
-for other games (e.g. Azul rounds: drawing tiles ≈ the roll-off).
+This is also a reusable "setup phase whose randomness is a recorded event" primitive we might want
+for other games (e.g. a possible future Azul: drawing tiles onto the factories at the start of a
+round ≈ the roll-off).
 
 ## Design decisions (agreed)
 
@@ -84,8 +87,10 @@ for other games (e.g. Azul rounds: drawing tiles ≈ the roll-off).
 - There is no explicit `startPlayer` on `Game`; PLA-775 encodes it as
   `startedAtPly`/`startedAtTurn = startPlayer.fold(0, 1)` (even ⇒ P1, odd ⇒ P2).
 - New games start pre-PLA-775 style (anchor = P1, `startedAt* = 0`) in `Transition`.
-- `Game.applyDiceRoll`, in the roll-off case (it can see `situation.phase == Transition`), reads
-  the resolved starter off `newSituation.player` and updates `startedAtPly`/`startedAtTurn`. This
+- `Game.applyDiceRoll`, in the **first point's** roll-off (it can see
+  `situation.phase == Transition`), reads the resolved starter off `newSituation.player` and
+  updates `startedAtPly`/`startedAtTurn` (later points leave the anchor alone — see Resolved
+  decision 1). This
   lives exactly where `turnCount`/`plies` are already written, so there is **no**
   "`Situation` can't reach `Game`" problem — the action produces the `Situation` transition, the
   `Game.applyX` method does the `Game`-level bookkeeping, as today.
@@ -112,27 +117,34 @@ for other games (e.g. Azul rounds: drawing tiles ≈ the roll-off).
 - `DiceRoll` + `Game.applyDiceRoll`: gain the roll-off behaviour above.
 
 **Deleted (from Step 4b):** the `endgame` token, `Uci.EndGame`, `forcedStartPlayer` everywhere,
-and the one-token-lookahead in `Replay`.
+and the one-token-lookahead in `Replay`. Concretely, the local (unpushed) Step 4b work — commit
+`2c204bf9` plus the current uncommitted working-tree changes — is reverted/discarded as the first
+step of this rework.
 
-## Open questions / fiddly bits (resolve before coding)
+## Resolved decisions on the fiddly bits
 
-1. **Turn counting through the roll-off.** Does the placeholder→starter switch tick `turnCount`?
-   We must keep `turnCount - startedAtTurn == actionStrs.size` and
-   `plies - startedAtPly == actionStrs.flatten.size` holding across the boundary. Sketch: the
-   roll-off opens a new outer entry (empty `actionStrs` ⇒ new turn), and setting `startedAtTurn`
-   from the resolved starter re-aligns `hasJustSwitchedTurns` so the starter's own subsequent
-   moves _append_ rather than splitting into a fresh turn. Needs a careful trace for P1- and
-   P2-start, at both point 1 and point 2+.
-2. **The phantom empty vector (Step 4 Case B).** It existed to keep turn parity when the _same_
-   player started the next point. That's now decided by the roll-off, not known at transition
-   time, so the phantom mechanism must be re-thought (or replaced) for point-boundary + roll-off
-   grouping.
-3. **Clock at the boundary.** The lift ends a turn; the roll-off begins the next. Step 4's
-   same-player-restart trick (`step(true).switch(true)`) assumed the starter was known at the
-   lift; under the new model the boundary + roll-off own the turn/clock transition, so the
-   increment/switch handling moves and must be re-derived.
-4. **Valid actions in `Transition`.** Confirm only the roll-off is offered — cube actions and
-   everything else are gated off until `Playing`.
+1. **Turn counting through the roll-off.** A `Game` always starts with `startedAtTurn = 0`. If the
+   **first point's** roll-off resolves P2 as the starter, `applyDiceRoll` updates
+   `startedAtTurn = 1`; later points do **not** touch `startedAtTurn`. `actionStrs` gets **no**
+   empty vector in either case. We still need `turnCount - startedAtTurn == actionStrs.size` and
+   `plies - startedAtPly == actionStrs.flatten.size` to hold between turns — to be verified by
+   trace during implementation.
+2. **No phantom empty vector between points.** The Step 4 phantom vector (Case B) is dropped — the
+   starter of each point is now explicit in that point's first action (the roll-off), so we don't
+   need an empty vector to preserve parity. _Risk:_ this leans on the natural turn grouping holding
+   across the point boundary for points 2+, and may trip an assumption elsewhere — so it's the item
+   most likely to need iteration during implementation (flagged, not blocking; we try without and
+   revisit if needed).
+3. **Clock pauses during `Transition`.** Reuse the existing `paused` concept (already used by Go /
+   dead-stone selection): the clock is paused for the whole `Transition` phase and un-paused onto
+   the resolved starter the moment the roll-off is applied. This replaces Step 4's
+   same-player-restart `step(true).switch(true)` trick. No clock re-architecture — only a change to
+   how backgammon drives the clock.
+4. **Only the roll-off is valid in `Transition`** (cube actions etc. are gated until `Playing`).
+   Representation note: there is really **one** bit here — "first roll of the point not yet made"
+   == `Transition`. It still has to persist (the FEN round-trips it via `pointState`), so we keep a
+   single stored flag and expose `phase` as its derived view. We can rename `isFirstRollOfPoint` to
+   a phase-oriented name, but we must not store the same bit twice.
 
 ## Deliberately out of scope (follow-ups)
 
