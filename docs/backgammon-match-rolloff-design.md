@@ -59,13 +59,17 @@ round ≈ the roll-off).
 
 ### Phase
 
-- `Situation` exposes `phase: Playing | Transition`. It is the **single stored bit** for "first
-  roll of the point not yet made"; the FEN round-trips it via `pointState` (no FEN change), and the
-  initial position already encodes it, so point 1 / match start is `Transition` for free.
-- This **replaces `History.isFirstRollOfPoint`**. That field was added earlier in PLA-1591 (Step 1)
-  and isn't in the db yet, so we simply remove it and store `phase` instead — same storage cost,
-  one home, no migration for this flag. We do **not** derive `phase` from the piece layout — that's
-  the fragile `isInitialPosition` check deleted in Step 3.
+- `Situation` exposes `phase: Playing | Transition` — the single "first roll of the point not yet
+  made" state. The FEN serialises it via the **player field** (`-` ⇒ `Transition`; `w`/`b` ⇒
+  `Playing`), so the initial position (player `-`) is `Transition` and point 1 / match start unifies
+  with every later point (see #9).
+- The tracked bit **moves onto `Situation` as `phase`**; `History.isFirstRollOfPoint` is removed.
+  It's a real change to `Situation`'s signature but mostly inert (almost always `Playing`).
+  **`Phase` is a wrapper-level type** (`strategygames`), exposed on the wrapper `Situation` and
+  **defaulted to `Playing` for every non-backgammon game logic**. FEN round-trip is preserved
+  because **Forsyth serialises `phase` into the FEN and reads it back** — the bit doesn't need to
+  live in `Board` for the round-trip, it needs Forsyth to bridge it (see Refinements #3/#9). We do
+  **not** derive it from the piece layout — the fragile `isInitialPosition` check deleted in Step 3.
 - We deliberately do **not** add an `Ended` phase — `Situation.status` already owns "has it
   ended"; two sources would drift.
 - `player: Player` is **unchanged** (no `Option[Player]` across all of SG). During `Transition`
@@ -74,15 +78,17 @@ round ≈ the roll-off).
 
 ### The roll-off (the opening `DiceRoll`)
 
-- The only valid action in `Transition` is the opening roll. `validDiceRolls` already generates
-  it and already forbids doubles — "you can't tie the roll-off".
+- **"Roll-off" is descriptive, not a code entity — there is no new action type.** It's the existing
+  `DiceRoll` taken in `Transition`, differing only in: (a) doubles are excluded (already the rule —
+  you can't tie the roll-off), and (b) it sets the active player from the higher die.
+- The only valid action in `Transition` is this roll (`validDiceRolls` already generates it and
+  forbids doubles there).
 - **Convention (restores pre-PLA-775 semantics):** the two dice are P1's then P2's; the **higher
   die's owner starts and plays both dice**. The starter is a pure function of the recorded dice ⇒
   replayable with no extra recorded data.
 - Action layer: `DiceRoll` — when `situationBefore` is `Transition`, set
-  `playerAfter = derivedStarter` and clear `isFirstRollOfPoint` (→ `Playing`). This mirrors how
-  `Lift.playerAfter` already keys off `endTurn`, so it's another case of an existing pattern, not
-  a new mechanism.
+  `playerAfter = derivedStarter` and `phase = Playing`. This mirrors how `Lift.playerAfter` already
+  keys off `endTurn`, so it's another case of an existing pattern, not a new mechanism.
 
 ### Start-player anchor (`startedAtTurn`)
 
@@ -118,10 +124,14 @@ round ≈ the roll-off).
   across the boundary is re-derived under the new flow (see _Open questions_).
 - `DiceRoll` + `Game.applyDiceRoll`: gain the roll-off behaviour above.
 
-**Deleted (from Step 4b):** the `endgame` token, `Uci.EndGame`, `forcedStartPlayer` everywhere,
-and the one-token-lookahead in `Replay`. Concretely, the local (unpushed) Step 4b work — commit
-`2c204bf9` plus the current uncommitted working-tree changes — is reverted/discarded as the first
-step of this rework.
+**Kept, simplified:** the `endgame:<outcome>` token stays in `actionStrs` (records the point
+outcome — single/gammon/backgammon/cubedrop — for the record/display), but **loses its
+`:p1|p2` start-player suffix** (the roll-off now carries the starter).
+
+**Deleted:** `forcedStartPlayer` everywhere and the replay **lookahead** that forced the start
+player — replay now just skips the token as a no-op marker (`Uci.EndGame`, if kept, becomes an
+outcome-only marker). Concretely, the local (unpushed) Step 4b work — commit `2c204bf9` plus the
+current uncommitted working-tree changes — is reverted/discarded first, then rebuilt.
 
 ## Resolved decisions on the fiddly bits
 
@@ -139,11 +149,12 @@ step of this rework.
    Step 4's Case-B logic moved from the lift to `applyDiceRoll` (the starter is now known only at
    the roll-off). Keeping it also lets the single match-level `startedAtTurn` anchor stay correct
    throughout, instead of needing per-point fixups.
-3. **Clock pauses during `Transition`.** Reuse the existing `paused` concept (already used by Go /
-   dead-stone selection): the clock is paused for the whole `Transition` phase and un-paused onto
-   the resolved starter the moment the roll-off is applied. This replaces Step 4's
-   same-player-restart `step(true).switch(true)` trick. No clock re-architecture — only a change to
-   how backgammon drives the clock.
+3. **Clock pauses during `Transition`.** At the lift the finisher is charged and the clock pauses;
+   the roll-off un-pauses onto the resolved starter. Correction to an earlier draft: `pause`/`start`
+   are `Clock.scala` primitives but **nothing in strategygames currently drives them** (Go's
+   dead-stone pause is driven by lila), so this **adds new pause-driving to backgammon's
+   `applyClock`** — not the reuse of an existing SG mechanism. Not a clock re-architecture, but it
+   is new clock-driving code. (See Refinements #2.)
 4. **Only the roll-off is valid in `Transition`** (cube actions etc. are gated until `Playing`).
    The `Transition`/first-roll bit is stored once as `Situation.phase` (see _Phase_ above),
    replacing `History.isFirstRollOfPoint`, and round-tripped by the FEN's `pointState`.
@@ -164,3 +175,94 @@ step of this rework.
 - Replace Step 4b (token/replay) with this roll-off work.
 - Fold the small revision of Step 4's transition tail into it.
 - Then Step 5 (status), then migration + the counter refactor as separate follow-up tickets.
+
+## Refinements from review
+
+### 1. plies / turnCount / actionStrs delta table
+
+The two-step flow's boundary totals match Step 4's verified table — the old token ply becomes the
+roll-off ply, and the phantom / turn-switch moves from the lift to the roll-off:
+
+| Step | plies | turnCount | actionStrs |
+|------|------:|----------:|------------|
+| (a) point-ending lift → `Transition` | +2 (lift + `endgame:<outcome>` token) | +1 (winner→loser; ends winner's turn) | lift + token appended to winner's final turn; no new outer, no phantom |
+| (b) roll-off, starter = **loser** (alternates) | +1 | +0 (loser→loser) | new outer `[rolloff]` — loser's opening turn |
+| (c) roll-off, starter = **winner** (repeats) | +1 | +1 | phantom `[]` (skipped loser turn) **+** new outer `[rolloff]` |
+
+- Step (a) is **unchanged from Step 4** (lift + token = +2 plies). The roll-off adds **one further
+  ply** — the entropy is now an explicit action, so totals are Step 4's **+1**: loser-starts =
+  (a)+(b) = **+3 plies, +1 turnCount**; winner-starts = (a)+(c) = **+3 plies, +2 turnCount,
+  +phantom** (same turnCount/phantom shape as Step 4 Case A/B).
+- Point 1 (match start) has no preceding lift: just the roll-off (`actionStrs` empty ⇒ new outer).
+  Starter = P1 leaves the anchor at 0; starter = P2 sets `startedAtTurn = 1` (see #5) instead of a
+  phantom.
+
+### 2. Clock at the boundary
+- **At the lift:** the finisher is charged and their turn ends normally on the clock (`step` with
+  switch), **then** the clock is paused for `Transition` — the analogue of Step 4's
+  `step(true).switch(true)`.
+- **At the roll-off:** un-pause onto the resolved starter.
+- `pause`/`start` are `Clock.scala` primitives **not currently driven anywhere in SG** (Go's
+  dead-stone pause lives in lila). So we add new pause-driving to backgammon's `applyClock`
+  (recommended SG-side, so counting/replay stay consistent), rather than reusing an SG mechanism.
+
+### 3. `phase` storage
+`phase` is a real field on `Situation` (and the wrapper `Situation`, defaulted to `Playing` for
+non-backgammon logics — `Phase` is a wrapper-level type); `History.isFirstRollOfPoint` is removed.
+FEN round-trip is preserved by **Forsyth serialising `phase` and reading it back** (see #9) — the
+bit doesn't need to sit in `Board`, it needs Forsyth to bridge it. (The review's "must stay in
+History" assumed the persisted `Board` was the only home; `Situation` + Forsyth is the agreed
+alternative.)
+
+### 4. Gate `EndTurn` out of `Transition`
+`validEndTurn` returns `Some` when `lastTurn`/`currentTurn` are empty — true on a freshly reset
+point-2+ board — and `Situation.actions` builds from `validEndTurn` directly (not `canEndTurn`). Gate
+valid actions on `phase == Playing` so only the roll-off is offered in `Transition`. **Add a test.**
+
+### 5. First-point anchor discriminator
+`applyDiceRoll` updates `startedAtTurn`/`startedAtPly` from the resolved starter **only** on the very
+first roll-off of the game — discriminated by `actionStrs.isEmpty` (nothing recorded yet), **not** by
+`phase == Transition` (true at every point's roll-off). Later points leave the anchor alone.
+
+### 6. Match-ending point must not enter `Transition`
+`maybeTransitionMatch`'s match-over branch returns the points-updated situation with no reset ⇒ stays
+`Playing`, `status = VariantEnd`, no roll-off expected.
+
+### 7. SG-side ripple of retiring the `w`/`b` `initialFens`
+Beyond lila's random FEN pick, inside strategygames this touches `Game.makeGame(variant, startPlayer)`
++ overloads, `Situation.apply(variant)`'s `Random.shuffle(Player.all)`, and the
+`startedAt* = startPlayer.fold(0, 1)` arithmetic — all become vestigial/wrong once a new game starts
+anchored to P1 in `Transition`. Enumerate and remove as part of the work.
+
+### 8. Dice-order invariant
+The `[P1die, P2die]`, higher-starts convention makes the **order** of the two roll-off dice
+significant (today it's cosmetic). `diceCombinations(2)` already emits both permutations (uniform over
+30 ordered non-tie pairs), so generation is fine — but **nothing between record and replay** (FEN
+emission, UCI, any sort/normalise of the dice list) may reorder the roll-off dice, or the derived
+starter silently flips.
+
+### 9. FEN and initial position
+- Every backgammon variant's `initialFen` changes: the active-player field becomes **`-`** (no one
+  to move yet), so a **fresh `Game` starts in `Transition`** and the opening roll picks the starter
+  — point 1 unified with every later point.
+- This makes the FEN's **player field the phase serialisation** (`-` ⇒ `Transition`, `w`/`b` ⇒
+  `Playing`). So the pointState field no longer needs `F`/`f` — it carries only Crawford (`-`|`C`)
+  and is **renamed back to `isCrawford`** (its Step 1 name; it was only `pointState` while it also
+  doubled as the first-roll flag). `-` player + `C` = the first roll of the Crawford point. This
+  avoids encoding "it's the roll-off" twice.
+- Forsyth: emit `-` for the player when `phase == Transition`; on parse, `-` ⇒ `phase = Transition`
+  with a placeholder in-memory `player` (not serialised).
+
+### 10. `lastTurn` cleared on transition
+The reset (into `Transition`) clears `History.lastTurn` — we can't attribute it across the point
+boundary and it isn't needed (no display use). Reset history keeps only the persistent bits
+(`multiPointState`, `halfMoveClock`).
+
+### Minor
+- **Naming:** keep **`Transition`** — it's a wrapper-level `Phase` other game logics may reuse, so
+  a backgammon-specific name (`RollOff`) would be wrong, and `Setup` clashes with lila. The overlap
+  with `maybeTransitionMatch` is acceptable.
+- The roll-off is **auto-triggered as a forced dice roll** (`canOnlyRollDice` in `Transition`;
+  server/lila rolls it) — same path as point 1's opening roll today; no new "who rolls" mechanism.
+- The placeholder `player` (the loser) during `Transition` may leak into lila's "to move" UI —
+  cross-repo, flagged.
