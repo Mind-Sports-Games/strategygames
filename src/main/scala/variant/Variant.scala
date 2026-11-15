@@ -112,7 +112,6 @@ abstract class Variant(
   def gameLogic: GameLogic
   def gameFamily: GameFamily
 
-  def playerNames: Map[Player, String]
   def playerColors: Map[Player, String]
 }
 
@@ -228,7 +227,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Chess()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -344,7 +342,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Draughts()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = v.playerNames
     def playerColors: Map[Player, String] = v.playerColors
   }
 
@@ -458,7 +455,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.FairySF()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -569,7 +565,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Samurai()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -680,7 +675,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Togyzkumalak()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -792,7 +786,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Go()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -901,7 +894,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Backgammon()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -1011,7 +1003,6 @@ object Variant {
     override def gameLogic: GameLogic                = GameLogic.Abalone()
     override def gameFamily: GameFamily              = v.gameFamily
 
-    override def playerNames: Map[Player, String]  = gameFamily.playerNames
     override def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -1122,7 +1113,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Dameo()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -1233,7 +1223,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Entropy()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -1340,7 +1329,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.FiveInARow()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
@@ -1452,7 +1440,6 @@ object Variant {
     def gameLogic: GameLogic                = GameLogic.Yonkoma()
     def gameFamily: GameFamily              = v.gameFamily
 
-    def playerNames: Map[Player, String]  = gameFamily.playerNames
     def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 

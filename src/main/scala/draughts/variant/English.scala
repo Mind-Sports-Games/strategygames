@@ -22,7 +22,6 @@ case object English
 
   override val openingTables = List(OpeningTable.tableACF11ManBallot)
 
-  override def playerNames: Map[Player, String]  = Map(P1 -> "Black", P2 -> "White")
   override def playerColors: Map[Player, String] = Map(P1 -> "black", P2 -> "white")
 
   override def invertNumericCoords: Boolean = true

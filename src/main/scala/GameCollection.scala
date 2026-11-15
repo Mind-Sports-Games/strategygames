@@ -122,7 +122,6 @@ sealed abstract class GameFamily {
   def pieceSetDefault: String
   def boardThemes: List[String]
   def boardThemeDefault: String
-  def playerNames: Map[Player, String]
   def playerColors: Map[Player, String]
   def playerFENChars: Map[Player, Char]
 
@@ -193,7 +192,6 @@ object GameFamily {
       "horsey"
     )
     def boardThemeDefault = "maple"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -229,7 +227,6 @@ object GameFamily {
       "purple"
     )
     def boardThemeDefault = "blue3"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -274,7 +271,6 @@ object GameFamily {
       "horsey"
     )
     def boardThemeDefault = "marble"
-    def playerNames       = Map(P1 -> "Black", P2 -> "White")
     def playerColors      = Map(P1 -> "black", P2 -> "white")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -293,7 +289,6 @@ object GameFamily {
     def pieceSetDefault   = "2kanji"
     def boardThemes       = List("wood", "clear")
     def boardThemeDefault = "wood"
-    def playerNames       = Map(P1 -> "Sente", P2 -> "Gote")
     def playerColors      = Map(P1 -> "black", P2 -> "white")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -312,7 +307,6 @@ object GameFamily {
     def pieceSetDefault   = "2dhanzi"
     def boardThemes       = List("grey", "green")
     def boardThemeDefault = "green"
-    def playerNames       = Map(P1 -> "Red", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -339,7 +333,6 @@ object GameFamily {
     def pieceSetDefault   = "disc_flipello"
     def boardThemes       = List("green", "dark-green", "green-marble", "wood")
     def boardThemeDefault = "green"
-    def playerNames       = Map(P1 -> "Black", P2 -> "White")
     def playerColors      = Map(P1 -> "black", P2 -> "white")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -375,7 +368,6 @@ object GameFamily {
       "purple"
     )
     def boardThemeDefault = "leather"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -402,7 +394,6 @@ object GameFamily {
     def pieceSetDefault   = "green"
     def boardThemes       = List("light-wood", "dark-wood")
     def boardThemeDefault = "light-wood"
-    def playerNames       = Map(P1 -> "South", P2 -> "North")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'S', P2 -> 'N')
   }
@@ -424,7 +415,6 @@ object GameFamily {
     def pieceSetDefault   = "black_gloss"
     def boardThemes       = List("blue", "wood")
     def boardThemeDefault = "blue"
-    def playerNames       = Map(P1 -> "Bastaushi", P2 -> "Kostaushi")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'S', P2 -> 'N')
   }
@@ -447,7 +437,6 @@ object GameFamily {
     def pieceSetDefault   = "classic_stone"
     def boardThemes       = List("light-wood", "dark-wood", "yellow-wood")
     def boardThemeDefault = "light-wood"
-    def playerNames       = Map(P1 -> "Black", P2 -> "White")
     def playerColors      = Map(P1 -> "black", P2 -> "white")
     def playerFENChars    = Map(P1 -> 'b', P2 -> 'w')
   }
@@ -466,7 +455,6 @@ object GameFamily {
     def pieceSetDefault   = "wooden"
     def boardThemes       = List("classic", "contemporary")
     def boardThemeDefault = "classic"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -488,7 +476,6 @@ object GameFamily {
       "maple"
     )
     def boardThemeDefault = "purple-diag"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -517,7 +504,6 @@ object GameFamily {
       "yellow"
     )
     def boardThemeDefault = "classic"
-    def playerNames       = Map(P1 -> "Black", P2 -> "White")
     def playerColors      = Map(P1 -> "black", P2 -> "white")
     def playerFENChars    = Map(P1 -> 'b', P2 -> 'w')
   }
@@ -553,7 +539,6 @@ object GameFamily {
       "purple"
     )
     def boardThemeDefault = "blue3"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -572,7 +557,6 @@ object GameFamily {
     def pieceSetDefault   = "classic_entropy"
     def boardThemes       = List("wood")
     def boardThemeDefault = "wood"
-    def playerNames       = Map(P1 -> "Player 1", P2 -> "Player 2")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
@@ -591,7 +575,6 @@ object GameFamily {
     def pieceSetDefault   = "classic_stone"
     def boardThemes       = List("wood")
     def boardThemeDefault = "wood"
-    def playerNames       = Map(P1 -> "Player 1", P2 -> "Player 2")
     def playerColors      = Map(P1 -> "black", P2 -> "white")
     def playerFENChars    = Map(P1 -> 'b', P2 -> 'w')
   }
@@ -610,7 +593,6 @@ object GameFamily {
     def pieceSetDefault   = "classic_yonkoma"
     def boardThemes       = List("marble", "oak", "green", "grey")
     def boardThemeDefault = "marble"
-    def playerNames       = Map(P1 -> "White", P2 -> "Black")
     def playerColors      = Map(P1 -> "white", P2 -> "black")
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
