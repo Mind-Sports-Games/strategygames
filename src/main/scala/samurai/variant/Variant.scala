@@ -41,9 +41,6 @@ abstract class Variant private[variant] (
 
   def repetitionEnabled: Boolean = false
 
-  def perfId: Int
-  def perfIcon: Char
-
   def initialFen: FEN = format.FEN("4S,4S,4S,4S,4S,4S/4S,4S,4S,4S,4S,4S 0 0 S 1")
 
   def pieces: PieceMap = Api.pieceMapFromFen(key, initialFen.value)

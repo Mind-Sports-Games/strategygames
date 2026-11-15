@@ -64,9 +64,6 @@ abstract class Variant(
   def canOfferDraw: Boolean
   def ignoreSubmitAction: Boolean
 
-  def perfId: Int
-  def perfIcon: Char
-
   def initialFen: FEN
   def initialFens: List[FEN]
   def startPlayer: Player
@@ -171,9 +168,6 @@ object Variant {
 
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
-
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
 
     def initialFen: FEN        = FEN.Chess(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
@@ -291,9 +285,6 @@ object Variant {
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
 
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
-
     def initialFen: FEN        = FEN.Draughts(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
@@ -408,9 +399,6 @@ object Variant {
 
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
-
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
 
     def initialFen: FEN        = FEN.FairySF(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
@@ -527,9 +515,6 @@ object Variant {
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
 
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
-
     def initialFen: FEN        = FEN.Samurai(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
@@ -641,9 +626,6 @@ object Variant {
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
 
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
-
     def initialFen: FEN        = FEN.Togyzkumalak(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
@@ -753,9 +735,6 @@ object Variant {
 
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
-
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
 
     def initialFen: FEN        = FEN.Go(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
@@ -870,9 +849,6 @@ object Variant {
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = v.ignoreSubmitAction
 
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
-
     def initialFen: FEN        = FEN.Backgammon(v.initialFen)
     def initialFens: List[FEN] = v.initialFens.map(FEN.Backgammon.apply)
     def startPlayer: Player    = v.startPlayer
@@ -980,9 +956,6 @@ object Variant {
 
     override def canOfferDraw: Boolean       = v.canOfferDraw
     override def ignoreSubmitAction: Boolean = false
-
-    override def perfId: Int    = v.perfId
-    override def perfIcon: Char = v.perfIcon
 
     override def initialFen: FEN        = FEN.Abalone(v.initialFen)
     override def initialFens: List[FEN] = List(initialFen)
@@ -1093,9 +1066,6 @@ object Variant {
 
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
-
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
 
     def initialFen: FEN        = FEN.Dameo(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
@@ -1208,9 +1178,6 @@ object Variant {
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
 
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
-
     def initialFen: FEN        = FEN.Entropy(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
@@ -1322,9 +1289,6 @@ object Variant {
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
 
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
-
     def initialFen: FEN        = FEN.FiveInARow(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
@@ -1431,9 +1395,6 @@ object Variant {
 
     def canOfferDraw: Boolean       = v.canOfferDraw
     def ignoreSubmitAction: Boolean = false
-
-    def perfId: Int    = v.perfId
-    def perfIcon: Char = v.perfIcon
 
     def initialFen: FEN        = FEN.Yonkoma(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)

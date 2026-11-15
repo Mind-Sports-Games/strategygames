@@ -14,9 +14,6 @@ case object ScrambledEggs
       standardInitialPosition = false
     ) {
 
-  def perfId: Int    = 22
-  def perfIcon: Char = ''
-
   override def gameFamily: GameFamily = GameFamily.LinesOfAction()
 
   override def hasAnalysisBoard: Boolean = true

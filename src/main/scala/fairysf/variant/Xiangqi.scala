@@ -15,9 +15,6 @@ case object Xiangqi
 
   def gameFamily: GameFamily = GameFamily.Xiangqi()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 201
-
   override def baseVariant: Boolean = true
 
   override def repetitionEnabled: Boolean = true

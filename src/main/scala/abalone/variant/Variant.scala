@@ -47,10 +47,6 @@ abstract class Variant private[variant] (
 
   def repetitionEnabled: Boolean = true
 
-  def perfId: Int
-
-  def perfIcon: Char
-
   def recalcStartPlayerForStats: Boolean = false
 
   // pieces, scoreP1, scoreP2, turn, halfMovesSinceLastCapture (triggering condition could be when == 100 && total moves > 50 ? => draw), total moves

@@ -12,9 +12,6 @@ case object Monster
       standardInitialPosition = false
     ) {
 
-  def perfId: Int    = 23
-  def perfIcon: Char = ''
-
   override def hasAnalysisBoard: Boolean = true
   override def hasFishnet: Boolean       = false
 

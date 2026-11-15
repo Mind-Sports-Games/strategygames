@@ -15,9 +15,6 @@ case object Nackgammon
 
   def gameFamily: GameFamily = GameFamily.Backgammon()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 601
-
   override def baseVariant: Boolean = false
 
   override def hasFishnet: Boolean = true

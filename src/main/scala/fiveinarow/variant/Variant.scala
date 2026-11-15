@@ -41,9 +41,6 @@ abstract class Variant private[variant] (
 
   def repetitionEnabled: Boolean = false
 
-  def perfId: Int
-  def perfIcon: Char
-
   def initialFen: FEN = format.Forsyth.initial(this)
 
   def pieces: PieceMap = Map.empty

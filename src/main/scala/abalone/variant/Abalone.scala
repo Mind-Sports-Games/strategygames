@@ -11,9 +11,6 @@ case object Abalone
       standardInitialPosition = true,
       boardType = Hex5
     ) {
-  override def perfIcon: Char = '\ue927'
-
-  override def perfId: Int = 700
 
   override def baseVariant: Boolean = true
 

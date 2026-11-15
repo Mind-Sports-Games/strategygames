@@ -10,9 +10,6 @@ case object KingOfTheHill
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 12
-  def perfIcon: Char = '('
-
   override def exoticChessVariant = true
 
   def pieces = Standard.pieces

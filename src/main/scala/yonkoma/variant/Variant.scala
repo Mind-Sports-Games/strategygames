@@ -37,9 +37,6 @@ abstract class Variant private[variant] (
 
   def canOfferDraw: Boolean = false
 
-  def perfId: Int
-  def perfIcon: Char
-
   def startPlayer: Player = P1
 
   def width: Int  = boardSize.width

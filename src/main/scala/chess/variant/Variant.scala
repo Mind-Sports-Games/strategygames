@@ -51,9 +51,6 @@ abstract class Variant private[variant] (
 
   def canOfferDraw: Boolean = true
 
-  def perfId: Int
-  def perfIcon: Char
-
   def allowsCastling = !castles.isEmpty
 
   protected val backRank =

@@ -16,9 +16,6 @@ case object Standard
     ) {
   import Variant._
 
-  def perfId: Int    = 105
-  def perfIcon: Char = ''
-
   override def baseVariant: Boolean = true
 
   def pieces           = symmetricFourRank(Vector(Man, Man, Man, Man, Man), boardSize)

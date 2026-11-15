@@ -44,9 +44,6 @@ abstract class Variant private[variant] (
   def repetitionEnabled: Boolean       = true
   def useFairyOptionalGameEnd: Boolean = false
 
-  def perfId: Int
-  def perfIcon: Char
-
   def initialFen: FEN = Api.initialFen(fishnetKey)
 
   lazy val position: Api.Position = Api.positionFromVariantName(fishnetKey)

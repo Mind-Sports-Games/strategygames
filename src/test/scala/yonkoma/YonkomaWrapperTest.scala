@@ -37,7 +37,7 @@ class YonkomaWrapperTest extends Specification {
       gf.hasFishnet must beFalse
     }
 
-    "list both variants with distinct ids, keys and perf ids" in {
+    "list both variants with distinct ids and keys" in {
       // lila reads a stored game's variant by id and a stored piece by binaryInt
       strategygames.yonkoma.variant.Variant(1) === Some(strategygames.yonkoma.variant.Yonkoma10x10)
       strategygames.yonkoma.variant.Variant(2) === Some(strategygames.yonkoma.variant.Yonkoma12x12)
@@ -46,8 +46,6 @@ class YonkomaWrapperTest extends Specification {
       val vs = StratVariant.all(lib)
       vs.map(_.id) === List(1, 2)
       vs.map(_.key) === List("yonkoma10x10", "yonkoma12x12")
-      vs.map(_.perfId) === List(1100, 1101)
-      StratVariant.all.filterNot(_.gameLogic == lib).map(_.perfId).intersect(List(1100, 1101)) must beEmpty
       StratVariant.all.filterNot(_.gameLogic == lib).map(_.key).intersect(vs.map(_.key)) must beEmpty
       StratVariant.byKey(lib).get("yonkoma12x12") === Some(strat12)
       StratVariant.default(lib) === stratVariant

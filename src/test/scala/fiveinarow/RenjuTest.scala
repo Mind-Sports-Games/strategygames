@@ -71,7 +71,6 @@ class RenjuTest extends Specification with FiveInARowTestSupport {
     "be found by key, on 15x15, without a score" in {
       variant.Variant("renju") === Some(Renju)
       Renju.boardSize === Board.Dim15x15
-      Renju.perfIcon === ''
       Renju.hasGameScore must beFalse
       StratVariant.FiveInARow(Renju).gameFamily === GameFamily.FiveInARow()
       StratVariant.FiveInARow(Renju).gameLogic === GameLogic.FiveInARow()

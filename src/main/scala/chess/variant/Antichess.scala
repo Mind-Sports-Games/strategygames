@@ -12,9 +12,6 @@ case object Antichess
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 13
-  def perfIcon: Char = '@'
-
   override def exoticChessVariant       = true
   override def p1IsBetterVariant        = true
   override def blindModeVariant         = false

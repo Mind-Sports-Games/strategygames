@@ -15,8 +15,6 @@ case object BreakthroughTroyka
 
   def gameFamily: GameFamily = GameFamily.BreakthroughTroyka()
 
-  def perfIcon: Char                      = ''
-  def perfId: Int                         = 208 // just need to be unique accross all variants
   override def canOfferDraw               = false
   override def baseVariant: Boolean       = true
   override def p1IsBetterVariant: Boolean = true

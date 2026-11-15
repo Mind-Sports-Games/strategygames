@@ -40,9 +40,6 @@ abstract class Variant private[variant] (
 
   def repetitionEnabled: Boolean = false
 
-  def perfId: Int
-  def perfIcon: Char
-
   // seven counters of each of the seven colours
   def countersPerColour: Int = 7
 

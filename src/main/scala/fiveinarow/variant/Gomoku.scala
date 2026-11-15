@@ -14,9 +14,6 @@ case object Gomoku
 
   def gameFamily: GameFamily = GameFamily.FiveInARow()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 1000
-
   override def baseVariant: Boolean = true
 
   // an overline is a legal drop for either colour but never wins

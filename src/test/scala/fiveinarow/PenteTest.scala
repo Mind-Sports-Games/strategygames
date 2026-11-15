@@ -42,7 +42,6 @@ class PenteTest extends Specification with FiveInARowTestSupport {
     "be found by key, on a 19x19 board, scoring captures" in {
       variant.Variant("pente") === Some(Pente)
       Pente.boardSize === Board.Dim19x19
-      Pente.perfIcon === ''
       Pente.hasGameScore must beTrue
       Gomoku.hasGameScore must beFalse
       StratVariant.FiveInARow(Pente).hasGameScore must beTrue

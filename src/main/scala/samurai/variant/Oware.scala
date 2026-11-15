@@ -15,9 +15,6 @@ case object Oware
 
   def gameFamily: GameFamily = GameFamily.Oware()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 300
-
   override def baseVariant: Boolean = true
 
   // cache this rather than checking with the API everytime

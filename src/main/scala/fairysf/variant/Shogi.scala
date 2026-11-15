@@ -19,9 +19,6 @@ case object Shogi
   override def dropsVariant      = true
   override def hasDetachedPocket = true
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 200
-
   override def baseVariant: Boolean    = true
   override def useFairyOptionalGameEnd = true
 

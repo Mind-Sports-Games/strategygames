@@ -15,9 +15,6 @@ case object English
       boardSize = Board.D64
     ) {
 
-  def perfId: Int    = 126
-  def perfIcon: Char = '‹'
-
   override def fenVariant = true
   def pieces              = Russian.pieces
   def initialFen          = Russian.initialFen

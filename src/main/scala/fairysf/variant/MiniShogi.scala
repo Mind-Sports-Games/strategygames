@@ -21,9 +21,6 @@ case object MiniShogi
 
   override def useFairyOptionalGameEnd = true
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 202
-
   override val kingPiece: Option[Role] = Some(ShogiKing)
 
   // cache this rather than checking with the API everytime

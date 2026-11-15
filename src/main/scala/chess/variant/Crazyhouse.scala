@@ -15,9 +15,6 @@ case object Crazyhouse
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 18
-  def perfIcon: Char = ''
-
   override def exoticChessVariant       = true
   override def blindModeVariant         = false
   override def materialImbalanceVariant = true
