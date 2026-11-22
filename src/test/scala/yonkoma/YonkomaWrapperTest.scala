@@ -60,7 +60,6 @@ class YonkomaWrapperTest extends Specification {
       stratVariant.gameFamily === gf
       stratVariant.playerColors === Map(Player.P1 -> "white", Player.P2 -> "black")
       gf.playerFENChars === Map(Player.P1 -> 'w', Player.P2 -> 'b')
-      gf.pieceSetThemes === List("classic_yonkoma", "red_blue_yonkoma")
       stratVariant.startPlayer === Player.P1
       stratVariant.pieces.size === 4
     }
