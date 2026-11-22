@@ -16,8 +16,6 @@ case object Flipello
 
   def gameFamily: GameFamily = GameFamily.Flipello()
 
-  override def baseVariant: Boolean = true
-
   override def dropsVariant      = true
   override def onlyDropsVariant  = true
   override def hasGameScore      = true

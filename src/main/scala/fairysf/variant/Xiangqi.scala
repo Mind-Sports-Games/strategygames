@@ -15,8 +15,6 @@ case object Xiangqi
 
   def gameFamily: GameFamily = GameFamily.Xiangqi()
 
-  override def baseVariant: Boolean = true
-
   override def repetitionEnabled: Boolean = true
   override def useFairyOptionalGameEnd    = true
 

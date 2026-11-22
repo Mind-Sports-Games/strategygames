@@ -10,8 +10,6 @@ case object KingOfTheHill
       standardInitialPosition = true
     ) {
 
-  override def exoticChessVariant = true
-
   def pieces = Standard.pieces
 
   private val center = Set(Pos.D4, Pos.D5, Pos.E4, Pos.E5)

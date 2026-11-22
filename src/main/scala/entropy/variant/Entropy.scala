@@ -14,7 +14,4 @@ case object Entropy
     ) {
 
   def gameFamily: GameFamily = GameFamily.Entropy()
-
-  override def baseVariant: Boolean = true
-
 }

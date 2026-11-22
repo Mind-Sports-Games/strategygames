@@ -12,11 +12,6 @@ case object Horde
       standardInitialPosition = false
     ) {
 
-  override def exoticChessVariant       = true
-  override def p1IsBetterVariant        = true
-  override def blindModeVariant         = false
-  override def materialImbalanceVariant = true
-
   /** In Horde chess p1 advances against p2 with a horde of pawns.
     */
   lazy val pieces: Map[Pos, Piece] = {

@@ -36,39 +36,20 @@ abstract class Variant(
 
   def standardVariant: Boolean
   def fromPositionVariant: Boolean
-  def exoticChessVariant: Boolean
   def frisianVariant: Boolean
   def draughts64Variant: Boolean
 
   def exotic: Boolean
 
-  // used in lila setup/src/main/Config.scala
-  def baseVariant: Boolean
-  def fenVariant: Boolean
-  def variableInitialFen: Boolean
-
-  def hasAnalysisBoard: Boolean
-  def hasFishnet: Boolean
-
-  // used in lila modules/game/src/main/Game.scala
-  def p1IsBetterVariant: Boolean
-  def blindModeVariant: Boolean
-  // used in lila modules/playban/src/main/RageSit.scala
-  def materialImbalanceVariant: Boolean
-
   def dropsVariant: Boolean
   def onlyDropsVariant: Boolean
-  def hasDetachedPocket: Boolean
   def hasGameScore: Boolean
 
   def canOfferDraw: Boolean
-  def ignoreSubmitAction: Boolean
 
   def initialFen: FEN
   def initialFens: List[FEN]
   def startPlayer: Player
-
-  def recalcStartPlayerForStats: Boolean
 
   def isValidPromotion(promotion: Option[PromotableRole]): Boolean
 
@@ -142,37 +123,20 @@ object Variant {
 
     def standardVariant: Boolean     = v == chess.variant.Standard
     def fromPositionVariant: Boolean = v == chess.variant.FromPosition
-    def exoticChessVariant: Boolean  = v.exoticChessVariant
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = v.dropsVariant
+    def onlyDropsVariant: Boolean = false
+    def hasGameScore: Boolean     = false
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = v.dropsVariant
-    def onlyDropsVariant: Boolean  = false
-    def hasDetachedPocket: Boolean = v.hasDetachedPocket
-    def hasGameScore: Boolean      = false
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Chess(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = promotion match {
       case Some(Role.ChessPromotableRole(pr)) => v.isValidPromotion(pr.some)
@@ -257,37 +221,20 @@ object Variant {
 
     def standardVariant: Boolean     = v == draughts.variant.Standard
     def fromPositionVariant: Boolean = v == draughts.variant.FromPosition
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = v.frisianVariant
     def draughts64Variant: Boolean   = v.draughts64Variant
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = false
+    def onlyDropsVariant: Boolean = false
+    def hasGameScore: Boolean     = false
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = false
-    def onlyDropsVariant: Boolean  = false
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = false
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Draughts(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = promotion match {
       case Some(Role.DraughtsPromotableRole(pr)) => v.isValidPromotion(pr.some)
@@ -371,37 +318,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = v.dropsVariant
+    def onlyDropsVariant: Boolean = v.onlyDropsVariant
+    def hasGameScore: Boolean     = v.hasGameScore
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = v.dropsVariant
-    def onlyDropsVariant: Boolean  = v.onlyDropsVariant
-    def hasDetachedPocket: Boolean = v.hasDetachedPocket
-    def hasGameScore: Boolean      = v.hasGameScore
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.FairySF(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = promotion match {
       case Some(Role.FairySFPromotableRole(pr)) => v.isValidPromotion(pr.some)
@@ -485,37 +415,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = v.dropsVariant
+    def onlyDropsVariant: Boolean = v.onlyDropsVariant
+    def hasGameScore: Boolean     = v.hasGameScore
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = v.dropsVariant
-    def onlyDropsVariant: Boolean  = v.onlyDropsVariant
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = v.hasGameScore
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Samurai(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -595,37 +508,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = v.dropsVariant
+    def onlyDropsVariant: Boolean = v.onlyDropsVariant
+    def hasGameScore: Boolean     = v.hasGameScore
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = v.dropsVariant
-    def onlyDropsVariant: Boolean  = v.onlyDropsVariant
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = v.hasGameScore
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Togyzkumalak(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -704,37 +600,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = v.dropsVariant
+    def onlyDropsVariant: Boolean = v.onlyDropsVariant
+    def hasGameScore: Boolean     = v.hasGameScore
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = v.dropsVariant
-    def onlyDropsVariant: Boolean  = v.onlyDropsVariant
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = v.hasGameScore
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Go(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -816,37 +695,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = v.dropsVariant
+    def onlyDropsVariant: Boolean = v.onlyDropsVariant
+    def hasGameScore: Boolean     = v.hasGameScore
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = v.dropsVariant
-    def onlyDropsVariant: Boolean  = v.onlyDropsVariant
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = v.hasGameScore
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = v.ignoreSubmitAction
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Backgammon(v.initialFen)
     def initialFens: List[FEN] = v.initialFens.map(FEN.Backgammon.apply)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = v.recalcStartPlayerForStats
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -923,37 +785,20 @@ object Variant {
 
     override def standardVariant: Boolean     = false
     override def fromPositionVariant: Boolean = false
-    override def exoticChessVariant: Boolean  = false
     override def frisianVariant: Boolean      = false
     override def draughts64Variant: Boolean   = false
 
     override def exotic: Boolean = v.exotic
 
-    override def baseVariant: Boolean        = v.baseVariant
-    override def fenVariant: Boolean         = v.fenVariant
-    override def variableInitialFen: Boolean = v.variableInitialFen
+    override def dropsVariant: Boolean     = false
+    override def onlyDropsVariant: Boolean = false
+    override def hasGameScore: Boolean     = true
 
-    override def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    override def hasFishnet: Boolean       = v.hasFishnet
-
-    override def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    override def blindModeVariant: Boolean  = v.blindModeVariant
-
-    override def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    override def dropsVariant: Boolean      = false
-    override def onlyDropsVariant: Boolean  = false
-    override def hasDetachedPocket: Boolean = false
-    override def hasGameScore: Boolean      = true
-
-    override def canOfferDraw: Boolean       = v.canOfferDraw
-    override def ignoreSubmitAction: Boolean = false
+    override def canOfferDraw: Boolean = v.canOfferDraw
 
     override def initialFen: FEN        = FEN.Abalone(v.initialFen)
     override def initialFens: List[FEN] = List(initialFen)
     override def startPlayer: Player    = v.startPlayer
-
-    override def recalcStartPlayerForStats: Boolean = false
 
     override def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -1032,37 +877,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = false
+    def onlyDropsVariant: Boolean = false
+    def hasGameScore: Boolean     = false
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = false
-    def onlyDropsVariant: Boolean  = false
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = false
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Dameo(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -1142,37 +970,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = true
+    def onlyDropsVariant: Boolean = false
+    def hasGameScore: Boolean     = true
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = true
-    def onlyDropsVariant: Boolean  = false
-    def hasDetachedPocket: Boolean = true
-    def hasGameScore: Boolean      = true
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Entropy(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -1252,37 +1063,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = true
+    def onlyDropsVariant: Boolean = true
+    def hasGameScore: Boolean     = v.hasGameScore
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = true
-    def onlyDropsVariant: Boolean  = true
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = v.hasGameScore
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.FiveInARow(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 
@@ -1358,37 +1152,20 @@ object Variant {
 
     def standardVariant: Boolean     = false
     def fromPositionVariant: Boolean = false
-    def exoticChessVariant: Boolean  = false
     def frisianVariant: Boolean      = false
     def draughts64Variant: Boolean   = false
 
     def exotic: Boolean = v.exotic
 
-    def baseVariant: Boolean        = v.baseVariant
-    def fenVariant: Boolean         = v.fenVariant
-    def variableInitialFen: Boolean = v.variableInitialFen
+    def dropsVariant: Boolean     = false
+    def onlyDropsVariant: Boolean = false
+    def hasGameScore: Boolean     = false
 
-    def hasAnalysisBoard: Boolean = v.hasAnalysisBoard
-    def hasFishnet: Boolean       = v.hasFishnet
-
-    def p1IsBetterVariant: Boolean = v.p1IsBetterVariant
-    def blindModeVariant: Boolean  = v.blindModeVariant
-
-    def materialImbalanceVariant: Boolean = v.materialImbalanceVariant
-
-    def dropsVariant: Boolean      = false
-    def onlyDropsVariant: Boolean  = false
-    def hasDetachedPocket: Boolean = false
-    def hasGameScore: Boolean      = false
-
-    def canOfferDraw: Boolean       = v.canOfferDraw
-    def ignoreSubmitAction: Boolean = false
+    def canOfferDraw: Boolean = v.canOfferDraw
 
     def initialFen: FEN        = FEN.Yonkoma(v.initialFen)
     def initialFens: List[FEN] = List(initialFen)
     def startPlayer: Player    = v.startPlayer
-
-    def recalcStartPlayerForStats: Boolean = false
 
     def isValidPromotion(promotion: Option[PromotableRole]): Boolean = false
 

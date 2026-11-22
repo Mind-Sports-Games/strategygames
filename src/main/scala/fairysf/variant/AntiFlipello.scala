@@ -22,9 +22,6 @@ case object AntiFlipello
   override def canOfferDraw      = false
   override def repetitionEnabled = false
 
-  override def hasAnalysisBoard: Boolean = true
-  override def hasFishnet: Boolean       = false
-
   // cache this rather than checking with the API everytime
   override def initialFen =
     format.FEN(

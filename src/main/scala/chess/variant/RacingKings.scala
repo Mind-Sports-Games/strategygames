@@ -13,10 +13,6 @@ case object RacingKings
       standardInitialPosition = false
     ) {
 
-  override def exoticChessVariant = true
-  override def p1IsBetterVariant  = true
-  override def blindModeVariant   = false
-
   override def allowsCastling = false
 
   // Both sides start on the first two ranks:

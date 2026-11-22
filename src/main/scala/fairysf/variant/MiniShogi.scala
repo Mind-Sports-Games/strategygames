@@ -16,8 +16,7 @@ case object MiniShogi
 
   def gameFamily: GameFamily = GameFamily.Shogi()
 
-  override def dropsVariant      = true
-  override def hasDetachedPocket = true
+  override def dropsVariant = true
 
   override def useFairyOptionalGameEnd = true
 

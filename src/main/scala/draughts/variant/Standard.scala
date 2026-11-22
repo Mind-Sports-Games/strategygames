@@ -16,8 +16,6 @@ case object Standard
     ) {
   import Variant._
 
-  override def baseVariant: Boolean = true
-
   def pieces           = symmetricFourRank(Vector(Man, Man, Man, Man, Man), boardSize)
   def initialFen       = format.Forsyth.initial
   def startingPosition = StartingPosition("---", initialFen, "", "Initial position".some)

@@ -15,9 +15,7 @@ case object BreakthroughTroyka
 
   def gameFamily: GameFamily = GameFamily.BreakthroughTroyka()
 
-  override def canOfferDraw               = false
-  override def baseVariant: Boolean       = true
-  override def p1IsBetterVariant: Boolean = true
+  override def canOfferDraw = false
 
   override def initialFen =
     format.FEN("pppppppp/pppppppp/8/8/8/8/PPPPPPPP/PPPPPPPP w - - 0 1")

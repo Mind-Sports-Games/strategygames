@@ -18,14 +18,10 @@ case object Amazons
 
   def gameFamily: GameFamily = GameFamily.Amazons()
 
-  override def baseVariant           = true
   override def repetitionEnabled     = false
   override def dropsVariant          = true
   override def canOfferDraw          = false
   override val switchPlayerAfterMove = false
-
-  override def hasAnalysisBoard: Boolean = true
-  override def hasFishnet: Boolean       = false
 
   // cache this rather than checking with the API everytime
   override def initialFen =

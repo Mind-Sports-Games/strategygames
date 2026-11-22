@@ -11,10 +11,6 @@ case object Atomic
       standardInitialPosition = true
     ) {
 
-  override def exoticChessVariant = true
-  override def p1IsBetterVariant  = true
-  override def blindModeVariant   = false
-
   def pieces = Standard.pieces
 
   override def hasMoveEffects = true

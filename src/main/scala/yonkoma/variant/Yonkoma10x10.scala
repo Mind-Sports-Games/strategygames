@@ -14,7 +14,4 @@ case object Yonkoma10x10
     ) {
 
   def gameFamily: GameFamily = GameFamily.Yonkoma()
-
-  override def baseVariant: Boolean = true
-
 }

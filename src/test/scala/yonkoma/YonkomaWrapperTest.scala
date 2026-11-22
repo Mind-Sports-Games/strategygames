@@ -32,8 +32,6 @@ class YonkomaWrapperTest extends Specification {
       GameFamily(16) === gf
       gf.defaultVariant === stratVariant
       gf.variants.size === 2
-      gf.hasAnalysisBoard must beTrue
-      gf.hasFishnet must beFalse
     }
 
     "list both variants with distinct ids and keys" in {
@@ -51,12 +49,9 @@ class YonkomaWrapperTest extends Specification {
       StratVariant.libStandard(lib) === stratVariant
     }
 
-    "describe the variants for the lobby" in {
-      stratVariant.baseVariant must beTrue
-      strat12.baseVariant must beFalse
+    "describe the variants' rules and players" in {
       stratVariant.dropsVariant must beFalse
       stratVariant.canOfferDraw must beFalse
-      stratVariant.hasAnalysisBoard must beTrue
       stratVariant.gameFamily === gf
       stratVariant.playerColors === Map(Player.P1 -> "white", Player.P2 -> "black")
       gf.playerFENChars === Map(Player.P1 -> 'w', Player.P2 -> 'b')

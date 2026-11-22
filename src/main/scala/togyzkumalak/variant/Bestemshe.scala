@@ -12,8 +12,6 @@ case object Bestemshe
       boardSize = Board.Dim5x2
     ) {
 
-  override def baseVariant: Boolean = false
-
   override def canOfferDraw = false
 
   // cache this rather than checking with the API everytime

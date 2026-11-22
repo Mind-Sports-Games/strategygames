@@ -57,8 +57,6 @@ case object Hyper
     else if (situation.opponentHasInsufficientMaterialForGammon) _.GinGammon
     else _.RuleOfGin
 
-  override def baseVariant: Boolean = false
-
   override def initialFen =
     format.FEN("9,1S,1S,1S/9,1s,1s,1s[] - - w 0 0 - 1")
 

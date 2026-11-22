@@ -14,8 +14,6 @@ case object Gomoku
 
   def gameFamily: GameFamily = GameFamily.FiveInARow()
 
-  override def baseVariant: Boolean = true
-
   // an overline is a legal drop for either colour but never wins
   override def winningLine(role: Role, length: Int): Boolean = length == 5
 

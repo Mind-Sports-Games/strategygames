@@ -16,10 +16,8 @@ case object Shogi
 
   def gameFamily: GameFamily = GameFamily.Shogi()
 
-  override def dropsVariant      = true
-  override def hasDetachedPocket = true
+  override def dropsVariant = true
 
-  override def baseVariant: Boolean    = true
   override def useFairyOptionalGameEnd = true
 
   override val kingPiece: Option[Role] = Some(ShogiKing)

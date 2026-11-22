@@ -15,10 +15,6 @@ case object Nackgammon
 
   def gameFamily: GameFamily = GameFamily.Backgammon()
 
-  override def baseVariant: Boolean = false
-
-  override def hasFishnet: Boolean = true
-
   override def initialFen =
     format.FEN("4S,3,3s,1,4s,3,2S,2S/4s,3,3S,1,4S,3,2s,2s[] - - w 0 0 - 1")
 
