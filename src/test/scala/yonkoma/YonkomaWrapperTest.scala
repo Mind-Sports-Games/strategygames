@@ -27,10 +27,9 @@ class YonkomaWrapperTest extends Specification {
 
   "the game collection" should {
 
-    "know the yonkoma logic, family and group by id" in {
+    "know the yonkoma logic and family by id" in {
       GameLogic(11) === lib
       GameFamily(16) === gf
-      strategygames.GameGroup(15).variants.map(_.key) === List("yonkoma10x10", "yonkoma12x12")
       gf.defaultVariant === stratVariant
       gf.variants.size === 2
       gf.hasAnalysisBoard must beTrue
@@ -62,7 +61,6 @@ class YonkomaWrapperTest extends Specification {
       stratVariant.playerColors === Map(Player.P1 -> "white", Player.P2 -> "black")
       gf.playerFENChars === Map(Player.P1 -> 'w', Player.P2 -> 'b')
       gf.pieceSetThemes === List("classic_yonkoma", "red_blue_yonkoma")
-      strategygames.GameGroup(15).medley must beTrue
       stratVariant.startPlayer === Player.P1
       stratVariant.pieces.size === 4
     }

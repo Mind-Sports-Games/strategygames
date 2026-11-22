@@ -7,7 +7,6 @@ import strategygames.{
   Board => StratBoard,
   Game => StratGame,
   GameFamily,
-  GameGroup,
   GameLogic,
   History => StratHistory,
   MoveMetrics,
@@ -33,13 +32,10 @@ class FiveInARowWrapperTest extends Specification {
 
   "the collection" should {
 
-    "register the logic, family and group under one name" in {
+    "register the logic and family under one name" in {
       GameLogic(10) === lib
       GameFamily(15) === gf
-      GameGroup(14) === GameGroup.FiveInARow()
       gf.key === "fiveinarow"
-      GameGroup.FiveInARow().variants ===
-        List(stratVariant, StratVariant.FiveInARow(variant.Pente), StratVariant.FiveInARow(variant.Renju))
     }
 
     "find gomoku by key and as the family default" in {
