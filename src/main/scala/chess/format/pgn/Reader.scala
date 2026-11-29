@@ -29,8 +29,14 @@ object Reader {
     replayResultFromActionStrsUsingSan(actionStrs, identity, tags)
 
   def fullWithSans(pgn: String, op: Sans => Sans, tags: Tags = Tags.empty): Validated[String, Result] =
+    foldWithSans(pgn, op, tags, ())(noStep) map (_._1)
+
+  // as fullWithSans, folding step over each action read, with the game before and after it
+  def foldWithSans[A](pgn: String, op: Sans => Sans, tags: Tags, zero: A)(
+      step: (A, Game, Action, Game) => A
+  ): Validated[String, (Result, A)] =
     Parser.full(cleanUserInput(pgn)) map { parsed =>
-      makeReplay(makeGame(parsed.tags ++ tags), op(parsed.sans))
+      foldReplay(makeGame(parsed.tags ++ tags), op(parsed.sans), zero)(step)
     }
 
   def fullWithSans(parsed: ParsedPgn, op: Sans => Sans): Result =
@@ -50,13 +56,25 @@ object Reader {
   def cleanUserInput(str: String) = str.replace(s"\ufeff", "")
 
   private def makeReplay(game: Game, sans: Sans): Result =
-    sans.value.foldLeft[Result](Result.Complete(Replay(game))) {
-      case (Result.Complete(replay), san) =>
-        san(StratSituation.wrap(replay.state.situation)).fold(
-          err => Result.Incomplete(replay, err),
-          action => Result.Complete(replay addAction action.toChess)
-        )
-      case (r: Result.Incomplete, _)      => r
+    foldReplay(game, sans, ())(noStep)._1
+
+  private val noStep: (Unit, Game, Action, Game) => Unit = (_, _, _, _) => ()
+
+  private def foldReplay[A](game: Game, sans: Sans, zero: A)(
+      step: (A, Game, Action, Game) => A
+  ): (Result, A) =
+    sans.value.foldLeft[(Result, A)]((Result.Complete(Replay(game)), zero)) {
+      case ((Result.Complete(replay), acc), san) =>
+        san(StratSituation.wrap(replay.state.situation))
+          .map(_.toChess)
+          .fold(
+            err => (Result.Incomplete(replay, err), acc),
+            action => {
+              val next = replay addAction action
+              (Result.Complete(next), step(acc, replay.state, action, next.state))
+            }
+          )
+      case (incomplete, _)                       => incomplete
     }
 
   private def makeGame(tags: Tags) = {

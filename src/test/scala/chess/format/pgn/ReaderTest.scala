@@ -1,6 +1,8 @@
 package strategygames.chess
 package format.pgn
 
+import strategygames.format.pgn.Tags
+
 class ReaderTest extends ChessTest {
 
   import Fixtures._
@@ -143,6 +145,24 @@ class ReaderTest extends ChessTest {
   "partial from broadcast" in {
     Reader.full(festivalFigueira) .toOption must beSome.like { case Incomplete(replay, _) =>
       replay.chronoPlies.size === 113
+    }
+  }
+  "fold with sans" should {
+    def steps(pgn: String) =
+      Reader.foldWithSans(pgn, identity, Tags.empty, List.empty[(Game, Action, Game)]) {
+        (steps, before, action, after) => (before, action, after) :: steps
+      } map { case (result, steps) => (result, steps.reverse) }
+    "step once per action, from the setup to the state" in {
+      steps(fromProd1).toOption must beSome.like { case (Complete(replay), steps) =>
+        (steps.map(_._2.toUci.uci) === replay.chronoPlies.map(_.toUci.uci)) and
+          (steps.map(_._1) === (replay.setup :: steps.map(_._3).init)) and
+          (steps.lastOption.map(_._3) === Some(replay.state))
+      }
+    }
+    "stop stepping at the first move it cannot read" in {
+      steps(crazyhouseNoVariantTag).toOption must beSome.like { case (Incomplete(replay, _), steps) =>
+        (steps.size === 8) and (steps.lastOption.map(_._3) === Some(replay.state))
+      }
     }
   }
   "invisible char" in {
