@@ -80,21 +80,6 @@ Each game package follows a consistent structure:
 
 To add a new game, create a new package with the standard structure and add wrapper cases to all top-level types (Game, Board, Situation, Pos, Piece, Move, Variant, etc.).
 
-## Clock Notation Formats
-
-Clock configs are defined in `Clock.scala`. Display format uses minutes for limit, seconds for grace.
-
-| Type | Format | Example | Description |
-|------|--------|---------|-------------|
-| Fischer | `{limit}+{inc}` | `10+2` | Increment added after each move |
-| Bronstein | `{limit} d+{delay}` | `5 d+3` | Get back time used, up to delay |
-| Simple/US Delay | `{limit} d/{delay}` | `5 d/3` | Delay always added, even if you moved faster |
-| Byoyomi | `{limit}+{inc}\|{byo}({periods}x)` | `10+0\|30(3x)` | Main time, then periods of byoyomi |
-
-Limit display: minutes if divisible by 60, else `¼` (15s), `½` (30s), `¾` (45s), `1.5` (90s), or decimal.
-
-PGN TimeControl tag uses seconds: `[TimeControl "600+2"]` → `10+2` display.
-
 ## Code Style
 
 - Uses scalafmt with `align.preset = most`
