@@ -1,6 +1,6 @@
 package strategygames.samurai
 package format.pgn
-import strategygames.{ Action => StratAction, ActionStrs, ByoyomiClock, Clock, Situation => StratSituation }
+import strategygames.{ Action => StratAction, ActionStrs, Situation => StratSituation }
 
 import strategygames.format.pgn.{ ParsedPgn, Sans, Tags }
 
@@ -91,12 +91,7 @@ object Reader {
     )
     g.copy(
       startedAtPly = g.plies,
-      startedAtTurn = g.turnCount,
-      clock = tags.clockConfig.flatMap {
-        case fc: Clock.Config        => Some(Clock.apply(fc))
-        case bc: ByoyomiClock.Config => Some(ByoyomiClock.apply(bc))
-        case _                       => None
-      }
+      startedAtTurn = g.turnCount
     )
   }
 }

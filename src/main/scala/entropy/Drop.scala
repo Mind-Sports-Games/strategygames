@@ -1,5 +1,4 @@
 package strategygames.entropy
-import strategygames.MoveMetrics
 
 import strategygames.entropy.format.Uci
 
@@ -7,9 +6,8 @@ case class Drop(
     piece: Piece,
     pos: Pos,
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def player = situationBefore.player
 
@@ -24,8 +22,6 @@ case class Drop(
   }
 
   lazy val lazySituationAfter = situationAfter
-
-  def withMetrics(m: MoveMetrics): Drop = copy(metrics = m)
 
   def toUci: Uci.Drop = Uci.Drop(piece.role, pos)
 

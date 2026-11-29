@@ -310,19 +310,6 @@ class ClockTest extends ChessTest {
     c.withTimestamper(new Timestamper {
       val now = c.timestamper.now + Centis(t)
     })
-
-  "play with a clock" should {
-    val clock = Clock(Clock.Config(5 * 60 * 1000, 0))
-    val game  = makeGame.withClock(clock.start)
-    "new game" in {
-      game.clock.map((c: ClockBase) => c.player) === Option(P1)
-    }
-    "one move played" in {
-      game.playMoves(E2 -> E4).toOption must beSome.like { case g: strategygames.chess.Game =>
-        g.clock.map((c: ClockBase) => c.player) === Option(P2)
-      }
-    }
-  }
   "create a clock" should {
     "with time" in {
       Clock(Clock.Config(60, 10)).limitSeconds === 60

@@ -9,7 +9,7 @@ import strategygames.chess.format.{FEN, Forsyth, Visual}
 import strategygames.chess.variant.Variant
 import strategygames.format.{FEN => StratFen, Forsyth => StratForsyth, Uci => StratUci}
 import strategygames.variant.{Variant => StratVariant}
-import strategygames.{ClockBase, GameLogic, MoveMetrics, Player, Game => StratGame}
+import strategygames.{GameLogic, Player, Game => StratGame}
 
 case class GameFenIsometryData(
     game: StratGame,
@@ -90,7 +90,6 @@ trait ChessTest extends Specification with ValidatedMatchers {
     ): Validated[String, Game] =
       game.apply(orig, dest, promotion) map (_._1)
 
-    def withClock(c: ClockBase) = game.copy(clock = Option(c))
   }
 
   implicit def richGame(game: Game): RichGame = RichGame(game)
@@ -224,8 +223,8 @@ trait ChessTest extends Specification with ValidatedMatchers {
       moves.foldLeft[Validated[String, GameFenIsometryData]](gameData) {
         case (vGame, uci) => {
           vGame.andThen(gameData => {
-            gameData.game.applyUci(uci, MoveMetrics()).map(_._1).andThen { newBaseGame =>
-              gameData.fenGame.applyUci(uci, MoveMetrics()).map(_._1).andThen { newFenGame =>
+            gameData.game.applyUci(uci).map(_._1).andThen { newBaseGame =>
+              gameData.fenGame.applyUci(uci).map(_._1).andThen { newFenGame =>
                 val fen1 = StratForsyth.>>(lib, newBaseGame)
                 stratFenToGame(lib, fen1, v).map { newFenGame2 =>
                   val newGameData = gameData.nextPly(newBaseGame, newFenGame)

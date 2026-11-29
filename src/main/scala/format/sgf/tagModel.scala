@@ -1,6 +1,5 @@
 package strategygames
 package format.sgf
-import strategygames.ClockConfig
 import scalalib.extensions.*
 
 import org.joda.time.DateTimeZone
@@ -142,6 +141,4 @@ object Tag {
 
   def matchInfo(length: Int, gameNb: Int, p1Score: Int, p2Score: Int) =
     Tag(MI, s"length:${length}][game:${gameNb}][ws:${p1Score}][bs:${p2Score}")
-
-  def timeControl(clock: Option[ClockConfig]) = Tag(TM, clock.fold("-") { _.toString })
 }

@@ -1,5 +1,4 @@
 package strategygames.yonkoma
-import strategygames.MoveMetrics
 
 import strategygames.yonkoma.format.Uci
 
@@ -8,9 +7,8 @@ case class Move(
     orig: Pos,
     dest: Pos,
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def situationAfter = Situation(finalizeAfter, !player)
 
@@ -21,8 +19,6 @@ case class Move(
       halfMoveClock = h.halfMoveClock + 1
     )
   }
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move = Uci.Move(orig, dest)
 

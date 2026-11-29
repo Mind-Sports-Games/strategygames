@@ -53,27 +53,4 @@ class EntropyClockResetTest extends Specification {
       clock.goBerserk(Player.P1).resetToStart(Player.P2).berserked(Player.P1) must beTrue
     }
   }
-
-  "a game of entropy with a clock" should {
-    "restart both clocks for the new round's Chaos when the roles swap" in {
-      val clock   = Clock.apply(Clock.Config(600, 0))
-      val start   = Game.apply(variant.Entropy).copy(clock = Some(clock))
-      def forced(g: Game): Game =
-        g.situation.flaggedAction.fold(g) {
-          case m: Move         => g.apply(m)
-          case d: Drop         => g.apply(d)
-          case p: Pass         => g.apply(p)
-          case dc: DrawCounter => g.apply(dc)
-        }
-      val games   = Iterator.iterate(start)(forced).take(400).toList
-      val swapped = games.find(_.situation.board.round == 2)
-
-      swapped must beSome[Game].like { case g =>
-        g.clock.map(_.player) === Some(Player.P2)
-        // P2's clock is already running again, so allow for the moment it has been ticking
-        g.clock.map(_.remainingTime(Player.P1)) === Some(clock.remainingTime(Player.P1))
-        g.clock.exists(_.remainingTime(Player.P2) >= Centis(59000)) must beTrue
-      }
-    }
-  }
 }

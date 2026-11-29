@@ -1,14 +1,13 @@
 package strategygames.backgammon
-import strategygames.{ MoveMetrics, Score }
+import strategygames.Score
 
 import strategygames.backgammon.format.Uci
 
 case class Lift(
     pos: Pos,
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def player = situationBefore.player
 
@@ -59,8 +58,6 @@ case class Lift(
     if (endTurn) afterWithScore.setDice(List()) else afterWithScore
 
   def diceUsed = situationBefore.board.unusedDice.diff(after.unusedDice).head
-
-  def withMetrics(m: MoveMetrics): Lift = copy(metrics = m)
 
   def toUci: Uci.Lift = Uci.Lift(pos)
 

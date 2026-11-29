@@ -14,8 +14,7 @@ sealed abstract class Move(
     val promotion: Option[PromotableRole] = None,
     val taken: Option[List[Pos]] = None,
     val castle: Option[((Pos, Pos), (Pos, Pos))] = None,
-    val enpassant: Boolean = false,
-    val metrics: MoveMetrics = MoveMetrics()
+    val enpassant: Boolean = false
 ) extends Action(situationBefore) {
   def situationAfter: Situation
   def finalizeAfter(finalSquare: Boolean = false): Board
@@ -71,8 +70,7 @@ object Move {
             ((Pos.Chess(p1), Pos.Chess(p2)), (Pos.Chess(p3), Pos.Chess(p4))).some
           case None                       => None
         },
-        m.enpassant,
-        m.metrics
+        m.enpassant
       ) {
     def situationAfter: Situation                           = Situation.Chess(m.situationAfter)
     def finalizeAfter(_finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -127,8 +125,7 @@ object Move {
           case None        => None
         },
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Draughts(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter(finalSquare)
@@ -183,8 +180,7 @@ object Move {
             ((Pos.FairySF(p1), Pos.FairySF(p2)), (Pos.FairySF(p3), Pos.FairySF(p4))).some
           case None                       => None
         },
-        m.enpassant,
-        m.metrics
+        m.enpassant
       ) {
     def situationAfter: Situation                          = Situation.FairySF(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -232,8 +228,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Samurai(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -281,8 +276,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Togyzkumalak(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -327,8 +321,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Backgammon(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -373,8 +366,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     override def situationAfter: Situation = Situation.Abalone(m.situationAfter)
     override def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -425,8 +417,7 @@ object Move {
         },
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Dameo(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -481,13 +472,10 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Entropy(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
-
-    def withMetrics(v: MoveMetrics) = Entropy(m.withMetrics(v))
 
     def toUci: Uci.Move = Uci.EntropyMove(m.toUci)
 
@@ -532,13 +520,10 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Yonkoma(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
-
-    def withMetrics(v: MoveMetrics) = Yonkoma(m.withMetrics(v))
 
     def toUci: Uci.Move = Uci.YonkomaMove(m.toUci)
 

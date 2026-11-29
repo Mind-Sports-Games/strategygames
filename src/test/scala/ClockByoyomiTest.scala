@@ -46,19 +46,6 @@ class ClockByoyomiTest extends ShogiTest {
       val now = c.timestamper.now + Centis(t)
     })
 
-  "play with a clock" should {
-    val clock = ByoyomiClock(5 * 60 * 1000, 0, 0, 0)
-    val game  = makeGame.copy(clock = Some(clock.start))
-    "new game" in {
-      game.clock.map((c: ClockBase) => c.player) === Some(Player.P1)
-    }
-    "one move played" in {
-      RichGame(game).playMoves((C3, C4, None)).toOption must beSome.like { case g =>
-        g.clock.map((c: ClockBase) => c.player) === Some(Player.P2)
-      }
-    }
-  }
-
   "create a clock" should {
     "with time" in {
       ByoyomiClock(60, 10, 0, 0).limitSeconds === 60

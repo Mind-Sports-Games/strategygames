@@ -1,5 +1,4 @@
 package strategygames.backgammon
-import strategygames.MoveMetrics
 
 import strategygames.backgammon.format.Uci
 
@@ -9,9 +8,8 @@ case class Move(
     dest: Pos,
     situationBefore: Situation,
     after: Board,
-    capture: Option[Pos] = None,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    capture: Option[Pos] = None
+) extends Action(situationBefore, after) {
 
   def situationAfter =
     Situation(finalizeAfter, situationBefore.player)
@@ -42,8 +40,6 @@ case class Move(
   def diceUsed = (orig.index - dest.index).abs
 
   def player = piece.player
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move = Uci.Move(orig, dest, captureList)
 

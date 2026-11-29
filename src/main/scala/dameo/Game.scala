@@ -1,5 +1,5 @@
 package strategygames.dameo
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 import scalalib.extensions.*
@@ -10,7 +10,6 @@ import strategygames.dameo.variant.Variant
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -19,10 +18,9 @@ case class Game(
 
   def apply(
       orig: Pos,
-      dest: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      dest: Pos
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest) map { move =>
       apply(move) -> move
     }
 
@@ -34,8 +32,7 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(move.toUci.uci),
-      clock = applyClock(move.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(move.toUci.uci)
     )
   }
 
@@ -43,14 +40,6 @@ case class Game(
   def apply(uci: Uci): Validated[String, (Game, Action)]    = (uci match {
     case u: Uci.Move => apply(u)
   }) map { case (g, a) => g -> a }
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-      }
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

@@ -1,5 +1,5 @@
 package strategygames.entropy
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 import scala.annotation.nowarn
@@ -10,7 +10,6 @@ import strategygames.entropy.variant.Variant
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -19,36 +18,29 @@ case class Game(
 
   def apply(
       orig: Pos,
-      dest: Pos,
-      metrics: MoveMetrics
+      dest: Pos
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest) map { move =>
       apply(move) -> move
     }
 
-  def apply(move: Move): Game = applyAction(move, move.metrics)
+  def apply(move: Move): Game = applyAction(move)
 
-  def apply(drop: Drop): Game = applyAction(drop, drop.metrics)
+  def apply(drop: Drop): Game = applyAction(drop)
 
-  def apply(pass: Pass): Game = applyAction(pass, pass.metrics)
+  def apply(pass: Pass): Game = applyAction(pass)
 
-  def apply(dc: DrawCounter): Game = applyAction(dc, dc.metrics)
+  def apply(dc: DrawCounter): Game = applyAction(dc)
 
-  private def applyAction(action: Action, metrics: MoveMetrics): Game = {
+  private def applyAction(action: Action): Game = {
     val newSituation = action.situationAfter
     val switchPlayer = situation.player != newSituation.player
-
-    val roundChanged = situation.board.round != newSituation.board.round
-    val gameActive   = newSituation.status.isEmpty
 
     copy(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(action.toUci.uci),
-      clock = applyClock(metrics, gameActive, switchPlayer).map { c =>
-        if (roundChanged && gameActive) c.resetToStart(newSituation.player).start else c
-      }
+      actionStrs = applyActionStr(action.toUci.uci)
     )
   }
 
@@ -72,12 +64,6 @@ case class Game(
     case _: Uci.DoDrawCounter =>
       Validated.invalid("A draw request carries no result; resolve it to a colour first")
   }) map { case (g, a) => g -> a }
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      val newC = c.step(metrics, gameActive, switchClock)
-      if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

@@ -1,5 +1,5 @@
 package strategygames.go
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import scala.annotation.nowarn
 import cats.data.Validated
@@ -10,7 +10,6 @@ import strategygames.go.format.{ FEN, Uci }
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -24,8 +23,7 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(drop.toUci.uci),
-      clock = applyClock(drop.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(drop.toUci.uci)
     )
   }
 
@@ -37,9 +35,7 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(pass.toUci.uci),
-      clock =
-        applyClock(pass.metrics, newSituation.status.isEmpty, switchPlayer, newSituation.canSelectSquares)
+      actionStrs = applyActionStr(pass.toUci.uci)
     )
   }
 
@@ -51,36 +47,31 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(ss.toUci.uci),
-      clock = applyClock(ss.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(ss.toUci.uci)
     )
   }
 
   def drop(
       role: Role,
-      pos: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      pos: Pos
   ): Validated[String, (Game, Drop)] =
-    situation.drop(role, pos).map(_ withMetrics metrics) map { drop =>
+    situation.drop(role, pos) map { drop =>
       applyDrop(drop) -> drop
     }
 
   def applyDrop(drop: Drop): Game = apply(drop)
 
-  def pass(
-      metrics: MoveMetrics = MoveMetrics()
-  ): Validated[String, (Game, Pass)] =
-    situation.pass().map(_ withMetrics metrics) map { pass =>
+  def pass(): Validated[String, (Game, Pass)] =
+    situation.pass() map { pass =>
       applyPass(pass) -> pass
     }
 
   def applyPass(pass: Pass): Game = apply(pass)
 
   def selectSquares(
-      squares: List[Pos],
-      metrics: MoveMetrics = MoveMetrics()
+      squares: List[Pos]
   ): Validated[String, (Game, SelectSquares)] =
-    situation.selectSquares(squares).map(_ withMetrics metrics) map { ss =>
+    situation.selectSquares(squares) map { ss =>
       applySelectSquares(ss) -> ss
     }
 
@@ -101,21 +92,6 @@ case class Game(
     else
       actionStrs.updated(actionStrs.size - 1, actionStrs(actionStrs.size - 1) :+ actionStr)
   }
-
-  private def applyClock(
-      metrics: MoveMetrics,
-      gameActive: Boolean,
-      switchClock: Boolean,
-      pauseClock: Boolean = false
-  ) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (pauseClock) newC.pause
-        else if (turnCount - startedAtTurn == 1 && switchClock) newC.start
-        else newC
-      }
-    }
 
   def hasJustSwitchedTurns: Boolean =
     player == Player.fromTurnCount(actionStrs.size + startedAtTurn)

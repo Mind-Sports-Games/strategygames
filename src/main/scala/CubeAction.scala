@@ -6,8 +6,7 @@ sealed abstract class CubeAction(
     val interaction: CubeInteraction,
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -31,8 +30,7 @@ object CubeAction {
         CubeInteraction.Backgammon(c.interaction),
         Situation.Backgammon(c.situationBefore),
         Board.Backgammon(c.after),
-        true,
-        c.metrics
+        true
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(c.situationAfter)

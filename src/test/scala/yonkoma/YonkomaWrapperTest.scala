@@ -138,7 +138,7 @@ class YonkomaWrapperTest extends Specification {
       g1.turnCount === 1
 
       val stuck = List("j1e6", "a1e5", "a10d7", "e5d6").foldLeft(g1) { (g, str) =>
-        g.applyUci(StratUci.apply(lib, gf, str).get, strategygames.MoveMetrics()).toOption.get._1
+        g.applyUci(StratUci.apply(lib, gf, str).get).toOption.get._1
       }
       stuck.player === Player.P2
       stuck.situation.moves must beEmpty
@@ -173,7 +173,7 @@ class YonkomaWrapperTest extends Specification {
 
     "play on the 12x12 board as well" in {
       val g = List("l12g7", "l1g6", "a1f6", "a12f7").foldLeft(StratGame.apply(lib, strat12)) { (g, str) =>
-        g.applyUci(StratUci.apply(lib, gf, str).get, strategygames.MoveMetrics()).toOption.get._1
+        g.applyUci(StratUci.apply(lib, gf, str).get).toOption.get._1
       }
       g.situation.end must beTrue
       g.situation.winner === Some(Player.P1)
@@ -266,7 +266,7 @@ class YonkomaWrapperTest extends Specification {
       Dumper(lib, move) === "j10f6"
       Dumper(lib, (move: StratAction)) === "j10f6"
       val stuck       = List("j1e6", "a1e5", "a10d7", "e5d6").foldLeft(g1) { (g, str) =>
-        g.applyUci(StratUci.apply(lib, gf, str).get, strategygames.MoveMetrics()).toOption.get._1
+        g.applyUci(StratUci.apply(lib, gf, str).get).toOption.get._1
       }
       val (_, passed) = stuck.pass().toOption.get
       Dumper(lib, passed) === "pass"
