@@ -12,12 +12,6 @@ case object ThreeCheck
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 15
-  def perfIcon: Char = ''
-
-  override def exoticChessVariant = true
-  override def p1IsBetterVariant  = true
-
   def pieces = Standard.pieces
 
   override val initialFen = FEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 +0+0")

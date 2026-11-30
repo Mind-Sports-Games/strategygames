@@ -37,21 +37,6 @@ abstract class Variant private[variant] (
 
   def canOfferDraw: Boolean = true
 
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = false
-
-  def hasAnalysisBoard: Boolean = false
-  def hasFishnet: Boolean       = false
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = false
-
-  def materialImbalanceVariant: Boolean = false
-
-  def perfId: Int
-  def perfIcon: Char
-
   def flyingKings: Boolean = true
 
   def isValidPromotion(promotion: Option[PromotableRole]) = promotion match {
@@ -498,7 +483,6 @@ abstract class Variant private[variant] (
 
   def gameFamily: GameFamily = GameFamily.Draughts()
 
-  def playerNames: Map[Player, String]  = gameFamily.playerNames
   def playerColors: Map[Player, String] = gameFamily.playerColors
 
   def invertNumericCoords: Boolean = false

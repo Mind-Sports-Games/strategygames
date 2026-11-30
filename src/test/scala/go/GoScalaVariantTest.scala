@@ -42,12 +42,7 @@ class GoScalaVariantTest extends Specification {
         (Variant.byId.get(4) === Some(Go19x19)) and
         (Variant.byId.get(5) === None) and
         (Variant.byId.get(6) === None) and
-        (Variant.byId.get(7) === None) and
-        (Variant.all.map(v => v.key -> v.perfId).toMap === Map(
-          "go9x9"   -> 500,
-          "go13x13" -> 501,
-          "go19x19" -> 502
-        ))
+        (Variant.byId.get(7) === None)
     }
 
     "stay the default and the opening sensible ones" in {

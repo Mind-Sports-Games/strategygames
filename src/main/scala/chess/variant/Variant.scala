@@ -31,28 +31,9 @@ abstract class Variant private[variant] (
 
   def exotic = this != Standard
 
-  // used to define chess variants medley
-  def exoticChessVariant: Boolean = false
-
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = false
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = true
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = true
-
-  def materialImbalanceVariant: Boolean = false
-
-  def dropsVariant: Boolean      = false
-  def hasDetachedPocket: Boolean = false
+  def dropsVariant: Boolean = false
 
   def canOfferDraw: Boolean = true
-
-  def perfId: Int
-  def perfIcon: Char
 
   def allowsCastling = !castles.isEmpty
 

@@ -16,9 +16,6 @@ case object Flipello10
 
   def gameFamily: GameFamily = GameFamily.Flipello()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 205
-
   override def dropsVariant      = true
   override def onlyDropsVariant  = true
   override def hasGameScore      = true

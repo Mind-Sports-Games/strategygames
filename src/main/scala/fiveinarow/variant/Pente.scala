@@ -14,9 +14,6 @@ case object Pente
 
   def gameFamily: GameFamily = GameFamily.FiveInARow()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 1001
-
   override def captureTarget: Option[Int] = Some(10)
 
 }

@@ -11,13 +11,6 @@ case object Chess960
       standardInitialPosition = false
     ) {
 
-  def perfId: Int    = 11
-  def perfIcon: Char = '\''
-
-  override def baseVariant        = true
-  override def fenVariant         = true
-  override def variableInitialFen = true
-
   def pieces =
     Variant.symmetricRank {
       positions(scala.util.Random.nextInt(960)) flatMap Role.allByForsyth.get

@@ -25,8 +25,6 @@ final private class BoardAfterCountingGo19x19
   }
 
   def gameFamily = Go19x19.gameFamily
-  def perfIcon   = Go19x19.perfIcon
-  def perfId     = Go19x19.perfId
 
   override def initialFen = Go19x19.initialFen
 }

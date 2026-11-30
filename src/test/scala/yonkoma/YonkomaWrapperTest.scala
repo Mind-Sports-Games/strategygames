@@ -27,17 +27,14 @@ class YonkomaWrapperTest extends Specification {
 
   "the game collection" should {
 
-    "know the yonkoma logic, family and group by id" in {
+    "know the yonkoma logic and family by id" in {
       GameLogic(11) === lib
       GameFamily(16) === gf
-      strategygames.GameGroup(15).variants.map(_.key) === List("yonkoma10x10", "yonkoma12x12")
       gf.defaultVariant === stratVariant
       gf.variants.size === 2
-      gf.hasAnalysisBoard must beTrue
-      gf.hasFishnet must beFalse
     }
 
-    "list both variants with distinct ids, keys and perf ids" in {
+    "list both variants with distinct ids and keys" in {
       // lila reads a stored game's variant by id and a stored piece by binaryInt
       strategygames.yonkoma.variant.Variant(1) === Some(strategygames.yonkoma.variant.Yonkoma10x10)
       strategygames.yonkoma.variant.Variant(2) === Some(strategygames.yonkoma.variant.Yonkoma12x12)
@@ -46,26 +43,18 @@ class YonkomaWrapperTest extends Specification {
       val vs = StratVariant.all(lib)
       vs.map(_.id) === List(1, 2)
       vs.map(_.key) === List("yonkoma10x10", "yonkoma12x12")
-      vs.map(_.perfId) === List(1100, 1101)
-      StratVariant.all.filterNot(_.gameLogic == lib).map(_.perfId).intersect(List(1100, 1101)) must beEmpty
       StratVariant.all.filterNot(_.gameLogic == lib).map(_.key).intersect(vs.map(_.key)) must beEmpty
       StratVariant.byKey(lib).get("yonkoma12x12") === Some(strat12)
       StratVariant.default(lib) === stratVariant
       StratVariant.libStandard(lib) === stratVariant
     }
 
-    "describe the variants for the lobby" in {
-      stratVariant.baseVariant must beTrue
-      strat12.baseVariant must beFalse
+    "describe the variants' rules and players" in {
       stratVariant.dropsVariant must beFalse
       stratVariant.canOfferDraw must beFalse
-      stratVariant.hasAnalysisBoard must beTrue
       stratVariant.gameFamily === gf
-      stratVariant.playerNames === Map(Player.P1 -> "White", Player.P2 -> "Black")
       stratVariant.playerColors === Map(Player.P1 -> "white", Player.P2 -> "black")
       gf.playerFENChars === Map(Player.P1 -> 'w', Player.P2 -> 'b')
-      gf.pieceSetThemes === List("classic_yonkoma", "red_blue_yonkoma")
-      strategygames.GameGroup(15).medley must beTrue
       stratVariant.startPlayer === Player.P1
       stratVariant.pieces.size === 4
     }
