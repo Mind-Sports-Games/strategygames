@@ -115,6 +115,7 @@ sealed abstract class GameFamily {
   def variants: List[Variant]
   def playerColors: Map[Player, String]
   def playerFENChars: Map[Player, Char]
+  def playerSgfChars: Map[Player, Char]
 }
 
 object GameFamily {
@@ -127,6 +128,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Chess()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Chess)"
   }
@@ -139,6 +141,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Draughts())
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Draughts)"
   }
@@ -151,6 +154,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Chess()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
     override def toString = "GameFamily(Lines Of Action)"
   }
@@ -163,6 +167,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
     override def toString = "GameFamily(Shogi)"
   }
@@ -175,6 +180,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Xiangqi)"
   }
@@ -187,6 +193,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
     override def toString = "GameFamily(Flipello)"
   }
@@ -199,6 +206,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Amazons)"
   }
@@ -211,6 +219,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Samurai()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'S', P2 -> 'N')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Oware)"
   }
@@ -223,6 +232,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Togyzkumalak()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'S', P2 -> 'N')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Togyzkumalak)"
   }
@@ -235,6 +245,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Go()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'b', P2 -> 'w')
+    def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
     override def toString = "GameFamily(Go)"
   }
@@ -247,6 +258,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Backgammon()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Backgammon)"
   }
@@ -259,6 +271,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(BreakthroughTroyka)"
   }
@@ -271,6 +284,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Abalone()).filter(_.gameFamily == this)
     def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'b', P2 -> 'w')
+    def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
     override def toString = "GameFamily(Abalone)"
   }
@@ -283,6 +297,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Dameo())
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Dameo)"
   }
@@ -295,6 +310,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Entropy())
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Entropy)"
   }
@@ -307,6 +323,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.FiveInARow())
     def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'b', P2 -> 'w')
+    def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
     override def toString = "GameFamily(Five in a Row)"
   }
@@ -319,6 +336,7 @@ object GameFamily {
     def variants       = Variant.all(GameLogic.Yonkoma())
     def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
     override def toString = "GameFamily(Yonkoma)"
   }
