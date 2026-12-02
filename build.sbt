@@ -1,7 +1,7 @@
 // lichess fork version 10.2.1
 // scala3
 // PlayStrategy version number at the end (no extra -xyz suffix on master)
-val strategygamesVersion = "10.2.1-s3-ps19"
+val strategygamesVersion = "10.2.1-s3-ps20"
 
 val fairystockfishVersion = "0.0.20"
 val scalalibVersion       = "11.9.5"
@@ -21,7 +21,7 @@ lazy val root = (project in file("."))
       "joda-time"                        % "joda-time"                % "2.10.10",
       "org.typelevel"                   %% "cats-core"                % "2.13.0",
       "org.playstrategy"                 % "fairystockfish"           % fairystockfishVersion,
-      "com.joansala.aalina"              % "aalina"                   % "2.1.0-pstrat2",
+      ("com.joansala.aalina"             % "aalina"                   % "2.1.0-pstrat2").excludeAll(ExclusionRule("org.jline")),
       "com.github.lichess-org.scalalib" %% "scalalib-core"            % scalalibVersion
     ),
     libraryDependencies += "org.playstrategy" % "fairystockfish" % fairystockfishVersion artifacts fairystockfish,
