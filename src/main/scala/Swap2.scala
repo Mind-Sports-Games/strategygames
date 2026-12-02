@@ -5,8 +5,7 @@ import strategygames.format.Uci
 sealed abstract class Swap2(
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
   def situationAfter: Situation
 
@@ -27,8 +26,7 @@ object Swap2 {
       extends Swap2(
         Situation.FiveInARow(s.situationBefore),
         Board.FiveInARow(s.after),
-        s.autoEndTurn,
-        s.metrics
+        s.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.FiveInARow(s.situationAfter)

@@ -6,8 +6,7 @@ sealed abstract class Lift(
     val pos: Pos,
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -31,8 +30,7 @@ object Lift {
         Pos.Backgammon(l.pos),
         Situation.Backgammon(l.situationBefore),
         Board.Backgammon(l.after),
-        false,
-        l.metrics
+        false
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(l.situationAfter)

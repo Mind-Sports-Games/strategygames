@@ -5,8 +5,7 @@ import strategygames.format.Uci
 sealed abstract class Offer10(
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
   def situationAfter: Situation
 
@@ -27,8 +26,7 @@ object Offer10 {
       extends Offer10(
         Situation.FiveInARow(s.situationBefore),
         Board.FiveInARow(s.after),
-        s.autoEndTurn,
-        s.metrics
+        s.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.FiveInARow(s.situationAfter)

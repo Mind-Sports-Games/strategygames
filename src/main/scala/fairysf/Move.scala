@@ -1,5 +1,4 @@
 package strategygames.fairysf
-import strategygames.MoveMetrics
 
 import scala.annotation.nowarn
 import strategygames.fairysf.format.Uci
@@ -14,8 +13,7 @@ case class Move(
     capture: Option[Pos],
     promotion: Option[PromotableRole],
     castle: Option[((Pos, Pos), (Pos, Pos))],
-    enpassant: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    enpassant: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter =
@@ -49,8 +47,6 @@ case class Move(
   def player = piece.player
 
   def withPromotion(@nowarn op: Option[PromotableRole]): Option[Move] = None
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move = Uci.Move(orig, dest, promotion)
 

@@ -1,6 +1,5 @@
 package strategygames.samurai
 import strategygames.samurai.format.Uci
-import strategygames.MoveMetrics
 import strategygames.Player
 
 abstract class Action(situationBefore: Situation) {
@@ -11,6 +10,5 @@ abstract class Action(situationBefore: Situation) {
 
   def player: Player
 
-  def withMetrics(m: MoveMetrics): Action
   def toUci: Uci
 }
