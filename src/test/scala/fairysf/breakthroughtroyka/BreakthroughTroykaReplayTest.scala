@@ -7,7 +7,7 @@ class BreakthroughTroykaReplayTest extends FairySFTest {
     val initialFen = variant.BreakthroughTroyka.initialFen
     "not have winner from start position" in {
       val game = fenToGame(initialFen, variant.BreakthroughTroyka)
-      game .toOption must beSome.like {
+      game.toOption must beSome.like {
         case game => {
           game.situation.end must beFalse
           game.situation.status == None must beTrue
@@ -44,7 +44,7 @@ class BreakthroughTroykaReplayTest extends FairySFTest {
   "MiniBreakthroughTroyka" should {
     "not have winner from start position" in {
       val game = fenToGame(variant.BreakthroughTroyka.initialFen, variant.BreakthroughTroyka)
-      game .toOption must beSome.like {
+      game.toOption must beSome.like {
         case game => {
           game.situation.end must beFalse
           game.situation.status == None must beTrue

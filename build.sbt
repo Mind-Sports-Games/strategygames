@@ -10,10 +10,10 @@ lazy val fairystockfish = Artifact("fairystockfish", "linux-x86_64")
 
 lazy val root = (project in file("."))
   .settings(
-    name         := "strategygames",
-    organization := "org.playstrategy",
-    version      := strategygamesVersion,
-    scalaVersion := "3.7.4",
+    name                                     := "strategygames",
+    organization                             := "org.playstrategy",
+    version                                  := strategygamesVersion,
+    scalaVersion                             := "3.7.4",
     libraryDependencies ++= List(
       "org.scala-lang.modules"          %% "scala-parser-combinators" % "2.4.0",
       "org.specs2"                      %% "specs2-core"              % "5.7.0"  % Test,
@@ -48,20 +48,20 @@ lazy val root = (project in file("."))
       "-Wunused:params",
       "-source:3.0-migration"
     ),
-    Compile / packageDoc / publishArtifact := false,
-    publishTo := Option(Resolver.file("file", new File(sys.props.getOrElse("publishTo", ""))))
+    Compile / packageDoc / publishArtifact   := false,
+    publishTo                                := Option(Resolver.file("file", new File(sys.props.getOrElse("publishTo", ""))))
   )
 
 lazy val bench = (project in file("bench"))
   .dependsOn(root)
   .enablePlugins(JmhPlugin)
   .settings(
-    name         := "strategygames-bench",
-    scalaVersion := "3.7.4",
+    name                                := "strategygames-bench",
+    scalaVersion                        := "3.7.4",
     libraryDependencies += "org.specs2" %% "specs2-core" % "5.7.0" % Test,
-    publish / skip   := true,
-    publishArtifact  := false,
-    publish          := {},
-    publishLocal     := {},
-    publishM2        := {}
+    publish / skip                      := true,
+    publishArtifact                     := false,
+    publish                             := {},
+    publishLocal                        := {},
+    publishM2                           := {}
   )

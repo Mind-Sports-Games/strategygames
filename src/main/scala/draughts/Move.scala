@@ -74,7 +74,7 @@ case class Move(
 
   def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
-  def toUci: Uci.Move = Uci.Move(orig, dest, promotion, capture)
+  def toUci: Uci.Move      = Uci.Move(orig, dest, promotion, capture)
   def toShortUci: Uci.Move =
     Uci.Move(orig, dest, promotion, if (capture.isDefined) capture.get.takeRight(1).some else None)
 

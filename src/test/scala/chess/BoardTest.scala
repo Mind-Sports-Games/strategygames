@@ -132,13 +132,13 @@ R   KB R"""
       "left to end" in {
         val board: Board = """
 R   K  R"""
-        val result = E1 |< ((p: Pos) => board.pieces contains p)
+        val result       = E1 |< ((p: Pos) => board.pieces contains p)
         result === List(D1, C1, B1, A1)
       }
       "right to next" in {
         val board: Board = """
 R  BK  R"""
-        val result = E1 |< ((p: Pos) => board.pieces contains p)
+        val result       = E1 |< ((p: Pos) => board.pieces contains p)
         result === List(D1)
       }
     }

@@ -85,7 +85,7 @@ class FlipelloVariantTest extends FairySFTest {
       val position =
         FEN("8/8/8/3pP3/3Pp3/8/8/8[PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPpppppppppppppppppppppppppppppp] w 0 1")
       val game     = fenToGame(position, variant.Flipello)
-      game .toOption must beSome.like {
+      game.toOption must beSome.like {
         case game => {
           game.situation.winner == None must beTrue
         }
@@ -106,7 +106,7 @@ class FlipelloVariantTest extends FairySFTest {
       val position2 = position.makeMoves(flipelloGameEndsEarly.dropRight(2))
       val game      = fenToGame(position2.fen, variant.Flipello)
 
-      game .toOption must beSome.like {
+      game.toOption must beSome.like {
         case game => {
           game.situation.end must beTrue
           game.situation.winner === Some(Player.P2)
@@ -119,7 +119,7 @@ class FlipelloVariantTest extends FairySFTest {
       val position2 = position.makeMoves(flipelloGameEndsEarly.dropRight(2))
       val game      = fenToGame(position2.fen, variant.AntiFlipello)
 
-      game .toOption must beSome.like {
+      game.toOption must beSome.like {
         case game => {
           game.situation.end must beTrue
           game.situation.winner === Some(Player.P1)
@@ -140,7 +140,7 @@ class FlipelloVariantTest extends FairySFTest {
   }
   "Octagon Flipello variant" should {
     "offers pass when no moves available" in {
-      //https://playstrategy.dev/VpVK65rI
+      // https://playstrategy.dev/VpVK65rI
       val actionStrs = List(
         "P@g5",
         "P@g6",
@@ -194,11 +194,12 @@ class FlipelloVariantTest extends FairySFTest {
         "P@h10"
       )
 
-      playActionStrs(actionStrs, variant = Some(variant.OctagonFlipello)) .toOption must beSome.like { case g =>
-        g.situation.end === false
-        g.situation.board.apiPosition.legalMoves === Array("e2e2")
-        g.situation.dropsAsDrops.pp("drops").size === 0
-        g.situation.moves.pp("moves").size === 1
+      playActionStrs(actionStrs, variant = Some(variant.OctagonFlipello)).toOption must beSome.like {
+        case g =>
+          g.situation.end === false
+          g.situation.board.apiPosition.legalMoves === Array("e2e2")
+          g.situation.dropsAsDrops.pp("drops").size === 0
+          g.situation.moves.pp("moves").size === 1
       }
 
     }
