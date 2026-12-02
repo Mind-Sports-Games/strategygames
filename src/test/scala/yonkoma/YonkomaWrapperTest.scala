@@ -53,7 +53,6 @@ class YonkomaWrapperTest extends Specification {
       stratVariant.dropsVariant must beFalse
       stratVariant.canOfferDraw must beFalse
       stratVariant.gameFamily === gf
-      stratVariant.playerColors === Map(Player.P1 -> "white", Player.P2 -> "black")
       gf.playerFENChars === Map(Player.P1 -> 'w', Player.P2 -> 'b')
       stratVariant.startPlayer === Player.P1
       stratVariant.pieces.size === 4

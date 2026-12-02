@@ -92,8 +92,6 @@ abstract class Variant(
 
   def gameLogic: GameLogic
   def gameFamily: GameFamily
-
-  def playerColors: Map[Player, String]
 }
 
 object Variant {
@@ -190,8 +188,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = v
     def gameLogic: GameLogic                = GameLogic.Chess()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Draughts(v: draughts.variant.Variant)
@@ -288,8 +284,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Draughts")
     def gameLogic: GameLogic                = GameLogic.Draughts()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = v.playerColors
   }
 
   case class FairySF(v: fairysf.variant.Variant)
@@ -384,8 +378,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for FairySF")
     def gameLogic: GameLogic                = GameLogic.FairySF()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Samurai(v: samurai.variant.Variant)
@@ -477,8 +469,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Samurai")
     def gameLogic: GameLogic                = GameLogic.Samurai()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Togyzkumalak(v: togyzkumalak.variant.Variant)
@@ -570,8 +560,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Togyzkumalak")
     def gameLogic: GameLogic                = GameLogic.Togyzkumalak()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Go(v: go.variant.Variant)
@@ -664,8 +652,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Go")
     def gameLogic: GameLogic                = GameLogic.Go()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Backgammon(v: backgammon.variant.Variant)
@@ -755,8 +741,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Backgammon")
     def gameLogic: GameLogic                = GameLogic.Backgammon()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Abalone(v: abalone.variant.Variant)
@@ -847,8 +831,6 @@ object Variant {
     override def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Abalone")
     override def gameLogic: GameLogic                = GameLogic.Abalone()
     override def gameFamily: GameFamily              = v.gameFamily
-
-    override def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Dameo(v: dameo.variant.Variant)
@@ -940,8 +922,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Dameo")
     def gameLogic: GameLogic                = GameLogic.Dameo()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Entropy(v: entropy.variant.Variant)
@@ -1033,8 +1013,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Entropy")
     def gameLogic: GameLogic                = GameLogic.Entropy()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class FiveInARow(v: fiveinarow.variant.Variant)
@@ -1122,8 +1100,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for FiveInARow")
     def gameLogic: GameLogic                = GameLogic.FiveInARow()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   case class Yonkoma(v: yonkoma.variant.Variant)
@@ -1216,8 +1192,6 @@ object Variant {
     def chessVariant: chess.variant.Variant = sys.error("Unimplemented for Yonkoma")
     def gameLogic: GameLogic                = GameLogic.Yonkoma()
     def gameFamily: GameFamily              = v.gameFamily
-
-    def playerColors: Map[Player, String] = gameFamily.playerColors
   }
 
   def all: List[Variant] =

@@ -22,8 +22,6 @@ case object Pool
   def startingPosition       = Russian.startingPosition
   override val openingTables = List(OpeningTable.tableFMJDBrazilian, OpeningTable.tableIDFBasic)
 
-  // override def playerColors: Map[Player, String] = Map(P1 -> "black", P2 -> "white")
-
   // override def invertNumericCoords: Boolean = true
 
   def captureDirs    = Standard.captureDirs

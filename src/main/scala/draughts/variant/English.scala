@@ -21,8 +21,6 @@ case object English
 
   override val openingTables = List(OpeningTable.tableACF11ManBallot)
 
-  override def playerColors: Map[Player, String] = Map(P1 -> "black", P2 -> "white")
-
   override def invertNumericCoords: Boolean = true
 
   override def flyingKings: Boolean = false

@@ -113,7 +113,6 @@ sealed abstract class GameFamily {
   def gameLogic: GameLogic
   def defaultVariant: Variant
   def variants: List[Variant]
-  def playerColors: Map[Player, String]
   def playerFENChars: Map[Player, Char]
   def playerSgfChars: Map[Player, Char]
 }
@@ -126,7 +125,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Chess()
     def defaultVariant = Variant.Chess(strategygames.chess.variant.Standard)
     def variants       = Variant.all(GameLogic.Chess()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -139,7 +137,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Draughts()
     def defaultVariant = Variant.Draughts(strategygames.draughts.variant.Standard)
     def variants       = Variant.all(GameLogic.Draughts())
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -152,7 +149,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Chess()
     def defaultVariant = Variant.Chess(strategygames.chess.variant.LinesOfAction)
     def variants       = Variant.all(GameLogic.Chess()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
@@ -165,7 +161,6 @@ object GameFamily {
     def gameLogic      = GameLogic.FairySF()
     def defaultVariant = Variant.FairySF(strategygames.fairysf.variant.Shogi)
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
@@ -178,7 +173,6 @@ object GameFamily {
     def gameLogic      = GameLogic.FairySF()
     def defaultVariant = Variant.FairySF(strategygames.fairysf.variant.Xiangqi)
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -191,7 +185,6 @@ object GameFamily {
     def gameLogic      = GameLogic.FairySF()
     def defaultVariant = Variant.FairySF(strategygames.fairysf.variant.Flipello)
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
@@ -204,7 +197,6 @@ object GameFamily {
     def gameLogic      = GameLogic.FairySF()
     def defaultVariant = Variant.FairySF(strategygames.fairysf.variant.Amazons)
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -217,7 +209,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Samurai()
     def defaultVariant = Variant.Samurai(strategygames.samurai.variant.Oware)
     def variants       = Variant.all(GameLogic.Samurai()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'S', P2 -> 'N')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -230,7 +221,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Togyzkumalak()
     def defaultVariant = Variant.Togyzkumalak(strategygames.togyzkumalak.variant.Togyzkumalak)
     def variants       = Variant.all(GameLogic.Togyzkumalak()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'S', P2 -> 'N')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -243,7 +233,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Go()
     def defaultVariant = Variant.Go(strategygames.go.variant.Go19x19)
     def variants       = Variant.all(GameLogic.Go()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'b', P2 -> 'w')
     def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
@@ -256,7 +245,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Backgammon()
     def defaultVariant = Variant.Backgammon(strategygames.backgammon.variant.Backgammon)
     def variants       = Variant.all(GameLogic.Backgammon()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -269,7 +257,6 @@ object GameFamily {
     def gameLogic      = GameLogic.FairySF()
     def defaultVariant = Variant.FairySF(strategygames.fairysf.variant.BreakthroughTroyka)
     def variants       = Variant.all(GameLogic.FairySF()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -282,7 +269,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Abalone()
     def defaultVariant = Variant.Abalone(strategygames.abalone.variant.Abalone)
     def variants       = Variant.all(GameLogic.Abalone()).filter(_.gameFamily == this)
-    def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'b', P2 -> 'w')
     def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
@@ -295,7 +281,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Dameo()
     def defaultVariant = Variant.Dameo(strategygames.dameo.variant.Dameo)
     def variants       = Variant.all(GameLogic.Dameo())
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -308,7 +293,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Entropy()
     def defaultVariant = Variant.Entropy(strategygames.entropy.variant.Entropy)
     def variants       = Variant.all(GameLogic.Entropy())
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 
@@ -321,7 +305,6 @@ object GameFamily {
     def gameLogic      = GameLogic.FiveInARow()
     def defaultVariant = Variant.FiveInARow(strategygames.fiveinarow.variant.Gomoku)
     def variants       = Variant.all(GameLogic.FiveInARow())
-    def playerColors   = Map(P1 -> "black", P2 -> "white")
     def playerFENChars = Map(P1 -> 'b', P2 -> 'w')
     def playerSgfChars = Map(P1 -> 'B', P2 -> 'W')
 
@@ -334,7 +317,6 @@ object GameFamily {
     def gameLogic      = GameLogic.Yonkoma()
     def defaultVariant = Variant.Yonkoma(strategygames.yonkoma.variant.Yonkoma10x10)
     def variants       = Variant.all(GameLogic.Yonkoma())
-    def playerColors   = Map(P1 -> "white", P2 -> "black")
     def playerFENChars = Map(P1 -> 'w', P2 -> 'b')
     def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
 

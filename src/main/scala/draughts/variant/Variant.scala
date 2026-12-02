@@ -483,8 +483,6 @@ abstract class Variant private[variant] (
 
   def gameFamily: GameFamily = GameFamily.Draughts()
 
-  def playerColors: Map[Player, String] = gameFamily.playerColors
-
   def invertNumericCoords: Boolean = false
 }
 
