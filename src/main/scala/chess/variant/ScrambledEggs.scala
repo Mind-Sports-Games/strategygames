@@ -79,8 +79,7 @@ case object ScrambledEggs
         linkedPieces: Set[Pos],
         nextPos: Queue[Pos]
     ): Int = {
-      if (nextPos.size == 0)
-        linkedPieces.size
+      if (nextPos.size == 0) linkedPieces.size
       else {
         val pos = nextPos.head
         if (linkedPieces.contains(pos))
@@ -119,7 +118,7 @@ case object ScrambledEggs
     } else None
   }
 
-  override def staleMate(situation: Situation): Boolean = !situation.variantEnd && situation.moves.isEmpty
+  override def staleMate(situation: Situation): Boolean = !situation.variantEnd && !situation.hasMoves
 
   override def specialDraw(situation: Situation) =
     winForPlayer(P2, situation.board) && winForPlayer(P1, situation.board)

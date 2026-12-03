@@ -67,8 +67,12 @@ object History {
         currentTurn = h.currentTurn.map(Uci.wrap),
         positionHashes = h.positionHashes,
         castles = h.castles,
+        // NOTE: checkCount is how many times each player has been checked; the chess rules and FEN
+        // read it. score is how many checks each player has given, which is what three- and
+        // five-check display as the game score. So the sides swap: P1's score is P2's checkCount.
         checkCount = h.checkCount,
         unmovedRooks = h.unmovedRooks,
+        score = Score(p1 = h.checkCount.p2, p2 = h.checkCount.p1),
         halfMoveClock = h.halfMoveClock
       )
 
@@ -152,6 +156,23 @@ object History {
         score = h.score
       )
 
+  final case class FiveInARow(h: fiveinarow.History)
+      extends History(
+        lastTurn = h.lastTurn.map(Uci.wrap),
+        currentTurn = h.currentTurn.map(Uci.wrap),
+        positionHashes = h.positionHashes,
+        score = h.score,
+        halfMoveClock = h.halfMoveClock
+      )
+
+  final case class Yonkoma(h: yonkoma.History)
+      extends History(
+        lastTurn = h.lastTurn.map(Uci.wrap),
+        currentTurn = h.currentTurn.map(Uci.wrap),
+        positionHashes = h.positionHashes,
+        halfMoveClock = h.halfMoveClock
+      )
+
   implicit def chessHistory(h: chess.History): History               = Chess(h)
   implicit def draughtsHistory(h: draughts.DraughtsHistory): History = Draughts(h)
   implicit def fairysfHistory(h: fairysf.History): History           = FairySF(h)
@@ -162,6 +183,8 @@ object History {
   implicit def abaloneHistory(h: abalone.History): History           = Abalone(h)
   implicit def dameoHistory(h: dameo.History): History               = Dameo(h)
   implicit def entropyHistory(h: entropy.History): History           = Entropy(h)
+  implicit def fiveinarowHistory(h: fiveinarow.History): History     = FiveInARow(h)
+  implicit def yonkomaHistory(h: yonkoma.History): History           = Yonkoma(h)
 
   // lila
   def apply(
@@ -178,7 +201,10 @@ object History {
       score: Score = Score(0, 0),
       captures: Score = Score(0, 0),
       multiPointState: Option[MultiPointState] = None,
-      halfMoveClock: Int = 0
+      halfMoveClock: Int = 0,
+      blackSeat: Player = Player.P1,
+      openingStep: Option[fiveinarow.OpeningStep] = None,
+      round: Int = 1
   ): History = lib match {
     case GameLogic.Draughts()     =>
       Draughts(
@@ -282,6 +308,31 @@ object History {
           currentTurn = currentTurn.map(lm => lm.toEntropy),
           positionHashes = positionHashes,
           score = score,
+          round = round,
+          halfMoveClock = halfMoveClock
+        )
+      )
+    case GameLogic.FiveInARow()   =>
+      FiveInARow(
+        fiveinarow.History(
+          lastTurn = lastTurn.map(lm => lm.toFiveInARow),
+          currentTurn = currentTurn.map(lm => lm.toFiveInARow),
+          positionHashes = positionHashes,
+          blackSeat = blackSeat,
+          openingStep = openingStep.getOrElse(variant match {
+            case Some(Variant.FiveInARow(v)) => v.opening.initialStep
+            case _                           => fiveinarow.OpeningStep.Opening
+          }),
+          score = score,
+          halfMoveClock = halfMoveClock
+        )
+      )
+    case GameLogic.Yonkoma()      =>
+      Yonkoma(
+        yonkoma.History(
+          lastTurn = lastTurn.map(lm => lm.toYonkoma),
+          currentTurn = currentTurn.map(lm => lm.toYonkoma),
+          positionHashes = positionHashes,
           halfMoveClock = halfMoveClock
         )
       )

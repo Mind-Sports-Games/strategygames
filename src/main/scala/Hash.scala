@@ -19,99 +19,127 @@ object Hash {
   val size = 3
 
   sealed abstract class ZobristConstants {
-    def hexToLong(s: String): Long
     val p1TurnMask: Long
     val actorMasks: Array[Long]
   }
 
   final case class ChessZobristConstants(zc: chess.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class DraughtsZobristConstants(zc: draughts.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class FairySFZobristConstants(zc: fairysf.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class SamuraiZobristConstants(zc: samurai.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class TogyzkumalakZobristConstants(zc: togyzkumalak.Hash.ZobristConstants)
       extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class GoZobristConstants(zc: go.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class BackgammonZobristConstants(zc: backgammon.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class AbaloneZobristConstants(zc: abalone.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class DameoZobristConstants(zc: dameo.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
   }
 
   final case class EntropyZobristConstants(zc: entropy.Hash.ZobristConstants) extends ZobristConstants {
-    def hexToLong(s: String): Long = zc.hexToLong(s)
-    val p1TurnMask: Long           = zc.p1TurnMask
-    val actorMasks: Array[Long]    = zc.actorMasks
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
+  }
+
+  final case class FiveInARowZobristConstants(zc: fiveinarow.Hash.ZobristConstants) extends ZobristConstants {
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
+  }
+
+  final case class YonkomaZobristConstants(zc: yonkoma.Hash.ZobristConstants) extends ZobristConstants {
+    val p1TurnMask: Long        = zc.p1TurnMask
+    val actorMasks: Array[Long] = zc.actorMasks
+  }
+
+  final private class Tables(start: Int) {
+    lazy val draughtsTable: ZobristConstants     = DraughtsZobristConstants(
+      new draughts.Hash.ZobristConstants(start)
+    )
+    lazy val chessTable: ZobristConstants        = ChessZobristConstants(new chess.Hash.ZobristConstants(start))
+    lazy val fairysfTable: ZobristConstants      = FairySFZobristConstants(
+      new fairysf.Hash.ZobristConstants(start)
+    )
+    lazy val samuraiTable: ZobristConstants      = SamuraiZobristConstants(
+      new samurai.Hash.ZobristConstants(start)
+    )
+    lazy val togyzkumalakTable: ZobristConstants = TogyzkumalakZobristConstants(
+      new togyzkumalak.Hash.ZobristConstants(start)
+    )
+    lazy val goTable: ZobristConstants           = GoZobristConstants(new go.Hash.ZobristConstants(start))
+    lazy val backgammonTable: ZobristConstants   = BackgammonZobristConstants(
+      new backgammon.Hash.ZobristConstants(start)
+    )
+    lazy val abaloneTable: ZobristConstants      = AbaloneZobristConstants(
+      new abalone.Hash.ZobristConstants(start)
+    )
+    lazy val dameoTable: ZobristConstants        = DameoZobristConstants(new dameo.Hash.ZobristConstants(start))
+    lazy val entropyTable: ZobristConstants      = EntropyZobristConstants(
+      new entropy.Hash.ZobristConstants(start)
+    )
+    lazy val fiveinarowTable: ZobristConstants   = FiveInARowZobristConstants(
+      new fiveinarow.Hash.ZobristConstants(start)
+    )
+    lazy val yonkomaTable: ZobristConstants      = YonkomaZobristConstants(
+      new yonkoma.Hash.ZobristConstants(start)
+    )
+
+    def apply(lib: GameLogic): ZobristConstants = lib match {
+      case GameLogic.Draughts()     => draughtsTable
+      case GameLogic.Chess()        => chessTable
+      case GameLogic.FairySF()      => fairysfTable
+      case GameLogic.Samurai()      => samuraiTable
+      case GameLogic.Togyzkumalak() => togyzkumalakTable
+      case GameLogic.Go()           => goTable
+      case GameLogic.Backgammon()   => backgammonTable
+      case GameLogic.Abalone()      => abaloneTable
+      case GameLogic.Dameo()        => dameoTable
+      case GameLogic.Entropy()      => entropyTable
+      case GameLogic.FiveInARow()   => fiveinarowTable
+      case GameLogic.Yonkoma()      => yonkomaTable
+    }
   }
 
   // The following masks are compatible with the Polyglot
   // opening book format.
-  private def polyglotTable(lib: GameLogic): ZobristConstants = lib match {
-    case GameLogic.Draughts()     => DraughtsZobristConstants(new draughts.Hash.ZobristConstants(0))
-    case GameLogic.Chess()        => ChessZobristConstants(new chess.Hash.ZobristConstants(0))
-    case GameLogic.FairySF()      => FairySFZobristConstants(new fairysf.Hash.ZobristConstants(0))
-    case GameLogic.Samurai()      => SamuraiZobristConstants(new samurai.Hash.ZobristConstants(0))
-    case GameLogic.Togyzkumalak() => TogyzkumalakZobristConstants(new togyzkumalak.Hash.ZobristConstants(0))
-    case GameLogic.Go()           => GoZobristConstants(new go.Hash.ZobristConstants(0))
-    case GameLogic.Backgammon()   => BackgammonZobristConstants(new backgammon.Hash.ZobristConstants(0))
-    case GameLogic.Abalone()      => AbaloneZobristConstants(new abalone.Hash.ZobristConstants(0))
-    case GameLogic.Dameo()        => DameoZobristConstants(new dameo.Hash.ZobristConstants(0))
-    case GameLogic.Entropy()      => EntropyZobristConstants(new entropy.Hash.ZobristConstants(0))
-  }
+  private val polyglotTables = new Tables(0)
+  private val randomTables   = new Tables(16)
 
-  private def randomTable(lib: GameLogic): ZobristConstants = lib match {
-    case GameLogic.Draughts()     => DraughtsZobristConstants(new draughts.Hash.ZobristConstants(16))
-    case GameLogic.Chess()        => ChessZobristConstants(new chess.Hash.ZobristConstants(16))
-    case GameLogic.FairySF()      => FairySFZobristConstants(new fairysf.Hash.ZobristConstants(16))
-    case GameLogic.Samurai()      => SamuraiZobristConstants(new samurai.Hash.ZobristConstants(16))
-    case GameLogic.Togyzkumalak() => TogyzkumalakZobristConstants(new togyzkumalak.Hash.ZobristConstants(16))
-    case GameLogic.Go()           => GoZobristConstants(new go.Hash.ZobristConstants(16))
-    case GameLogic.Backgammon()   => BackgammonZobristConstants(new backgammon.Hash.ZobristConstants(16))
-    case GameLogic.Abalone()      => AbaloneZobristConstants(new abalone.Hash.ZobristConstants(16))
-    case GameLogic.Dameo()        => DameoZobristConstants(new dameo.Hash.ZobristConstants(16))
-    case GameLogic.Entropy()      => EntropyZobristConstants(new entropy.Hash.ZobristConstants(16))
-  }
+  private def polyglotTable(lib: GameLogic): ZobristConstants = polyglotTables(lib)
+
+  private def randomTable(lib: GameLogic): ZobristConstants = randomTables(lib)
 
   private def get(lib: GameLogic, situation: Situation, table: ZobristConstants): Long =
     (lib, situation, table) match {
@@ -139,6 +167,10 @@ object Hash {
         dameo.Hash.get(situation, table)
       case (GameLogic.Entropy(), Situation.Entropy(situation), EntropyZobristConstants(table))          =>
         entropy.Hash.get(situation, table)
+      case (GameLogic.FiveInARow(), Situation.FiveInARow(situation), FiveInARowZobristConstants(table)) =>
+        fiveinarow.Hash.get(situation, table)
+      case (GameLogic.Yonkoma(), Situation.Yonkoma(situation), YonkomaZobristConstants(table))          =>
+        yonkoma.Hash.get(situation, table)
       case _                                                                                            => sys.error("Invalid lib, situation and table combination")
     }
 

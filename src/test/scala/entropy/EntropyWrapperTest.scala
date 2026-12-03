@@ -125,10 +125,10 @@ class EntropyWrapperTest extends Specification {
   "the pgn dumper" should {
 
     "dump every entropy action type, including the draw" in {
-      val start        = StratGame.apply(lib, stratVariant)
-      val (g1, drawn)  = start.drawCounter(StratRole.EntropyRole(Red)).toOption.get
-      val (g2, drop)   = g1.drop(StratRole.EntropyRole(Red), strategygames.Pos.Entropy(Pos.D4)).toOption.get
-      val (_, passed)  = g2.pass().toOption.get
+      val start       = StratGame.apply(lib, stratVariant)
+      val (g1, drawn) = start.drawCounter(StratRole.EntropyRole(Red)).toOption.get
+      val (g2, drop)  = g1.drop(StratRole.EntropyRole(Red), strategygames.Pos.Entropy(Pos.D4)).toOption.get
+      val (_, passed) = g2.pass().toOption.get
 
       Dumper(lib, drawn) === "draw-r"
       Dumper(lib, drop) === "r@d4"

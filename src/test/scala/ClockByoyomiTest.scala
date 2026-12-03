@@ -1,6 +1,6 @@
 package strategygames.fairysf
 
-import strategygames.{ ByoyomiClock, ClockBase, Centis, MoveMetrics, Player, Timestamp, Timestamper }
+import strategygames.{ ByoyomiClock, Centis, ClockBase, MoveMetrics, Player, Timestamp, Timestamper }
 import Pos._
 
 class ClockByoyomiTest extends ShogiTest {
@@ -88,9 +88,13 @@ class ClockByoyomiTest extends ShogiTest {
     def durOf(lag: Int) = MoveMetrics(clientLag = Some(Centis(lag)))
 
     def clockStep(clock: ClockBase, wait: Int, lags: Int*) = {
-      (lags.foldLeft(clock) { (clk, lag) =>
-        advance(clk.step(), wait + lag).step(durOf(lag))
-      }).currentClockFor(Player.P2).time.centis
+      lags
+        .foldLeft(clock) { (clk, lag) =>
+          advance(clk.step(), wait + lag).step(durOf(lag))
+        }
+        .currentClockFor(Player.P2)
+        .time
+        .centis
     }
 
     def clockStep60(w: Int, l: Int*)      = clockStep(fakeClock60, w, l: _*)

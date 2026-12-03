@@ -2,8 +2,8 @@ package strategygames.abalone
 package format.pgn
 
 import cats.data.Validated
-import strategygames.format.pgn.{Metas, San, Suffixes}
-import strategygames.{Move => StratMove}
+import strategygames.format.pgn.{ Metas, San, Suffixes }
+import strategygames.{ Move => StratMove }
 
 import scala.annotation.nowarn
 

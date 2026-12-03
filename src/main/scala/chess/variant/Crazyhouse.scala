@@ -5,7 +5,7 @@ import cats.data.Validated
 import strategygames.chess._
 import strategygames.chess.format.Uci
 import strategygames.chess.format.FEN
-import strategygames.{ Player, validated }
+import strategygames.{ validated, Player }
 
 case object Crazyhouse
     extends Variant(
@@ -44,7 +44,11 @@ case object Crazyhouse
       _      <- Either.cond(role != Pawn || canDropPawnOn(pos), d1, s"Can't drop $role on $pos")
       d2     <- d1.drop(piece).toRight(s"No $piece to drop on $pos")
       board1 <- situation.board.place(piece, pos).toRight(s"Can't drop $role on $pos, it's occupied")
-      _      <- Either.cond(!board1.check(situation.player), board1, s"Dropping $role on $pos doesn't uncheck the king")
+      _      <- Either.cond(
+                  !board1.check(situation.player),
+                  board1,
+                  s"Dropping $role on $pos doesn't uncheck the king"
+                )
     } yield Drop(
       piece = piece,
       pos = pos,
@@ -102,7 +106,7 @@ case object Crazyhouse
           possibleDrops(situation).fold {
             // calc drops not in check
             val emptySpaces: List[Pos] =
-              Pos.all.filterNot(p => situation.board.pieces.map(_._1).toList.contains(p))
+              Pos.all.filterNot(situation.board.pieces.contains)
             accountForPawnDrops(roles, emptySpaces).some
           } { squares =>
             if (squares.nonEmpty) accountForPawnDrops(roles, squares).some
