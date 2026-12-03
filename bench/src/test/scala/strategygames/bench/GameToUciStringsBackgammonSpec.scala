@@ -25,7 +25,7 @@ class GameToUciStringsBackgammonSpec extends Specification {
   private def stripCapturesInEvenTurns(actionStrs: ActionStrs): ActionStrs =
     actionStrs.zipWithIndex.map {
       case (turn, index) if index % 2 == 0 => turn.map(dropCaptureMarker)
-      case (turn, _)                       => turn
+      case (turn, _) => turn
     }
 
   private def dropCaptureMarker(action: String): String =
@@ -33,9 +33,11 @@ class GameToUciStringsBackgammonSpec extends Specification {
 
   private def matchesBaseline(transform: ActionStrs => ActionStrs) =
     fixtures
-      .map(fx => GameToUciStrings(fx.lib, transform(fx.actionStrs), fx.initialFen, fx.variant) must beEqualTo(
-        Validated.valid(baseline(fx))
-      ))
+      .map(fx =>
+        GameToUciStrings(fx.lib, transform(fx.actionStrs), fx.initialFen, fx.variant) must beEqualTo(
+          Validated.valid(baseline(fx))
+        )
+      )
       .reduce(_ and _)
 
   "GameToUciStrings backgammon fold" should {

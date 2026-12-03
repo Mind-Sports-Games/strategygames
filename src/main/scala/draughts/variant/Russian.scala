@@ -373,9 +373,9 @@ case object Russian
       if (totalPieces == 6 || totalPieces == 7)
         Some((120, false, false, false)) // 7.2.6: "6-and 7-pieces endings"
       else if (totalPieces == 4 || totalPieces == 5)
-        Some((60, false, false, false))  // 7.2.6: "4, and 5-pieces endings"
+        Some((60, false, false, false)) // 7.2.6: "4, and 5-pieces endings"
       else
-        Some((30, true, false, false))   // 7.2.5: "the players made 15 moves only kings without moving of men"
+        Some((30, true, false, false))  // 7.2.5: "the players made 15 moves only kings without moving of men"
     } else None
   }
 
@@ -404,8 +404,7 @@ case object Russian
         if (
           drawingMoves == 30 && (move.captures || (!allowPromotion && move.promotes) || (resetOnNonKingMove && move.piece
             .isNot(King)))
-        )
-          newHash // 7.2.4 + 7.2.5 reset on capture (by which 7.2.4 becomes 7.2.8), and 7.2.5 on non-king move. A promotion resets to exclude the move that generates 7.2.4 (and implies a moved man for 7.2.5)
+        ) newHash // 7.2.4 + 7.2.5 reset on capture (by which 7.2.4 becomes 7.2.8), and 7.2.5 on non-king move. A promotion resets to exclude the move that generates 7.2.4 (and implies a moved man for 7.2.5)
         else if (firstPromotion || (drawingMoves >= 60 && (move.captures || move.promotes)))
           newHash // 7.2.6 resets on capture or promotion
         else {

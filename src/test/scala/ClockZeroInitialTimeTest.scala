@@ -84,7 +84,7 @@ class ClockZeroInitialTimeTest extends ChessTest {
   // - After subsequent moves: delay gives you X seconds buffer per move
   // ==========================================================================
   "Simple delay with 0 initial time (0 d/10)" should {
-    val config = Clock.SimpleDelayConfig(limitSeconds = 0, delaySeconds = 10)
+    val config       = Clock.SimpleDelayConfig(limitSeconds = 0, delaySeconds = 10)
     val expectedTime = seconds(10) + Centis(1)
 
     "start with delay + 1 centis as displayed time" in {

@@ -19,7 +19,7 @@ class GameToUciStringsTest extends Specification {
   private def fairySF(variant: Variant, actionStrs: Seq[Seq[String]]): Validated[String, String] =
     GameToUciStrings(GameLogic.FairySF(), actionStrs, None, variant)
 
-  private val shogi    = Variant.FairySF(strategygames.fairysf.variant.Shogi)
+  private val shogi = Variant.FairySF(strategygames.fairysf.variant.Shogi)
 
   private val shogiGameWithPromotions: Seq[Seq[String]] =
     ("c3c4 b7b6 b2e5 b6b5 a3a4 b5b4 b3b4 b8b4 b1c3 b4b1+ P@b6 b1b6 c3d5 c9d8 h2c2 " +

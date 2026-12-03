@@ -67,17 +67,17 @@ object Parser {
       sys error "### StackOverflowError ### in PDN parser"
   }
 
-  def sans(str: String, variant: Variant): Validated[String, Sans]                      =
+  def sans(str: String, variant: Variant): Validated[String, Sans]                         =
     sans(
       str.split(' ').toList,
       variant
     )
-  def sans(flatActionStrs: Iterable[String], variant: Variant): Validated[String, Sans] =
+  def sans(flatActionStrs: Iterable[String], variant: Variant): Validated[String, Sans]    =
     objMoves(
       flatActionStrs.map { StrMove(_, Glyphs.empty, Nil, Nil) }.to(List),
       variant
     )
-  private def objMoves(strMoves: List[StrMove], variant: Variant): Validated[String, Sans]      =
+  private def objMoves(strMoves: List[StrMove], variant: Variant): Validated[String, Sans] =
     strMoves.map { case StrMove(san, glyphs, comments, variations) =>
       (
         MoveParser(san, variant) map { m =>
@@ -113,7 +113,7 @@ object Parser {
       }
 
     def strMoves: Parser[(InitialPosition, List[StrMove], Option[String])] = as("moves") {
-      (commentary *) ~ (strMove *) ~ (result ?) ~ (commentary *) ^^ {
+      (commentary *) ~ (strMove*) ~ (result ?) ~ (commentary*) ^^ {
         case coms ~ sans ~ res ~ _ => {
           val init     = InitialPosition(cleanComments(coms))
           val drawMove = res.isEmpty && sans.lastOption.exists(_.san == "1-1")
@@ -130,7 +130,7 @@ object Parser {
     def strMove: Parser[StrMove] = as("move") {
       ((number | commentary) *) ~>
         (moveRegex ~ nagGlyphs ~ rep(commentary) ~ nagGlyphs ~ rep(variation)) <~
-        (moveExtras *) ^^ { case san ~ glyphs ~ comments ~ glyphs2 ~ variations =>
+        (moveExtras*) ^^ { case san ~ glyphs ~ comments ~ glyphs2 ~ variations =>
           StrMove(san.trim(), glyphs merge glyphs2, cleanComments(comments), variations)
         }
     }

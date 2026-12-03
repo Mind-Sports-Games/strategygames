@@ -31,12 +31,12 @@ R   K""",
       Game(variant.Standard).halfMoveClock === 0
     }
     "increment" in {
-      Game(variant.Standard)(G1, F3) .toOption must beSome.like { case (game, _) =>
+      Game(variant.Standard)(G1, F3).toOption must beSome.like { case (game, _) =>
         game.halfMoveClock === 1
       }
     }
     "not increment" in {
-      Game(variant.Standard)(E2, E4) .toOption must beSome.like { case (game, _) =>
+      Game(variant.Standard)(E2, E4).toOption must beSome.like { case (game, _) =>
         game.halfMoveClock === 0
       }
     }

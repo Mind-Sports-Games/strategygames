@@ -3,8 +3,8 @@ package format.pgn
 
 import cats.data.Validated
 import strategygames.abalone.format.Uci
-import strategygames.format.pgn.{ParsedPgn, Sans, Tags}
-import strategygames.{ActionStrs, ByoyomiClock, Clock, Action => StratAction, Situation => StratSituation}
+import strategygames.format.pgn.{ ParsedPgn, Sans, Tags }
+import strategygames.{ Action => StratAction, ActionStrs, ByoyomiClock, Clock, Situation => StratSituation }
 
 object Reader {
   sealed trait Result {

@@ -14,8 +14,8 @@ import strategygames.go.{ Board, Hash, History, Piece, PieceMap, Pos, Situation,
   * board is the worst case at 361. Parametrised by stone count so a regression shows up as a change in slope,
   * not just in one number.
   *
-  * Position hashes are recomputed per position (repetition detection), so this sits on the replay and analysis
-  * paths for every Go game.
+  * Position hashes are recomputed per position (repetition detection), so this sits on the replay and
+  * analysis paths for every Go game.
   */
 @State(Scope.Thread)
 @BenchmarkMode(Array(Mode.AverageTime))

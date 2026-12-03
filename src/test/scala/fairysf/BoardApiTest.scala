@@ -171,9 +171,9 @@ class FairyStockfishBoardApiTest extends Specification with ValidatedMatchers {
       // likelihood that the pre-fix race between pieces.get() and GC finalization triggers.
       System.gc()
       System.runFinalization()
-      val inHand = position.piecesInHand
+      val inHand   = position.piecesInHand
       inHand.count(_.player == P1) === 5 and
-      inHand.count(_.player == P2) === 4
+        inHand.count(_.player == P2) === 4
     }
   }
 

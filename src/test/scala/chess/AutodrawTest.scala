@@ -15,7 +15,10 @@ class AutodrawTest extends ChessTest {
         makeBoard.autoDraw === false
       }
       "opened" in {
-        makeGame.playMoves(E2 -> E4, C7 -> C5, C2 -> C3, D7 -> D5, E4 -> D5).map(_.board.autoDraw).toOption must beSome(false)
+        makeGame
+          .playMoves(E2 -> E4, C7 -> C5, C2 -> C3, D7 -> D5, E4 -> D5)
+          .map(_.board.autoDraw)
+          .toOption must beSome(false)
       }
       "two kings" in {
         """
@@ -68,7 +71,10 @@ K   bB""".autoDraw === false
         makeBoard.autoDraw === false
       }
       "opened" in {
-        makeGame.playMoves(E2 -> E4, C7 -> C5, C2 -> C3, D7 -> D5, E4 -> D5).map(_.board.autoDraw).toOption must beSome(false)
+        makeGame
+          .playMoves(E2 -> E4, C7 -> C5, C2 -> C3, D7 -> D5, E4 -> D5)
+          .map(_.board.autoDraw)
+          .toOption must beSome(false)
       }
       "tons of pointless moves" in {
         val moves = List.fill(30)(List(B1 -> C3, B8 -> C6, C3 -> B1, C6 -> B8))
@@ -287,9 +293,9 @@ K   bB""".autoDraw === false
         }
       }
       "pawn move then minimalist 3fold" in {
-        val baseMoves: List[(Pos, Pos)] = List((E2, E4), (E7, E5))
+        val baseMoves: List[(Pos, Pos)]   = List((E2, E4), (E7, E5))
         val repeatMoves: List[(Pos, Pos)] = List.fill(2)(List((G1, F3), (B8, C6), (F3, G1), (C6, B8))).flatten
-        val moves: List[(Pos, Pos)] = baseMoves ::: repeatMoves
+        val moves: List[(Pos, Pos)]       = baseMoves ::: repeatMoves
         makeGame.playMoves(moves: _*).toOption must beSome.like { case g =>
           g.board.history.threefoldRepetition must beTrue
         }
@@ -405,10 +411,12 @@ K   bB""".autoDraw === false
     "on knight versus pawn" in {
       val position = FEN("7K/5k2/7P/6n1/8/8/8/8 b - - 0 40")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.F7,
-        Pos.F8
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.F7,
+          Pos.F8
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse
@@ -418,10 +426,12 @@ K   bB""".autoDraw === false
     "on bishops versus pawn" in {
       val position = FEN("1b1b3K/8/5k1P/8/8/8/8/8 b - - 0 40")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.B8,
-        Pos.E5
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.B8,
+          Pos.E5
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse
@@ -431,10 +441,12 @@ K   bB""".autoDraw === false
     "on bishops versus queen" in {
       val position = FEN("b2b3K/8/5k1Q/8/8/8/8/8 b - -")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.F6,
-        Pos.E5
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.F6,
+          Pos.E5
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse
@@ -444,10 +456,12 @@ K   bB""".autoDraw === false
     "on bishops versus queen" in {
       val position = FEN("1b1b3K/8/5k1Q/8/8/8/8/8 b - -")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.F6,
-        Pos.E5
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.F6,
+          Pos.E5
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse
@@ -457,10 +471,12 @@ K   bB""".autoDraw === false
     "on knight versus pawns" in {
       val position = FEN("8/8/5N2/8/6p1/8/5K1p/7k w - - 0 37")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.F6,
-        Pos.E4
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.F6,
+          Pos.E4
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse
@@ -470,10 +486,12 @@ K   bB""".autoDraw === false
     "on knight versus pieces" in {
       val position = FEN("8/8/8/4N3/4k1p1/6K1/8/3b4 w - - 5 59")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.E5,
-        Pos.F7
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.E5,
+          Pos.F7
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse
@@ -483,10 +501,12 @@ K   bB""".autoDraw === false
     "on opposite bishops with queen" in {
       val position = FEN("8/8/3Q4/2bK4/B7/8/8/k7 b - - 0 67")
       val game     = fenToGame(position, Standard)
-      val newGame  = game.andThen((g: Game) => g.playMove(
-        Pos.A1,
-        Pos.B2
-      ))
+      val newGame  = game.andThen((g: Game) =>
+        g.playMove(
+          Pos.A1,
+          Pos.B2
+        )
+      )
       newGame.toOption must beSome.like { case game =>
         game.situation.autoDraw must beFalse
         game.situation.end must beFalse

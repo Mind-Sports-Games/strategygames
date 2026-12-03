@@ -142,10 +142,12 @@ case class Situation(board: Board, player: Player) {
   // This assumes that some of the other forced action checks have been done first,
   // and that there is not a capture possible in any of the current available actions
   private lazy val forcedSingle: Option[Action] = {
-    val liftsUnlockedLater = !canLift && validTurns.map(_.map {
-      case _: Lift => 1
-      case _ => 0
-    }.sum).sum > 0
+    val liftsUnlockedLater = !canLift && validTurns
+      .map(_.map {
+        case _: Lift => 1
+        case _       => 0
+      }.sum)
+      .sum > 0
     commonSetElements(validTurns.map(_.flatMap {
       case m: Move => Some((m.orig, 0))
       case l: Lift => Some((l.pos, 1))
@@ -162,18 +164,20 @@ case class Situation(board: Board, player: Player) {
         .toList
         .map(a => (a._1, a._2.size))
         .sortBy(-_._2)
-      val topAction = nextActionWithPathCount.headOption
-      val isUniqueBestAction = nextActionWithPathCount.filter { awp =>
+      val topAction               = nextActionWithPathCount.headOption
+      val isUniqueBestAction      = nextActionWithPathCount.filter { awp =>
         awp._2 > 1 && Some(awp._2) == topAction.map(_._2)
       }.size == 1
       if (!isUniqueBestAction) None
       else if (!liftsUnlockedLater) topAction.map(_._1)
       // All current actions are from the forced piece so the first action is unambiguous
-      else if (actions.forall {
-        case m: Move => m.orig == pos
-        case l: Lift => l.pos == pos
-        case _       => true
-      }) topAction.map(_._1)
+      else if (
+        actions.forall {
+          case m: Move => m.orig == pos
+          case l: Lift => l.pos == pos
+          case _       => true
+        }
+      ) topAction.map(_._1)
       else {
         // A die is committed to the forced piece if every alternative action's only
         // continuation is a lift of that action's destination (the same physical piece).
@@ -183,7 +187,7 @@ case class Situation(board: Board, player: Player) {
           case (alt: Move, _) =>
             val afterAlt = alt.lazySituationAfter
             afterAlt.lifts.nonEmpty && afterAlt.lifts.forall(_.pos == alt.dest)
-          case _ => true
+          case _              => true
         }
         if (dieCommitted) topAction.map(_._1) else None
       }

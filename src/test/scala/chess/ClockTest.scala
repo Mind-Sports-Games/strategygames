@@ -6,9 +6,10 @@ import strategygames.chess.Pos._
 class TimerTest extends ChessTest {
   case class TimerTest(timer: Timer) {
     // Override to also apply grace everytime (not multiaction)
-    def takeTime(c: Centis, clockActive: Boolean = true) = copy(timer = timer.takeTime(c).applyClockGrace(c, clockActive))
-    val remaining           = timer.remaining
-    val outOfTime           = timer.outOfTime
+    def takeTime(c: Centis, clockActive: Boolean = true) =
+      copy(timer = timer.takeTime(c).applyClockGrace(c, clockActive))
+    val remaining                                        = timer.remaining
+    val outOfTime                                        = timer.outOfTime
   }
   "play with a fischer increment" should {
     val fischerIncrement = TimerTest(
@@ -18,15 +19,15 @@ class TimerTest extends ChessTest {
     "properly increment time when game is ongoing (no increment on first move)" in {
       fischerIncrement.remaining === Centis(60 * 100)
       val afterFirstMove = fischerIncrement
-        .takeTime(Centis(0), false)  // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
       afterFirstMove.remaining === Centis(60 * 100)
       val afterSecondMove = afterFirstMove
-        .takeTime(Centis(30 * 100))  // Second move: gets increment
+        .takeTime(Centis(30 * 100)) // Second move: gets increment
       afterSecondMove.remaining === Centis(31 * 100)
     }
     "even when there is only 1 centisecond left" in {
       val afterMove = fischerIncrement
-        .takeTime(Centis(0), false)  // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100))
         .takeTime(Centis(31 * 100 - 1))
       afterMove.remaining === Centis(101)
@@ -34,7 +35,7 @@ class TimerTest extends ChessTest {
     }
     "but not when game is over" in {
       val afterMove = fischerIncrement
-        .takeTime(Centis(0), false)  // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100))
         .takeTime(Centis(31 * 100))
       afterMove.remaining === Centis(0 * 100)
@@ -109,8 +110,8 @@ class TimerTest extends ChessTest {
   //   Internal remaining = delay (initTime), willAdd = 0 at start
 
   List(10, 30, 60).foreach { delaySecs =>
-    val delay = Centis(delaySecs * 100)
-    val halfDelay = Centis((delaySecs * 100) / 2)
+    val delay                        = Centis(delaySecs * 100)
+    val halfDelay                    = Centis((delaySecs * 100) / 2)
     // For 0 d/X: remaining = initTime + willAdd = 1 + delay
     val expectedSimpleDelayRemaining = Centis(1) + delay
 
@@ -137,7 +138,7 @@ class TimerTest extends ChessTest {
     }
 
     s"play with 0 initial time bronstein delay (0 d+$delaySecs)" should {
-      val timer = TimerTest(Timer.bronsteinDelay(Centis(0), delay))
+      val timer             = TimerTest(Timer.bronsteinDelay(Centis(0), delay))
       // Bronstein: initTime = delay, willAdd at start = 0 (since (0 > 0) is false)
       // limit = initTime + willAdd = delay + 0 = delay
       val expectedRemaining = delay
@@ -205,14 +206,14 @@ class TimerTest extends ChessTest {
       )
     "properly increment time when game is ongoing (no increment on first move)" in {
       withByoyomi.remaining === Centis(60 * 100)
-      val afterFirstMove = withByoyomi.takeTime(Centis(0), false)  // First move: no increment
+      val afterFirstMove  = withByoyomi.takeTime(Centis(0), false)    // First move: no increment
       afterFirstMove.remaining === Centis(60 * 100)
-      val afterSecondMove = afterFirstMove.takeTime(Centis(30 * 100))  // Second move: gets increment
+      val afterSecondMove = afterFirstMove.takeTime(Centis(30 * 100)) // Second move: gets increment
       afterSecondMove.remaining === Centis(31 * 100)
     }
     "even when there is only 1 centisecond left" in {
       val afterMove = withByoyomi
-        .takeTime(Centis(0), false)  // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100))
         .takeTime(Centis(31 * 100 - 1))
       afterMove.remaining === Centis(101)
@@ -220,7 +221,7 @@ class TimerTest extends ChessTest {
     }
     "but when the current period ends we must get a new period of time to play with" in {
       val afterMove = withByoyomi
-        .takeTime(Centis(0), false)  // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100))
         .takeTime(Centis(31 * 100))
       afterMove.remaining === Centis(5 * 100)
@@ -228,7 +229,7 @@ class TimerTest extends ChessTest {
     }
     "and so long as we continue to use less than the byoyomi, we get it back" in {
       val afterMove = withByoyomi
-        .takeTime(Centis(0), false)        // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100)) // fine
         .takeTime(Centis(31 * 100)) // period over
         .takeTime(Centis(4 * 100))  // fine
@@ -241,7 +242,7 @@ class TimerTest extends ChessTest {
     }
     "but if we go over, we don't" in {
       val afterMove = withByoyomi
-        .takeTime(Centis(0), false)        // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100)) // fine
         .takeTime(Centis(31 * 100)) // period over
         .takeTime(Centis(4 * 100))  // fine
@@ -255,19 +256,19 @@ class TimerTest extends ChessTest {
     }
     "with two periods we can go over twice" in {
       val afterMove = withTwoByoyomi
-        .takeTime(Centis(0), false)  // First move: no increment
+        .takeTime(Centis(0), false) // First move: no increment
         .takeTime(Centis(30 * 100))
         .takeTime(Centis(31 * 100))
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(5 * 100)) // period over
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(4 * 100)) // fine
-        .takeTime(Centis(5 * 100)) // period over
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(5 * 100))  // period over
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(4 * 100))  // fine
+        .takeTime(Centis(5 * 100))  // period over
       afterMove.remaining === Centis(0 * 100)
       afterMove.outOfTime === true
     }

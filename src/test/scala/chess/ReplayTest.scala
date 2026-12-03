@@ -23,11 +23,13 @@ class ReplayTest extends ChessTest {
 
   "castle rights" in {
     "bongcloud attack" in {
-      Replay.situationsFromUci(
-        moves = List(Uci("e2e4"), Uci("e7e5"), Uci("e1e2")).flatten,
-        initialFen = None,
-        variant = variant.Standard
-      ) .toOption must beSome.like { case situations =>
+      Replay
+        .situationsFromUci(
+          moves = List(Uci("e2e4"), Uci("e7e5"), Uci("e1e2")).flatten,
+          initialFen = None,
+          variant = variant.Standard
+        )
+        .toOption must beSome.like { case situations =>
         situations.map(Forsyth.>>) === List(
           FEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"),
           FEN("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"),

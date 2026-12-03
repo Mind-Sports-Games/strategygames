@@ -179,13 +179,15 @@ PPPPPPPP
 R    RK """)
       }
       "cannot castle queenside anymore" in {
-        g2.toOption.flatMap (_.board destsFrom G1) must bePoss(H1)
+        g2.toOption.flatMap(_.board destsFrom G1) must bePoss(H1)
       }
       "cannot castle kingside anymore even if the position looks good" in {
-        g2.toOption.flatMap (_.board.seq(
-          _ move (F1, H1),
-          _ move (G1, E1)
-        )) flatMap (_ destsFrom E1) must bePoss(D1, F1)
+        g2.toOption.flatMap(
+          _.board.seq(
+            _ move (F1, H1),
+            _ move (G1, E1)
+          )
+        ) flatMap (_ destsFrom E1) must bePoss(D1, F1)
       }
     }
     "if king castles queenside" in {
@@ -196,13 +198,15 @@ PPPPPPPP
   KR   R""")
       }
       "cannot castle kingside anymore" in {
-        g2.toOption.flatMap (_.board destsFrom C1) must bePoss(B1)
+        g2.toOption.flatMap(_.board destsFrom C1) must bePoss(B1)
       }
       "cannot castle queenside anymore even if the position looks good" in {
-        g2.toOption.flatMap (_.board.seq(
-          _ move (D1, A1),
-          _ move (C1, E1)
-        )) flatMap (_ destsFrom E1) must bePoss(D1, F1)
+        g2.toOption.flatMap(
+          _.board.seq(
+            _ move (D1, A1),
+            _ move (C1, E1)
+          )
+        ) flatMap (_ destsFrom E1) must bePoss(D1, F1)
       }
     }
     "if king moves" in {
