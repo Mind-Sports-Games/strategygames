@@ -114,11 +114,11 @@ object Replay {
           ).fold(
             err => (Nil, err.some),
             action => {
-              val move    = action match {
+              val move          = action match {
                 case StratMove.Draughts(m) => m
                 case _                     => sys.error("Invalid draughts move")
               }
-              val newGame = g(move)
+              val newGame       = g(move)
               val uci: Uci.Move = move.toUci
               if (
                 iteratedCapts && move.capture.fold(false)(_.length > 1) && move.situationBefore

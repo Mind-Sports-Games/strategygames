@@ -142,7 +142,7 @@ class BackgammonFenTest extends BackgammonTest with ValidatedMatchers {
         "2/1",
         "s@k2"
       )
-      playActionStrs(actionStrs) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs).toOption must beSome.like { case g =>
         val fen = Forsyth.>>(g)
         fen === FEN("5S,3,3s,1,4s,3,1S,1S/5s,3,2S,1,5S,2,1s,1,1s[1S,1s] 1 2 w 0 0 - 2")
         fen.pocketData.map(_.pockets(Player.P1).roles.size) === Some(1)

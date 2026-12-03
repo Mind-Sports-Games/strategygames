@@ -302,33 +302,35 @@ class CrazyhouseVariantTest extends ChessTest {
     }
 
     "replay ZH" in {
-      strategygames.chess.Replay.boards(
-        actionStrs = Vector(
-          "e4",
-          "c5",
-          "Na3",
-          "d6",
-          "Nf3",
-          "Bg4",
-          "Bc4",
-          "Bxf3",
-          "Qxf3",
-          "N@b4",
-          "Bxf7+",
-          "Kd7",
-          "P@d5",
-          "Nf6",
-          "O-O",
-          "Nxc2",
-          "Nb5",
-          "P@c4",
-          "Be6+",
-          "Ke8",
-          "B@f7#"
-        ).map(Vector(_)),
-        initialFen = None,
-        variant = Crazyhouse
-      ).isValid === true
+      strategygames.chess.Replay
+        .boards(
+          actionStrs = Vector(
+            "e4",
+            "c5",
+            "Na3",
+            "d6",
+            "Nf3",
+            "Bg4",
+            "Bc4",
+            "Bxf3",
+            "Qxf3",
+            "N@b4",
+            "Bxf7+",
+            "Kd7",
+            "P@d5",
+            "Nf6",
+            "O-O",
+            "Nxc2",
+            "Nb5",
+            "P@c4",
+            "Be6+",
+            "Ke8",
+            "B@f7#"
+          ).map(Vector(_)),
+          initialFen = None,
+          variant = Crazyhouse
+        )
+        .isValid === true
     }
   }
 }

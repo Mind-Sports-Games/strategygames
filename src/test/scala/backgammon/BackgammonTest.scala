@@ -65,4 +65,3 @@ class BackgammonTest extends Specification with ValidatedMatchers {
     actions.map(_.toUci.uci)
 
 }
-

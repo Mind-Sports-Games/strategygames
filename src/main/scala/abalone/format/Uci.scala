@@ -2,7 +2,7 @@ package strategygames.abalone.format
 
 import cats.data.Validated
 import cats.implicits._
-import strategygames.abalone.{Pos, Situation}
+import strategygames.abalone.{ Pos, Situation }
 
 sealed trait Uci {
   def uci: String
@@ -40,7 +40,7 @@ object Uci {
             case (Some(orig), Some(dest)) => Move(orig = orig, dest = dest).some
             case _                        => None
           }
-        case _                 => None
+        case _                                 => None
       }
 
     def piotr(move: String) =

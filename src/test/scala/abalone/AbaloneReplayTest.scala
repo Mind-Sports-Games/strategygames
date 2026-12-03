@@ -29,7 +29,7 @@ class AbaloneReplayTest extends AbaloneTest {
         Vector("h8f8"),
         Vector("d7d3")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList) .toOption must beSome.like { case g: Game =>
+      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g: Game =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,
@@ -54,9 +54,9 @@ class AbaloneReplayTest extends AbaloneTest {
     }
 
     "match play through another game" in {
-      val vectorActionStrs = Vector(
+      val vectorActionStrs             = Vector(
         Vector("a2a3"),
-        Vector("c5a3"),//c5xa3
+        Vector("c5a3"), // c5xa3
         Vector("a1d4")
       )
       val flatActionStrs: List[String] = vectorActionStrs.iterator.flatMap(_.iterator).toList

@@ -56,8 +56,8 @@ class EntropyClockResetTest extends Specification {
 
   "a game of entropy with a clock" should {
     "restart both clocks for the new round's Chaos when the roles swap" in {
-      val clock   = Clock.apply(Clock.Config(600, 0))
-      val start   = Game.apply(variant.Entropy).copy(clock = Some(clock))
+      val clock                 = Clock.apply(Clock.Config(600, 0))
+      val start                 = Game.apply(variant.Entropy).copy(clock = Some(clock))
       def forced(g: Game): Game =
         g.situation.flaggedAction.fold(g) {
           case m: Move         => g.apply(m)
@@ -65,8 +65,8 @@ class EntropyClockResetTest extends Specification {
           case p: Pass         => g.apply(p)
           case dc: DrawCounter => g.apply(dc)
         }
-      val games   = Iterator.iterate(start)(forced).take(400).toList
-      val swapped = games.find(_.situation.board.round == 2)
+      val games                 = Iterator.iterate(start)(forced).take(400).toList
+      val swapped               = games.find(_.situation.board.round == 2)
 
       swapped must beSome[Game].like { case g =>
         g.clock.map(_.player) === Some(Player.P2)
