@@ -165,6 +165,38 @@ object MangalaFixtures {
     ("d1f1", "2S,2S,1S,1S,1S,1/1S,1S,1S,1S,2S,1 25 10 N")
   )
 
+  // https://zkplayarena.com/Nhy8xPQ4
+  val zkNhy8xPQ4: List[(String, String)] = List(
+    ("f1e2", "4S,4S,4S,4S,5S,5S/4S,4S,4S,4S,4S,1S 1 0 N"),
+    ("^c2", "5S,5S,1S,4S,5S,5S/4S,4S,4S,4S,4S,1S 1 1 N"),
+    ("f2b2", "5S,6S,2S,5S,6S,1S/4S,4S,4S,4S,4S,1S 1 1 S"),
+    ("^f1", "5S,6S,2S,5S,6S,1S/4S,4S,4S,4S,4S,1 2 1 S"),
+    ("e1f2", "5S,6S,2S,5S,6S,1/4S,4S,4S,4S,1S,1S 5 1 N"),
+    ("^d2", "6S,7S,3S,1S,6S,1/4S,4S,4S,4S,1S,1S 5 2 N"),
+    ("^e2", "7S,8S,4S,2S,1S,1/4S,4S,4S,4S,1S,1S 5 3 N"),
+    ("^c2", "8S,9S,1S,2S,1S,1/4S,4S,4S,4S,1S,1S 5 4 N"),
+    ("c2b2", "8S,10S,1,2S,1S,1/4S,4S,4S,4S,1S,1S 5 4 S"),
+    ("^f1", "8S,10S,1,2S,1S,1/4S,4S,4S,4S,1S,1 6 4 S"),
+    ("^d1", "8S,10S,1,2S,1S,1/4S,4S,4S,1S,2S,1S 7 4 S"),
+    ("^f1", "8S,10S,1,2S,1S,1/4S,4S,4S,1S,2S,1 8 4 S"),
+    ("d1e1", "8S,10S,1,2S,1S,1/4S,4S,4S,1,3S,1 8 4 N"),
+    ("d2c2", "8S,10S,1,1S,1S,1/4S,4S,2,3S,1 8 9 S"),
+    ("^e1", "8S,10S,1,1S,1S,1/4S,4S,2,1S,1S 9 9 S"),
+    ("^f1", "8S,10S,1,1S,1S,1/4S,4S,2,1S,1 10 9 S"),
+    ("b1e1", "8S,10S,1,1S,1S,1/4S,1S,1S,1S,2S,1 10 9 N"),
+    ("d2c2", "8S,10S,2,1S,1/4S,1S,1,1S,2S,1 10 11 S"),
+    ("d1e1", "8S,10S,2,1S,1/4S,1S,2,3S,1 10 11 N"),
+    ("b2f2", "9S,1S,2,1S,1/5S,2S,1S,1S,4S,1 10 14 S"),
+    ("e1f2", "9S,1S,2,1S,1S/5S,2S,1S,1S,1S,1S 11 14 N"),
+    ("e2d2", "9S,1S,3,1S/5S,2S,1S,1,1S,1S 11 16 S"),
+    ("^f1", "9S,1S,3,1S/5S,2S,1S,1,1S,1 12 16 S"),
+    ("e1f1", "9S,1S,4/5S,2S,1S,3 14 16 N"),
+    ("a2f2", "1S,1S,4/6S,3S,2S,1S,1S,1 14 19 S"),
+    ("a1f1", "1S,1S,4/1S,4S,3S,2S,2S,1S 14 19 N"),
+    ("^a2", "1,1S,4/1S,4S,3S,2S,2S,1S 14 20 N"),
+    ("b2a2", "6/6 14 34 S")
+  )
+
   // PlayOK, 14-stone lap that ends on its own pit (e1, the last action). The record, verbatim:
   // 1. 25 25 2. 41 41 3. 3M - 4. 15 3M 5. - 15 6. 46 46 7. 45 45 8. 23 23 9. 35 35 10. 45 45
   // 11. 65 65 12. 45 45 13. 55
@@ -195,5 +227,8 @@ object MangalaFixtures {
     ("c2b2", "1S,14S,1,2S,2S,2S/2S,2S,2S,1,14S,1S 3 3 S"),
     ("e1e1", "2S,15S,1S,3S,3S,3S/3S,3S,3S,1S,2S,2S 4 3 N")
   )
+
+  val all: List[List[(String, String)]] =
+    List(zkX4BBEiZr, zkFJenk3KK, zkeM8lOsme, zk1S7pQDpB, zkVEXz5FSW, zkNhy8xPQ4, playOkLap)
 
 }

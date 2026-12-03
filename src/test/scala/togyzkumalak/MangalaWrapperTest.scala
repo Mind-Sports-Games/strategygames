@@ -13,7 +13,7 @@ import strategygames.{
   Pos => StratPos,
   Replay => StratReplay
 }
-import strategygames.format.{ FEN => StratFEN, Uci => StratUci }
+import strategygames.format.{ FEN => StratFEN, Uci => StratUci, UciCharPair => StratUciCharPair }
 import strategygames.format.pgn.Binary
 import strategygames.variant.{ Variant => StratVariant }
 import strategygames.togyzkumalak.variant.Mangala
@@ -28,12 +28,12 @@ class MangalaWrapperTest extends Specification {
   val stratVariant: StratVariant = StratVariant.Togyzkumalak(Mangala)
 
   "the Mangala game family" should {
-    "be family 15, in the togyzkumalak logic" in {
-      gf.id === 15
+    "be family 17, in the togyzkumalak logic" in {
+      gf.id === 17
       gf.key === "mangala"
       gf.name === "Mangala"
       gf.gameLogic === lib
-      GameFamily(15) === gf
+      GameFamily(17) === gf
     }
     "name the players Beyaz and Siyah" in {
       gf.playerNames === Map(Player.P1 -> "Beyaz", Player.P2 -> "Siyah")
@@ -83,6 +83,23 @@ class MangalaWrapperTest extends Specification {
       applied.toOption must beSome[(StratGame, StratAction)]
       applied.toOption.get._1.player === Player.P1
       applied.toOption.get._2.toUci.uci === "^d1"
+    }
+  }
+
+  "a Lift's uci through the wrapper" should {
+    // how lila-ws reads the lift message a client sends
+    "be built from the pit" in {
+      StratUci.Lift.fromStrings(lib, gf, "d1").map(_.uci) === Some("^d1")
+      StratUci.Lift.fromStrings(lib, gf, "z9") === None
+    }
+    // lila identifies each action in the game tree by its char pair, so no two can share one
+    "have a char pair that no other action has" in {
+      val pits  = Pos.allByWidth(6).map(_.key)
+      val lifts = pits.map(pit => s"^$pit")
+      val moves = pits.flatMap(orig => pits.map(dest => s"$orig$dest"))
+      val pairs = (lifts ++ moves).flatMap(StratUci.apply(lib, gf, _)).map(StratUciCharPair(lib, _))
+      pairs.size === 12 + 12 * 12
+      pairs.distinct.size === pairs.size
     }
   }
 

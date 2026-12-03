@@ -93,6 +93,7 @@ class MangalaReplayTest extends MangalaTest with ValidatedMatchers {
   checkFixture("eM8lOsme", MangalaFixtures.zkeM8lOsme)
   checkFixture("1S7pQDpB", MangalaFixtures.zk1S7pQDpB)
   checkFixture("VEXz5FSW", MangalaFixtures.zkVEXz5FSW)
+  checkFixture("Nhy8xPQ4", MangalaFixtures.zkNhy8xPQ4)
   checkFixture("the PlayOK record", MangalaFixtures.playOkLap)
 
   def finalGame(fixture: List[(String, String)]): Game = playThrough(fixture).last._2
@@ -128,6 +129,19 @@ class MangalaReplayTest extends MangalaTest with ValidatedMatchers {
       g.situation.board.history.score === strategygames.Score(8, 25)
       g.situation.board.stoneCount must be_>(0)
       g.situation.winner === Some(Player.P2)
+    }
+  }
+
+  "Nhy8xPQ4" should {
+    "have P2 lap past P1's store, and capture a stone sown opposite on the same lap" in {
+      val (before, after) = playThrough(MangalaFixtures.zkNhy8xPQ4)(19)
+      MangalaFixtures.zkNhy8xPQ4(19)._1 === "b2f2"
+      before.situation.board.pieces(Pos.B2)._2 === 10
+      before.situation.board.pieces.get(Pos.F2) must beNone
+      before.situation.board.pieces.get(Pos.F1) must beNone
+      before.situation.board.history.score === strategygames.Score(10, 11)
+      // one stone sown into P2's store, then f2 and f1 captured
+      after.situation.board.history.score === strategygames.Score(10, 14)
     }
   }
 

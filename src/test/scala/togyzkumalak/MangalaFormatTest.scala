@@ -9,15 +9,6 @@ import strategygames.togyzkumalak.variant.Mangala
 
 class MangalaFormatTest extends MangalaTest with ValidatedMatchers {
 
-  val fixtures = List(
-    MangalaFixtures.zkX4BBEiZr,
-    MangalaFixtures.zkFJenk3KK,
-    MangalaFixtures.zkeM8lOsme,
-    MangalaFixtures.zk1S7pQDpB,
-    MangalaFixtures.zkVEXz5FSW,
-    MangalaFixtures.playOkLap
-  )
-
   // the record of a fixture, grouped into turns as Game.actionStrs would group it
   def record(fixture: List[(String, String)]): Vector[Vector[String]] =
     mangalaPlay(mangalaFromFen(Mangala.initialFen.value), fixture.map(_._1)).toOption.get.actionStrs
@@ -48,12 +39,12 @@ class MangalaFormatTest extends MangalaTest with ValidatedMatchers {
     val gf = GameFamily.Mangala()
 
     "write a Lift as one byte: header bit 1 and the pit" in {
-      // family 15, then ^d1 (128 + d1's index 3), then c1f1 as a Move's two bytes
+      // family 17, then ^d1 (128 + d1's index 3), then c1f1 as a Move's two bytes
       Binary.writeActionStrs(gf, Vector(Vector("^d1", "c1f1"))).get.toList ===
-        List(15, 128 + 3, 2, 5).map(_.toByte)
+        List(17, 128 + 3, 2, 5).map(_.toByte)
     }
     "round-trip every fixture, turns included" in {
-      foreach(fixtures) { f =>
+      foreach(MangalaFixtures.all) { f =>
         val actionStrs = record(f)
         Binary.readActionStrs(Binary.writeActionStrs(gf, actionStrs).get.toList).get === actionStrs
       }
@@ -75,7 +66,7 @@ class MangalaFormatTest extends MangalaTest with ValidatedMatchers {
       Mangala.initialFen.player === Some(strategygames.Player.P1)
     }
     "round-trip every position in the fixtures, including mid-turn and empty boards" in {
-      foreach(fixtures.flatMap(f => f.map(_._2))) { fen =>
+      foreach(MangalaFixtures.all.flatMap(f => f.map(_._2))) { fen =>
         val full = s"$fen 7"
         Forsyth.>>(mangalaFromFen(full)).value === full
       }
