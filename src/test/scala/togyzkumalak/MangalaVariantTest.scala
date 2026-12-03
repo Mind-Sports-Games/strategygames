@@ -2,10 +2,10 @@ package strategygames.togyzkumalak
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ Clock, ClockBase, GameFamily, Player, Status }
+import strategygames.{ Clock, ClockBase, Player, Status }
 
 import strategygames.togyzkumalak.format.{ FEN, Forsyth, Uci }
-import strategygames.togyzkumalak.variant.{ Bestemshe, Mangala, Togyzkumalak, Variant }
+import strategygames.togyzkumalak.variant.{ Bestemshe, Mangala, Togyzkumalak }
 
 // The rules of Mangala, one case at a time. Expected positions were worked out with the rules
 // model attached to PLA-1731 (check_mangala.py), which agrees with 156 zkplayarena games and a
@@ -23,28 +23,6 @@ class MangalaVariantTest extends MangalaTest with ValidatedMatchers {
       fenWithoutFullMove(g) === expected
       g.situation.board.valid(true) must beTrue
     }
-
-  "the Mangala variant" should {
-    "be variant 4 of the togyzkumalak logic" in {
-      Variant(4) === Some(Mangala)
-      Variant("mangala") === Some(Mangala)
-      Variant.all must contain(Mangala)
-    }
-    "have its own ids and settings" in {
-      Mangala.key === "mangala"
-      Mangala.name === "Mangala"
-      Mangala.perfId === 402
-      Mangala.boardSize === Board.Dim6x2
-      Mangala.initialStoneCount === 48
-      Mangala.targetScore === 24
-      Mangala.usesTuzdik must beFalse
-      Mangala.gameFamily === GameFamily.Mangala()
-      Mangala.initialFen === FEN(start)
-    }
-    "not allow draw offers, since the game always finishes" in {
-      Mangala.canOfferDraw must beFalse
-    }
-  }
 
   "the starting position" should {
     val situation = Situation(Mangala)

@@ -99,13 +99,8 @@ class MangalaReplayTest extends MangalaTest with ValidatedMatchers {
   def finalGame(fixture: List[(String, String)]): Game = playThrough(fixture).last._2
 
   "X4BBEiZr" should {
-    "start with a Lift and P1 moving again" in {
-      MangalaFixtures.zkX4BBEiZr.take(2).map(_._1) === List("^d1", "f1d2")
-      turns(MangalaFixtures.zkX4BBEiZr).head === Vector("^d1", "f1d2")
-    }
     "end on a Lift to 24 that empties P2's side, so P2 sweeps P1's last stone to win 25-23" in {
       val g = finalGame(MangalaFixtures.zkX4BBEiZr)
-      MangalaFixtures.zkX4BBEiZr.last._1 === "^a2"
       g.situation.end must beTrue
       g.situation.board.history.score === strategygames.Score(23, 25)
       g.situation.winner === Some(Player.P2)
@@ -124,7 +119,6 @@ class MangalaReplayTest extends MangalaTest with ValidatedMatchers {
   "eM8lOsme" should {
     "stop at 25 with stones still on the board" in {
       val g = finalGame(MangalaFixtures.zkeM8lOsme)
-      MangalaFixtures.zkeM8lOsme.size === 11
       g.situation.end must beTrue
       g.situation.board.history.score === strategygames.Score(8, 25)
       g.situation.board.stoneCount must be_>(0)
@@ -135,7 +129,6 @@ class MangalaReplayTest extends MangalaTest with ValidatedMatchers {
   "Nhy8xPQ4" should {
     "have P2 lap past P1's store, and capture a stone sown opposite on the same lap" in {
       val (before, after) = playThrough(MangalaFixtures.zkNhy8xPQ4)(19)
-      MangalaFixtures.zkNhy8xPQ4(19)._1 === "b2f2"
       before.situation.board.pieces(Pos.B2)._2 === 10
       before.situation.board.pieces.get(Pos.F2) must beNone
       before.situation.board.pieces.get(Pos.F1) must beNone

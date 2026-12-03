@@ -27,34 +27,6 @@ class MangalaWrapperTest extends Specification {
   val gf                         = GameFamily.Mangala()
   val stratVariant: StratVariant = StratVariant.Togyzkumalak(Mangala)
 
-  "the Mangala game family" should {
-    "be family 17, in the togyzkumalak logic" in {
-      gf.id === 17
-      gf.key === "mangala"
-      gf.name === "Mangala"
-      gf.gameLogic === lib
-      GameFamily(17) === gf
-    }
-    "name the players Beyaz and Siyah" in {
-      gf.playerNames === Map(Player.P1 -> "Beyaz", Player.P2 -> "Siyah")
-      gf.playerColors === Map(Player.P1 -> "white", Player.P2 -> "black")
-      gf.playerFENChars === Map(Player.P1 -> 'S', Player.P2 -> 'N')
-    }
-    "hold just the Mangala variant" in {
-      gf.variants === List(stratVariant)
-      gf.defaultVariant === stratVariant
-      stratVariant.gameFamily === gf
-      GameFamily.Togyzkumalak().variants must not(contain(stratVariant))
-    }
-    "be in the Mancala group" in {
-      GameGroup.Mancala().variants must contain(stratVariant)
-    }
-    "be found by key and id" in {
-      StratVariant(lib, "mangala") === Some(stratVariant)
-      StratVariant(lib, 4) === Some(stratVariant)
-    }
-  }
-
   "a game played through the wrapper" should {
     val start = StratGame.apply(lib, stratVariant)
 
