@@ -14,7 +14,7 @@ sealed trait Uci {
 
   def origDest: Option[(Pos, Pos)]
 
-  def apply(situation: Situation): Validated[String, Move]
+  def apply(situation: Situation): Validated[String, Action]
 }
 
 object Uci {
@@ -78,13 +78,39 @@ object Uci {
     val movePR = s"^${Pos.posR}${Pos.posR}${Role.rolePR}$$".r
   }
 
+  case class Lift(pos: Pos) extends Uci {
+
+    def uci = s"^${pos.key}"
+
+    def piotr = s"^${pos.piotrStr}"
+
+    def origDest = Some(pos -> pos)
+
+    def apply(situation: Situation) = situation.lift(pos)
+  }
+
+  object Lift {
+
+    def piotr(action: String) = action lift 1 flatMap Pos.piotr map (Lift(_))
+
+    def fromStrings(posS: String) = Pos.fromKey(posS) map (Lift(_))
+
+    val liftR = s"^\\^${Pos.posR}$$".r
+  }
+
   case class WithSan(uci: Uci, san: String)
 
   def apply(move: strategygames.togyzkumalak.Move) = Uci.Move(move.orig, move.dest, move.promotion)
 
-  def apply(move: String) = Uci.Move(move)
+  def apply(lift: strategygames.togyzkumalak.Lift) = Uci.Lift(lift.pos)
 
-  def piotr(move: String): Option[Uci] = Uci.Move.piotr(move)
+  def apply(action: String): Option[Uci] = action match {
+    case Uci.Lift.liftR(pos) => Uci.Lift.fromStrings(pos)
+    case _                   => Uci.Move(action)
+  }
+
+  def piotr(action: String): Option[Uci] =
+    if (action.startsWith("^")) Uci.Lift.piotr(action) else Uci.Move.piotr(action)
 
   def readList(moves: String): Option[List[Uci]] =
     moves.split(' ').toList.map(apply(_)).sequence

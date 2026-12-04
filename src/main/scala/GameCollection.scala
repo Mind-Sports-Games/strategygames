@@ -615,6 +615,34 @@ object GameFamily {
     def playerFENChars    = Map(P1 -> 'w', P2 -> 'b')
   }
 
+  final case class Mangala() extends GameFamily {
+    def id                = 17
+    def name              = "Mangala"
+    def key               = "mangala"
+    def gameLogic         = GameLogic.Togyzkumalak()
+    def hasFishnet        = false
+    def hasAnalysisBoard  = true
+    def defaultVariant    = Variant.Togyzkumalak(strategygames.togyzkumalak.variant.Mangala)
+    def variants          = Variant.all(GameLogic.Togyzkumalak()).filter(_.gameFamily == this)
+    def displayPiece      = "display"
+    // These piece sets and boards are Oware's, as placeholders until Mangala has its own (PLA-1732)
+    def pieceSetThemes    =
+      List(
+        "green",
+        "blue",
+        "red",
+        "grey",
+        "green_seed",
+        "green_numbers"
+      )
+    def pieceSetDefault   = "green"
+    def boardThemes       = List("light-wood", "dark-wood")
+    def boardThemeDefault = "light-wood"
+    def playerNames       = Map(P1 -> "Beyaz", P2 -> "Siyah")
+    def playerColors      = Map(P1 -> "white", P2 -> "black")
+    def playerFENChars    = Map(P1 -> 'S', P2 -> 'N')
+  }
+
   def all: List[GameFamily] = List(
     Chess(),
     Draughts(),
@@ -632,7 +660,8 @@ object GameFamily {
     Dameo(),
     Entropy(),
     FiveInARow(),
-    Yonkoma()
+    Yonkoma(),
+    Mangala()
   )
 
   // TODO: I'm sure there is a better scala way of doing this
@@ -653,6 +682,7 @@ object GameFamily {
     case 14 => Entropy()
     case 15 => FiveInARow()
     case 16 => Yonkoma()
+    case 17 => Mangala()
     case _  => Chess()
   }
 

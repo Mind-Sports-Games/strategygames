@@ -92,7 +92,10 @@ object Replay {
   final case class Togyzkumalak(r: togyzkumalak.Replay)
       extends Replay(
         Game.Togyzkumalak(r.setup),
-        r.actions.map((m: togyzkumalak.Move) => Move.Togyzkumalak(m)),
+        r.actions.map {
+          case m: togyzkumalak.Move => Move.Togyzkumalak(m)
+          case l: togyzkumalak.Lift => Lift.Togyzkumalak(l)
+        },
         Game.Togyzkumalak(r.state)
       ) {
     def copy(state: Game): Replay = state match {

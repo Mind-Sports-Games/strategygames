@@ -3,35 +3,49 @@ package strategygames.togyzkumalak
 import cats.data.Validated
 import cats.data.Validated.{ invalid, valid }
 import cats.implicits._
+import scala.annotation.nowarn
 import scalalib.extensions.*
 
 import strategygames.Player
 import strategygames.format.pgn.San
 import strategygames.togyzkumalak.format.pgn.{ Parser, Reader }
 import strategygames.togyzkumalak.format.{ FEN, Forsyth, Uci }
-import strategygames.{ Action => StratAction, ActionStrs, Move => StratMove, Situation => StratSituation }
+import strategygames.{
+  Action => StratAction,
+  ActionStrs,
+  Lift => StratLift,
+  Move => StratMove,
+  Situation => StratSituation
+}
 
-case class Replay(setup: Game, actions: List[Move], state: Game) {
+case class Replay(setup: Game, actions: List[Action], state: Game) {
 
   lazy val chronoPlies = actions.reverse
 
-  lazy val chronoActions: List[List[Move]] =
+  lazy val chronoActions: List[List[Action]] =
     chronoPlies
       .drop(1)
-      .foldLeft(List(chronoPlies.take(1))) { case (turn, move) =>
-        if (turn.head.head.player != move.player) {
-          List(move) +: turn
+      .foldLeft(List(chronoPlies.take(1))) { case (turn, action) =>
+        if (turn.head.head.player != action.player) {
+          List(action) +: turn
         } else {
-          (turn.head :+ move) +: turn.tail
+          (turn.head :+ action) +: turn.tail
         }
       }
       .reverse
 
-  def addAction(move: Move) =
-    copy(
-      actions = move.applyVariantEffect :: actions,
-      state = state.apply(move)
-    )
+  def addAction(action: Action) = action match {
+    case m: Move =>
+      copy(
+        actions = m.applyVariantEffect :: actions,
+        state = state.apply(m)
+      )
+    case l: Lift =>
+      copy(
+        actions = l :: actions,
+        state = state.apply(l)
+      )
+  }
 
 }
 
@@ -41,14 +55,14 @@ object Replay {
 
   def apply(
       actionStrs: ActionStrs,
-      startPlayer: Player,
-      activePlayer: Player,
+      @nowarn startPlayer: Player,
+      @nowarn activePlayer: Player,
       initialFen: Option[FEN],
       variant: strategygames.togyzkumalak.variant.Variant
   ): Validated[String, Reader.Result] = {
     val fen                            = initialFen.getOrElse(variant.initialFen)
     val (init, gameWithActions, error) =
-      gameWithActionWhileValid(actionStrs, startPlayer, activePlayer, fen, variant)
+      gameWithActionWhileValid(actionStrs, fen, variant)
     val game                           =
       gameWithActions.reverse.lastOption.map(_._1).getOrElse(init)
 
@@ -65,16 +79,17 @@ object Replay {
 
   // TODO: because this is primarily used in a Validation context, we should be able to
   //       return something that's runtime safe as well.
-  private def togyzkumalakMove(action: StratAction) = action match {
+  private def togyzkumalakAction(action: StratAction): Action = action match {
     case StratMove.Togyzkumalak(m) => m
-    case _                         => sys.error("Invalid togyzkumalak move")
+    case StratLift.Togyzkumalak(l) => l
+    case _                         => sys.error("Invalid togyzkumalak action")
   }
 
+  // The action says whether the turn ends, not how the record is grouped: a Move always ends it
   def replayMove(
       before: Game,
       orig: Pos,
-      dest: Pos,
-      endTurn: Boolean
+      dest: Pos
   ): Move =
     Move(
       piece = before.situation.board.pieces(orig)._1,
@@ -82,34 +97,23 @@ object Replay {
       dest = dest,
       situationBefore = before.situation,
       after = before.situation.board.variant.boardAfter(before.situation, orig, dest),
-      autoEndTurn = endTurn,
+      autoEndTurn = true,
       capture = None,
       promotion = None
     )
 
-  def actionStrsWithEndTurn(actionStrs: ActionStrs): Seq[(String, Boolean)] =
-    actionStrs.zipWithIndex.map { case (a, i) =>
-      a.zipWithIndex.map { case (a1, i1) => (a1, i1 == a.size - 1 && i != actionStrs.size - 1) }
-    }.flatten
-
-  private def combineActionStrsWithEndTurn(
-      actionStrs: ActionStrs,
-      startPlayer: Player,
-      activePlayer: Player
-  ): Seq[(String, Boolean)] =
-    actionStrsWithEndTurn(
-      if (Player.fromTurnCount(actionStrs.size + startPlayer.fold(0, 1)) == activePlayer)
-        actionStrs :+ Vector()
-      else actionStrs
+  def replayLift(before: Game, pos: Pos): Lift =
+    Lift(
+      pos = pos,
+      situationBefore = before.situation,
+      after = before.situation.board.variant.boardAfterLift(before.situation, pos)
     )
 
   private def gameWithActionWhileValid(
       actionStrs: ActionStrs,
-      startPlayer: Player,
-      activePlayer: Player,
       initialFen: FEN,
       variant: strategygames.togyzkumalak.variant.Variant
-  ): (Game, List[(Game, Move)], Option[String]) = {
+  ): (Game, List[(Game, Action)], Option[String]) = {
     val init   = makeGame(variant, initialFen.some)
     var state  = init
     var errors = ""
@@ -117,12 +121,11 @@ object Replay {
     def replayMoveFromUci(
         orig: Option[Pos],
         dest: Option[Pos],
-        promotion: String,
-        endTurn: Boolean
+        promotion: String
     ): (Game, Move) =
       (orig, dest) match {
         case (Some(orig), Some(dest)) => {
-          val move = replayMove(state, orig, dest, endTurn)
+          val move = replayMove(state, orig, dest)
           state = state(move)
           (state, move)
         }
@@ -133,17 +136,32 @@ object Replay {
         }
       }
 
-    val gameWithActions: List[(Game, Move)] =
-      combineActionStrsWithEndTurn(actionStrs, startPlayer, activePlayer).toList.map {
-        case (Uci.Move.moveR(orig, dest, promotion), endTurn) =>
+    def replayLiftFromUci(pos: Option[Pos]): (Game, Lift) =
+      pos match {
+        case Some(pos) => {
+          val lift = replayLift(state, pos)
+          state = state(lift)
+          (state, lift)
+        }
+        case pos       => {
+          val uciLift = s"^${pos}"
+          errors += uciLift + ","
+          sys.error(s"Invalid lift for replay: ${uciLift}")
+        }
+      }
+
+    val gameWithActions: List[(Game, Action)] =
+      actionStrs.flatten.toList.map {
+        case Uci.Move.moveR(orig, dest, promotion) =>
           replayMoveFromUci(
             Pos.fromKey(orig),
             Pos.fromKey(dest),
-            promotion,
-            endTurn
+            promotion
           )
-        case (action: String, _)                              =>
-          sys.error(s"Invalid move for replay: $action")
+        case Uci.Lift.liftR(pos)                   =>
+          replayLiftFromUci(Pos.fromKey(pos))
+        case action: String                        =>
+          sys.error(s"Invalid action for replay: $action")
       }
 
     (init, gameWithActions, errors match { case "" => None; case _ => errors.some })
@@ -151,15 +169,13 @@ object Replay {
 
   def gameWithUciWhileValid(
       actionStrs: ActionStrs,
-      startPlayer: Player,
-      activePlayer: Player,
+      @nowarn startPlayer: Player,
+      @nowarn activePlayer: Player,
       initialFen: FEN,
       variant: strategygames.togyzkumalak.variant.Variant
   ): (Game, List[(Game, Uci.WithSan)], Option[String]) = {
     val (game, gameWithActions, error) = gameWithActionWhileValid(
       actionStrs,
-      startPlayer,
-      activePlayer,
       initialFen,
       variant
     )
@@ -179,8 +195,8 @@ object Replay {
     sans match {
       case Nil         => valid(Nil)
       case san :: rest =>
-        san(StratSituation.wrap(sit)).map(togyzkumalakMove) andThen { move =>
-          val after = Situation(move.finalizeAfter, !sit.player)
+        san(StratSituation.wrap(sit)).map(togyzkumalakAction) andThen { action =>
+          val after = action.situationAfter
           recursiveSituations(after, rest) map { after :: _ }
         }
     }
@@ -192,8 +208,8 @@ object Replay {
     ucis match {
       case Nil         => valid(Nil)
       case uci :: rest =>
-        uci(sit) andThen { move =>
-          val after = Situation(move.finalizeAfter, !sit.player)
+        uci(sit) andThen { action =>
+          val after = action.situationAfter
           recursiveSituationsFromUci(after, rest) map { after :: _ }
         }
     }
@@ -257,6 +273,10 @@ object Replay {
         game.apply(uci) andThen { case (game, _) =>
           recursiveGamesFromUci(game, rest) map { game :: _ }
         }
+      case (uci: Uci.Lift) :: rest =>
+        game.apply(uci) andThen { case (game, _) =>
+          recursiveGamesFromUci(game, rest) map { game :: _ }
+        }
     }
 
   def gameFromUciStrings(
@@ -295,8 +315,8 @@ object Replay {
         sans match {
           case Nil         => invalid(s"Can't find $atFenTruncated, reached ply $ply, turn $turn")
           case san :: rest =>
-            san(StratSituation.wrap(sit)).map(togyzkumalakMove) andThen { move =>
-              val after        = move.situationAfter
+            san(StratSituation.wrap(sit)).map(togyzkumalakAction) andThen { action =>
+              val after        = action.situationAfter
               val newPlies     = ply + 1
               val newTurnCount = turn + (if (sit.player != after.player) 1 else 0)
               val fen          = Forsyth >> Game(after, plies = newPlies, turnCount = newTurnCount)

@@ -169,6 +169,16 @@ abstract class Variant private[variant] (
       }
       .toMap
 
+  // A sowing that ends in the player's own store, in a variant where that gives another action
+  def validLifts(@nowarn situation: Situation): Map[Pos, Lift] = Map.empty
+
+  def boardAfterLift(@nowarn situation: Situation, @nowarn pos: Pos): Board =
+    sys.error(s"There are no lifts in ${name}")
+
+  def lift(situation: Situation, pos: Pos): Validated[String, Lift] =
+    situation.lifts get pos toValid
+      s"Not a valid lift: ${pos}. Allowed lifts: ${situation.lifts}"
+
   def move(
       situation: Situation,
       from: Pos,
@@ -241,7 +251,8 @@ object Variant {
 
   lazy val all: List[Variant] = List(
     Togyzkumalak,
-    Bestemshe
+    Bestemshe,
+    Mangala
   )
   val byId                    = all map { v =>
     (v.id, v)

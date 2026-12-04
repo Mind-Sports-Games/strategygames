@@ -55,8 +55,8 @@ object Reader {
     }
 
   private def makeReplayWithActionStrs(game: Game, actionStrs: ActionStrs): Result =
-    Replay.actionStrsWithEndTurn(actionStrs).foldLeft[Result](Result.Complete(Replay(game))) {
-      case (Result.Complete(replay), (actionStr, endTurn)) =>
+    actionStrs.flatten.foldLeft[Result](Result.Complete(Replay(game))) {
+      case (Result.Complete(replay), actionStr) =>
         actionStr match {
           case Uci.Move.moveR(orig, dest, _) => {
             (Pos.fromKey(orig), Pos.fromKey(dest)) match {
@@ -66,8 +66,7 @@ object Reader {
                     Replay.replayMove(
                       replay.state,
                       orig,
-                      dest,
-                      endTurn
+                      dest
                     )
                   )
                 )
@@ -75,10 +74,15 @@ object Reader {
                 Result.Incomplete(replay, s"Error making replay with move: ${actionStr}")
             }
           }
+          case Uci.Lift.liftR(pos)           =>
+            Pos.fromKey(pos) match {
+              case Some(pos) => Result.Complete(replay.addAction(Replay.replayLift(replay.state, pos)))
+              case _         => Result.Incomplete(replay, s"Error making replay with lift: ${actionStr}")
+            }
           case _                             =>
-            Result.Incomplete(replay, s"Error making replay with uci move: ${actionStr}")
+            Result.Incomplete(replay, s"Error making replay with uci action: ${actionStr}")
         }
-      case (r: Result.Incomplete, _)                       => r
+      case (r: Result.Incomplete, _)            => r
     }
 
   private def makeGame(tags: Tags) = {

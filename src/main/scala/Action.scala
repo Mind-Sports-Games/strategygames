@@ -48,6 +48,7 @@ object Action {
 
   def wrap(action: togyzkumalak.Action): Action = action match {
     case m: togyzkumalak.Move => Move.Togyzkumalak(m)
+    case l: togyzkumalak.Lift => Lift.Togyzkumalak(l)
   }
 
   def wrap(action: go.Action): Action = action match {
@@ -115,9 +116,10 @@ object Action {
     case _               => sys.error("Expecting a samurai action e.g. move")
   }
 
-  def toTogyzkumalak(action: Action): togyzkumalak.Move = action match {
+  def toTogyzkumalak(action: Action): togyzkumalak.Action = action match {
     case Move.Togyzkumalak(m) => m
-    case _                    => sys.error("Expecting a togyzkumalak action e.g. move")
+    case Lift.Togyzkumalak(l) => l
+    case _                    => sys.error("Expecting a togyzkumalak action e.g. move or lift")
   }
 
   def toGo(action: Action): go.Action = action match {
