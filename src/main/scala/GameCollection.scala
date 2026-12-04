@@ -625,17 +625,17 @@ object GameFamily {
     def defaultVariant    = Variant.Togyzkumalak(strategygames.togyzkumalak.variant.Mangala)
     def variants          = Variant.all(GameLogic.Togyzkumalak()).filter(_.gameFamily == this)
     def displayPiece      = "display"
-    // These piece sets and boards are Oware's, as placeholders until Mangala has its own (PLA-1732)
+    // These are Oware's pieces and boards, as placeholders until Mangala has its own (PLA-1732)
     def pieceSetThemes    =
       List(
-        "green",
-        "blue",
-        "red",
-        "grey",
-        "green_seed",
-        "green_numbers"
+        "green_mangala",
+        "blue_mangala",
+        "red_mangala",
+        "grey_mangala",
+        "green_seed_mangala",
+        "green_numbers_mangala"
       )
-    def pieceSetDefault   = "green"
+    def pieceSetDefault   = "green_mangala"
     def boardThemes       = List("light-wood", "dark-wood")
     def boardThemeDefault = "light-wood"
     def playerNames       = Map(P1 -> "Beyaz", P2 -> "Siyah")
