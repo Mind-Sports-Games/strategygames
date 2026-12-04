@@ -42,7 +42,7 @@ object Forsyth {
   case class SituationPlus(situation: Situation, fullTurnCount: Int) {
 
     def turnCount = fullTurnCount * 2 - situation.player.fold(2, 1)
-    // when we get a multiaction variant we should set this
+    // A FEN counts turns, so we can't know how many Lifts came before it. This is one action a turn
     def plies     = turnCount
 
   }

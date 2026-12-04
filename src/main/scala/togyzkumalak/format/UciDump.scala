@@ -4,7 +4,7 @@ import scala.annotation.nowarn
 import cats.data.Validated
 
 import strategygames.togyzkumalak.variant.Variant
-import strategygames.togyzkumalak.{ Action, Move, Replay }
+import strategygames.togyzkumalak.{ Action, Lift, Move, Replay }
 import strategygames.{ ActionStrs, Player }
 
 object UciDump {
@@ -32,6 +32,7 @@ object UciDump {
 
   def action(@nowarn variant: Variant)(a: Action): String = a match {
     case m: Move => m.toUci.uci
+    case l: Lift => l.toUci.uci
   }
 
 }

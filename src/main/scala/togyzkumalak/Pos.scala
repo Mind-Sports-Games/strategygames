@@ -59,6 +59,16 @@ case class Pos private (index: Int) extends AnyVal {
     if (rank.index == 0) index
     else index - (File.allSize - width) * 2
 
+  // The pit facing this one across the board, e.g. a1 and a2, whatever the width
+  def oppositePit: Pos = new Pos(Pos.allSize - 1 - index)
+
+  // The other player's pit with the same number, i.e. rotationally symmetric
+  // e.g. a1 and i2 are both pit 1 on a board of width 9
+  def sameNumberPit(width: Int): Pos = {
+    val distance = Pos.allSize - width
+    new Pos(if (rank.index == 0) index + distance else index - distance)
+  }
+
   def key               = file.toString + rank.toString
   override def toString = key
 }
@@ -76,9 +86,6 @@ object Pos {
     if (0 <= x && x < File.allSize && 0 <= y && y < Rank.allSize)
       Some(new Pos(x + (File.allSize - x) * y))
     else None
-
-  def opposite(index: Int): Option[Pos] =
-    apply(if (index < File.allSize) index + File.allSize else index - File.allSize)
 
   def fromKey(key: String): Option[Pos] = allKeys get key
 

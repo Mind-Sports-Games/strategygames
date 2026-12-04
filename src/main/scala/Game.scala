@@ -120,6 +120,11 @@ abstract class Game(
           Pos.Backgammon(uci.pos),
           metrics
         )
+      case Uci.TogyzkumalakLift(uci)                               =>
+        lift(
+          Pos.Togyzkumalak(uci.pos),
+          metrics
+        )
       case Uci.BackgammonLift(uci)                                 =>
         lift(
           Pos.Backgammon(uci.pos),
@@ -942,6 +947,7 @@ object Game {
     def apply(action: Action): Game =
       action match {
         case (Move.Togyzkumalak(move)) => Togyzkumalak(g.apply(move))
+        case (Lift.Togyzkumalak(lift)) => Togyzkumalak(g.apply(lift))
         case _                         => sys.error("Not passed Togyzkumalak objects")
       }
 
@@ -954,8 +960,14 @@ object Game {
     def lift(
         pos: Pos,
         metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, Lift)] =
-      sys.error("Can't lift in togyzkumalak")
+    ): Validated[String, (Game, Lift)] = pos match {
+      case Pos.Togyzkumalak(pos) =>
+        g.lift(pos, metrics)
+          .toEither
+          .map(t => (Togyzkumalak(t._1), Lift.Togyzkumalak(t._2)))
+          .toValidated
+      case _                     => sys.error("Not passed Togyzkumalak objects")
+    }
 
     def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in Togyzkumalak")

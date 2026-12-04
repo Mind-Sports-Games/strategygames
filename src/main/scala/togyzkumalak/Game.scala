@@ -25,21 +25,32 @@ case class Game(
       apply(move) -> move
     }
 
-  def apply(move: Move): Game = {
-    val newSituation = move.situationAfter
+  def lift(pos: Pos, metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Lift)] =
+    situation.lift(pos).map(_ withMetrics metrics) map { lift =>
+      apply(lift) -> lift
+    }
+
+  def apply(move: Move): Game = applyAction(move, move.metrics)
+
+  def apply(lift: Lift): Game = applyAction(lift, lift.metrics)
+
+  private def applyAction(action: Action, metrics: MoveMetrics): Game = {
+    val newSituation = action.situationAfter
     val switchPlayer = situation.player != newSituation.player
 
     copy(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(move.toUci.uci),
-      clock = applyClock(move.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(action.toUci.uci),
+      clock = applyClock(metrics, newSituation.status.isEmpty, switchPlayer)
     )
   }
 
   def apply(uci: Uci.Move): Validated[String, (Game, Move)] =
     apply(uci.orig, uci.dest, uci.promotion)
+
+  def apply(uci: Uci.Lift): Validated[String, (Game, Lift)] = lift(uci.pos)
 
   private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
     clock.map { c =>

@@ -81,4 +81,18 @@ class BestemsheVariantTest extends TogyzkumalakTest with ValidatedMatchers {
     }
   }
 
+  // regression: this used Togyzkumalak's 81 for every variant
+  "a timeout" should {
+    def flagged(fen: String) =
+      format.Forsyth.<<@(Bestemshe, format.FEN(fen)).get.opponentHasInsufficientMaterial
+    "be a draw when the flagging player has 25" in {
+      flagged("5S,5S,5S,5S,5S/5 25 0 S 1") must beTrue
+      flagged("5S,5S,5S,5S,5S/5 0 25 N 1") must beTrue
+    }
+    "be a loss otherwise" in {
+      flagged("5S,5S,5S,5S,5S/5 24 1 S 1") must beFalse
+      flagged("5S,5S,5S,5S,5S/5 25 0 N 1") must beFalse
+    }
+  }
+
 }
