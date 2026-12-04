@@ -34,9 +34,6 @@ case object Mangala
   // a1 to f1 then f2 to a2, the order stones are sown in
   private val pits: List[Pos] = Pos.allByWidth(boardSize.width)
 
-  // Pos.opposite is only right on a board of 9 files
-  private val oppositePit: Map[Pos, Pos] = pits.zip(pits.reverse).toMap
-
   // The places a player sows into, in order from their first pit. None is their own store. The
   // opponent's store is skipped, so it isn't here.
   private val sowingOrder: Map[Player, Vector[Option[Pos]]] = Player.all.map { player =>
@@ -62,9 +59,9 @@ case object Mangala
 
     val captured: List[Pos] = sown.last match {
       case Some(pit) if pit.player != player && afterSow(pit) % 2 == 0 => List(pit)
-      case Some(pit) if pit.player == player && afterSow(pit) == 1 && afterSow(oppositePit(pit)) > 0 =>
-        List(pit, oppositePit(pit))
-      case _                                                                                         => Nil
+      case Some(pit) if pit.player == player && afterSow(pit) == 1 && afterSow(pit.oppositePit) > 0 =>
+        List(pit, pit.oppositePit)
+      case _                                                                                        => Nil
     }
     val afterCapture        = afterSow ++ captured.map(_ -> 0)
     val score               = situation.history.score.add(player, sown.count(_.isEmpty) + captured.map(afterSow).sum)

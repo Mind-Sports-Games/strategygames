@@ -113,7 +113,9 @@ abstract class Variant private[variant] (
         case (pos, posInfo)
             if usesTuzdik && pos == dest && orig.player != dest.player && posInfo._2 == 3 && pieces.filter {
               case (pos2, posInfo2) => posInfo2._1.role == Tuzdik && pos2.player == dest.player
-            }.isEmpty && oppTuzdik != Pos.opposite(dest.index) && !dest.last(boardSize.width) =>
+            }.isEmpty && oppTuzdik != Some(dest.sameNumberPit(boardSize.width)) && !dest.last(
+              boardSize.width
+            ) =>
           (pos, (Piece(!pos.player, Tuzdik), 1))
         case (pos, posInfo) => (pos, posInfo)
       }
