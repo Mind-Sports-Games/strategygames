@@ -99,7 +99,8 @@ g4 {[%emt 0.200]} 34. Rxg4 {[%emt 0.172]} 0-1"""
         (Pos.G1, Pos.H3)
       )
 
-      val possibleDestinations = game.andThen((g: Game) => g.board.destsFrom(Pos.E1).toValid("king has no destinations"))
+      val possibleDestinations =
+        game.andThen((g: Game) => g.board.destsFrom(Pos.E1).toValid("king has no destinations"))
 
       possibleDestinations.toOption must beSome.like { case dests =>
         // G1 (to castle) should not be a valid destination
@@ -272,7 +273,8 @@ g4 {[%emt 0.200]} 34. Rxg4 {[%emt 0.172]} 0-1"""
     "Be drawn on a three move repetition" in {
       val game = Game(Antichess)
 
-      val moves: List[(Pos, Pos)] = List((Pos.G1, Pos.F3), (Pos.G8, Pos.F6), (Pos.F3, Pos.G1), (Pos.F6, Pos.G8))
+      val moves: List[(Pos, Pos)]         =
+        List((Pos.G1, Pos.F3), (Pos.G8, Pos.F6), (Pos.F3, Pos.G1), (Pos.F6, Pos.G8))
       val repeatedMoves: List[(Pos, Pos)] = List.fill(3)(moves).flatten
 
       val drawnGame = game.playMoveList(repeatedMoves)

@@ -110,9 +110,9 @@ trait FairySFTest extends Specification with ValidatedMatchers {
     }
 
   def playActionStrs(
-    actionStrs: List[String],
-    game: Option[Game] = None,
-    variant: Option[Variant] = None
+      actionStrs: List[String],
+      game: Option[Game] = None,
+      variant: Option[Variant] = None
   ): Validated[String, Game] = {
     val g = game.getOrElse(Game.apply(variant.getOrElse(Variant.default)))
     playUciList(

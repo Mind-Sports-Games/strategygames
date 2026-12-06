@@ -12,6 +12,8 @@ case object ThreeCheck
       standardInitialPosition = true
     ) {
 
+  override def hasGameScore = true
+
   def pieces = Standard.pieces
 
   override val initialFen = FEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 +0+0")

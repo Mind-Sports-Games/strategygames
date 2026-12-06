@@ -15,7 +15,7 @@ class BinaryTest extends ChessTest {
   import BinaryTestUtils._
 
   def compareStrAndBin(pgn: String) = {
-    val bin = (Binary writeActionStrs pgn.split(' ').toList.map(List(_))).get.toList
+    val bin                   = (Binary writeActionStrs pgn.split(' ').toList.map(List(_))).get.toList
     val moveStrs: Seq[String] = (Binary readActionStrs bin).get.flatten
     (moveStrs mkString " ") === pgn
     bin.size must be_<=(pgn.length)

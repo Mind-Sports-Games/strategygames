@@ -128,7 +128,7 @@ object Variant {
 
     def dropsVariant: Boolean     = v.dropsVariant
     def onlyDropsVariant: Boolean = false
-    def hasGameScore: Boolean     = false
+    def hasGameScore: Boolean     = v.hasGameScore
 
     def canOfferDraw: Boolean = v.canOfferDraw
 

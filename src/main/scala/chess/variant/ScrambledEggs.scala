@@ -73,8 +73,7 @@ case object ScrambledEggs
         linkedPieces: Set[Pos],
         nextPos: Queue[Pos]
     ): Int = {
-      if (nextPos.size == 0)
-        linkedPieces.size
+      if (nextPos.size == 0) linkedPieces.size
       else {
         val pos = nextPos.head
         if (linkedPieces.contains(pos))

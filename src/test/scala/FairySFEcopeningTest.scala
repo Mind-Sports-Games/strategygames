@@ -79,9 +79,24 @@ class FairySFEcopeningTest extends Specification {
 
   // the common white first turns, each listed with its left-right mirror
   private val commonWhiteTurns: List[List[String]] = List(
-    "g1g7 P@d7", "d1d7 P@g7", "g1g8 P@i6", "d1d8 P@b6", "g1g9 P@f9", "d1d9 P@e9",
-    "g1g7 P@b7", "d1d7 P@i7", "j4e9 P@d9", "a4f9 P@g9", "d1i6 P@i7", "g1b6 P@b7",
-    "g1g7 P@g9", "d1d7 P@d9", "g1g9 P@d9", "d1d9 P@g9", "g1g6 P@i6", "d1d6 P@b6"
+    "g1g7 P@d7",
+    "d1d7 P@g7",
+    "g1g8 P@i6",
+    "d1d8 P@b6",
+    "g1g9 P@f9",
+    "d1d9 P@e9",
+    "g1g7 P@b7",
+    "d1d7 P@i7",
+    "j4e9 P@d9",
+    "a4f9 P@g9",
+    "d1i6 P@i7",
+    "g1b6 P@b7",
+    "g1g7 P@g9",
+    "d1d7 P@d9",
+    "g1g9 P@d9",
+    "d1d9 P@g9",
+    "g1g6 P@i6",
+    "d1d6 P@b6"
   ).map(_.split(' ').toList)
 
   // the same square seen from the other side of the board, e.g. b7 -> i4
@@ -127,9 +142,9 @@ class FairySFEcopeningTest extends Specification {
       }
     "mirror white's turn through the centre of the board, or else play a set reply" in
       forall(commonWhiteTurns) { turn =>
-        val afterWhite = turn.foldLeft(start(amazons))(play)
-        val moves: List[String] = continuationsAt(afterWhite).getOrElse(Nil)
-        val reply: List[String] = moves.flatMap { move =>
+        val afterWhite              = turn.foldLeft(start(amazons))(play)
+        val moves: List[String]     = continuationsAt(afterWhite).getOrElse(Nil)
+        val reply: List[String]     = moves.flatMap { move =>
           move :: continuationsAt(play(afterWhite, move)).getOrElse(Nil)
         }
         val mirror: List[String]    = turn.map(rotatedAction)

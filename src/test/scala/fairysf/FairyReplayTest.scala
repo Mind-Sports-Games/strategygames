@@ -61,7 +61,10 @@ class FairyReplayTest extends FairySFTest with ValidatedMatchers {
         Vector("P@j4"),
         Vector("d2d2")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList, Some(Game.apply(variant.Flipello10))).toOption must beSome
+      playActionStrs(
+        vectorActionStrs.flatten[String].toList,
+        Some(Game.apply(variant.Flipello10))
+      ).toOption must beSome
         .like { case g =>
           val replay = Replay
             .gameWithUciWhileValid(

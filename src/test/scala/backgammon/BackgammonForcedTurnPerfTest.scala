@@ -4,26 +4,25 @@ import org.specs2.mutable.Specification
 
 /** Guards against the exponential-blowup regression in Situation.validTurns / forcedTurnAction.
   *
-  * validTurns enumerates the whole turn tree, and at every node calls Action.lazySituationAfter,
-  * which rebuilds a Situation (and, transitively, regenerates legal moves/lifts/drops for that
-  * branch). If lazySituationAfter (or the action lists that feed Situation.actions) regress from
-  * a cached lazy val back to a plain def, that same recomputation happens repeatedly per node
-  * instead of once, and this test's threshold will start failing well before the numbers get bad
-  * enough to matter in production.
+  * validTurns enumerates the whole turn tree, and at every node calls Action.lazySituationAfter, which
+  * rebuilds a Situation (and, transitively, regenerates legal moves/lifts/drops for that branch). If
+  * lazySituationAfter (or the action lists that feed Situation.actions) regress from a cached lazy val back
+  * to a plain def, that same recomputation happens repeatedly per node instead of once, and this test's
+  * threshold will start failing well before the numbers get bad enough to matter in production.
   *
   * nextTurn also memoizes its recursion on the resulting board position (pieces/pocketData/
-  * unusedDice/player), since different orderings of the same dice frequently transpose to an
-  * identical position. If that transposition cache regresses (e.g. keyed on something that
-  * differs per path, like the full Situation/Board including history), duplicate subtrees get
-  * walked again from scratch and this test's threshold catches that too.
+  * unusedDice/player), since different orderings of the same dice frequently transpose to an identical
+  * position. If that transposition cache regresses (e.g. keyed on something that differs per path, like the
+  * full Situation/Board including history), duplicate subtrees get walked again from scratch and this test's
+  * threshold catches that too.
   *
-  * This is opted out of normal `sbt test` runs the same way the other *PerfTest suites in this
-  * repo are - wall-clock thresholds are too flaky across machines (confirmed: this failed on
-  * GitHub CI's runners despite passing comfortably locally). Gated on a system property rather
-  * than specs2's own `-- skipAll false` CLI override, which doesn't reliably negate an in-code
-  * args(skipAll = true) in this specs2 version. Run it explicitly:
+  * This is opted out of normal `sbt test` runs the same way the other *PerfTest suites in this repo are -
+  * wall-clock thresholds are too flaky across machines (confirmed: this failed on GitHub CI's runners despite
+  * passing comfortably locally). Gated on a system property rather than specs2's own `-- skipAll false` CLI
+  * override, which doesn't reliably negate an in-code args(skipAll = true) in this specs2 version. Run it
+  * explicitly:
   *
-  *   sbt -Dbackgammon.perf=true "testOnly strategygames.backgammon.BackgammonForcedTurnPerfTest"
+  * sbt -Dbackgammon.perf=true "testOnly strategygames.backgammon.BackgammonForcedTurnPerfTest"
   */
 class BackgammonForcedTurnPerfTest extends Specification {
 
@@ -36,7 +35,7 @@ class BackgammonForcedTurnPerfTest extends Specification {
   private def playOutTurn(g: Game): Game =
     g.situation.moves.values.flatten[Move].headOption match {
       case Some(m: Move) => playOutTurn(g.apply(m))
-      case None           => g
+      case None          => g
     }
 
   private def endTurnIfPossible(g: Game): Game =
@@ -46,11 +45,11 @@ class BackgammonForcedTurnPerfTest extends Specification {
   // isInitialPosition check), so play a full opening turn out first to reach a normal
   // mid-game position, then roll the double we actually want to test on top of that
   def situationAfterDiceRoll(die: Int): Situation = {
-    val init: Game       = Game.apply(variant.Backgammon)
-    val g0: Game         = init.copy(situation = init.situation.copy(board = init.board.initialiseCube))
+    val init: Game            = Game.apply(variant.Backgammon)
+    val g0: Game              = init.copy(situation = init.situation.copy(board = init.board.initialiseCube))
     val openingRoll: DiceRoll = g0.situation.diceRolls.headOption
       .getOrElse(sys.error("expected a legal opening dice roll"))
-    val g1: Game         = endTurnIfPossible(playOutTurn(g0.applyDiceRoll(openingRoll)))
+    val g1: Game              = endTurnIfPossible(playOutTurn(g0.applyDiceRoll(openingRoll)))
 
     val dr: DiceRoll = g1.situation
       .diceRoll(List(die, die))
@@ -60,7 +59,7 @@ class BackgammonForcedTurnPerfTest extends Specification {
   }
 
   val warmupIterations = 200
-  val timedIterations   = 500
+  val timedIterations  = 500
 
   // Ceiling tuned against measured before/after numbers, not guessed:
   //   memoized (nextTurn transposition cache on top of the lazy vals): 0.25-1.4ms avg/call
@@ -86,8 +85,8 @@ class BackgammonForcedTurnPerfTest extends Specification {
   // call below - reusing one Situation would just measure a memoized-field read after the
   // first call, not the actual tree-enumeration cost this test exists to catch
   def avgMicrosFor(die: Int): Long = {
-    val template          = situationAfterDiceRoll(die)
-    def freshSituation()  = Situation(template.board, template.player)
+    val template         = situationAfterDiceRoll(die)
+    def freshSituation() = Situation(template.board, template.player)
 
     // warm up the JIT before measuring
     (1 to warmupIterations).foreach(_ => freshSituation().forcedTurnAction)

@@ -10,7 +10,7 @@ class BreakthroughTroykaVariantTest extends FairySFTest {
 
       val game2 = game.playMoves();
 
-      game2 .toOption must beSome.like { case g =>
+      game2.toOption must beSome.like { case g =>
         g.situation.board.apiPosition.gameEnd === false
         g.situation.winner === None
       }
@@ -28,7 +28,7 @@ class BreakthroughTroykaVariantTest extends FairySFTest {
           (Pos.A7, Pos.A8)
         // @formatter:on
       )
-      game3 .toOption must beSome.like { case g =>
+      game3.toOption must beSome.like { case g =>
         g.situation.board.apiPosition.gameEnd === true
         g.situation.winner must beSome.like(winner => winner === P1)
       }
@@ -46,7 +46,7 @@ class BreakthroughTroykaVariantTest extends FairySFTest {
           (Pos.E1, Pos.D2), (Pos.F2, Pos.G1)
         // @formatter:on
       )
-      game3 .toOption must beSome.like { case g =>
+      game3.toOption must beSome.like { case g =>
         g.situation.board.apiPosition.gameEnd === true
         g.situation.winner must beSome.like(winner => winner === P2)
       }
@@ -87,7 +87,7 @@ class BreakthroughTroykaVariantTest extends FairySFTest {
           (Pos.F6, Pos.G7), (Pos.H8, Pos.G7),
         // @formatter:on
       )
-      game3 .toOption must beSome.like { case g =>
+      game3.toOption must beSome.like { case g =>
         g.situation.board.apiPosition.gameEnd === true
         g.situation.winner must beSome.like(winner => winner === P2)
       }

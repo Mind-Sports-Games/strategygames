@@ -40,7 +40,7 @@ class AmazonsVariantTest extends FairySFTest {
 
     "not have winner from start position" in {
       val game = fenToGame(initialFen, Amazons)
-      game .toOption must beSome.like {
+      game.toOption must beSome.like {
         case game => {
           game.situation.end must beFalse
           game.situation.status == None must beTrue
@@ -158,7 +158,9 @@ class AmazonsVariantTest extends FairySFTest {
     }
 
     "Ensure we can load a board editor fen with pocket pieces after a / with a half move that has same orig+dest" in {
-      val fen = FEN("3q2q3/10/10/q8q/10/10/Q8Q/10/10/3Q2Q3/PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPpppppppppppppppppppppppppppppppppppppppppppppp w - - 0 1 ½a4a4")
+      val fen     = FEN(
+        "3q2q3/10/10/q8q/10/10/Q8Q/10/10/3Q2Q3/PPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPpppppppppppppppppppppppppppppppppppppppppppppp w - - 0 1 ½a4a4"
+      )
       val sitplus = Forsyth.<<<@(Amazons, fen)
       sitplus.map(_.situation) must beSome.like {
         case sit => {
@@ -197,7 +199,7 @@ class AmazonsVariantTestIsometry extends strategygames.chess.ChessTest {
         "j10i10",
         "P@i9"
       ).map(uciStr => StratUci(lib, gameFamily, uciStr).get)
-    ) .toOption must beSome.like { case gameData =>
+    ).toOption must beSome.like { case gameData =>
       val fen1 = StratForsyth.>>(lib, gameData.game)
       val fen2 = StratForsyth.>>(lib, gameData.fenGame)
       fen1 === fen2

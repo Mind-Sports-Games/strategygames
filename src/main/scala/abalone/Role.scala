@@ -1,6 +1,6 @@
 package strategygames.abalone
 
-import strategygames.{GameFamily, Player}
+import strategygames.{ GameFamily, Player }
 
 sealed trait Role {
   val forsyth: Char
