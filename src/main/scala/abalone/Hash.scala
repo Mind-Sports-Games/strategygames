@@ -42,7 +42,7 @@ object Hash {
   def get(situation: Situation, table: ZobristConstants): Long = {
     val phturn = situation.board.history.pliesRemainingThisTurn match {
       case Some(p) if p > 1 => table.p1TurnMask
-      case _ => 0L
+      case _                => 0L
     }
     val hturn  = situation.player.fold(table.p1TurnMask, 0L)
     val posNb  = situation.board.variant.boardType.posNb

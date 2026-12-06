@@ -75,8 +75,8 @@ case class Pos(x: Int, y: Int) extends AnyRef {
 object Pos {
   private def keyOf(x: Int, y: Int): String = (y match {
     case _ if y >= 0 => ('a' + y).toChar.toString
-    case -1 => "0"
-    case _ => "-" + ('a' - y - 2).toChar.toString
+    case -1          => "0"
+    case _           => "-" + ('a' - y - 2).toChar.toString
   }) + (x + 1).toString
 
   private val keysByHashIndex: Array[String] = Array.tabulate(Piotr.piotrs.length) { i =>
@@ -131,7 +131,7 @@ object Pos {
       if (_x.isDefined) {
         val x = _x.get.matched.toInt - 1
 
-        var sy = _y.get.matched
+        var sy  = _y.get.matched
         val neg = if (sy.startsWith("-")) {
           sy = sy.substring(1)
           true
@@ -157,6 +157,7 @@ object Pos {
 }
 
 object Piotr {
+
   /** https://en.wikipedia.org/wiki/List_of_Unicode_characters#Latin_script, from the latin-1 script. */
   //@formatter:off
   val piotrs: Array[Char] = Array(

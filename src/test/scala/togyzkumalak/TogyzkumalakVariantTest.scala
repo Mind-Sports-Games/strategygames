@@ -22,7 +22,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
 
   "valid opening moves" should {
     "valid situation after first move" in {
-      playActionStrs(List("e1f2")) .toOption must beSome.like { case g =>
+      playActionStrs(List("e1f2")).toOption must beSome.like { case g =>
         g.situation.player === Player.P2
         g.situation.moves.size === 8
         g.situation.board.history.score === Score(10, 0)
@@ -31,7 +31,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
       }
     }
     "valid situation after first two moves" in {
-      playActionStrs(List("e1f2", "e2d1")) .toOption must beSome.like { case g =>
+      playActionStrs(List("e1f2", "e2d1")).toOption must beSome.like { case g =>
         g.situation.player === Player.P1
         g.situation.moves.size === 8
         g.situation.board.history.score === Score(10, 10)
@@ -43,7 +43,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
   "tuzdik rules are respected" should {
     val actionStrs  = List("f1e2", "d2e1", "i1a2", "b2i1", "b1g2", "f2e1")
     "no tuzdiks initially" in {
-      playActionStrs(actionStrs.dropRight(1)) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs.dropRight(1)).toOption must beSome.like { case g =>
         g.situation.player === Player.P2
         g.situation.board.pieces.filter {
           case (_, (p, _)) if p.role == Tuzdik => true; case _ => false
@@ -54,7 +54,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
       }
     }
     "tuzdik created when landing on space with 2 stones" in {
-      playActionStrs(actionStrs) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs).toOption must beSome.like { case g =>
         g.situation.player === Player.P1
         g.situation.board.pieces
           .filter {
@@ -65,12 +65,12 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
       }
     }
     "second tuzdik not created when landing on second space with 2 stones" in {
-      playActionStrs(actionStrs ++ List("c1d2")) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs ++ List("c1d2")).toOption must beSome.like { case g =>
         g.situation.player === Player.P2
         g.situation.board.pieces(Pos.I1) === ((Piece(Player.P1, Stone), 2))
         g.situation.board.valid(true) === true
       }
-      playActionStrs(actionStrs ++ List("c1d2", "c2i1")) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs ++ List("c1d2", "c2i1")).toOption must beSome.like { case g =>
         g.situation.player === Player.P1
         g.situation.board.pieces
           .filter {
@@ -110,7 +110,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
       "i2h2"
     )
     "tuzdik not created when landing on two stones on our side" in {
-      playActionStrs(actionStrs2.dropRight(1)) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs2.dropRight(1)).toOption must beSome.like { case g =>
         g.situation.player === Player.P2
         g.situation.board.pieces
           .filter {
@@ -119,7 +119,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
         g.situation.board.pieces(Pos.H2) === ((Piece(Player.P2, Stone), 2))
         g.situation.board.valid(true) === true
       }
-      playActionStrs(actionStrs2) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs2).toOption must beSome.like { case g =>
         g.situation.player === Player.P1
         g.situation.board.pieces
           .filter {
@@ -211,7 +211,7 @@ class TogyzkumalakVariantTest extends TogyzkumalakTest with ValidatedMatchers {
       "i1d2"
     )
     "when a player has > 81 stones" in {
-      playActionStrs(actionStrs) .toOption must beSome.like { case g =>
+      playActionStrs(actionStrs).toOption must beSome.like { case g =>
         g.situation.end === true
         g.situation.winner === Some(Player.P1)
         g.situation.board.history.score === Score(82, 43)
@@ -306,7 +306,7 @@ class TogyzkumalakVariantTestIsometry extends strategygames.chess.ChessTest {
         "i2h2",
         "i1d2"
       ).map(uciStr => StratUci(lib, gameFamily, uciStr).get)
-    ) .toOption must beSome.like { case gameData =>
+    ).toOption must beSome.like { case gameData =>
       val fen1 = StratForsyth.>>(lib, gameData.game)
       val fen2 = StratForsyth.>>(lib, gameData.fenGame)
       fen1 === fen2

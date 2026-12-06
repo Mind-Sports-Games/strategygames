@@ -7,17 +7,18 @@ class UciDumpTest extends ChessTest {
 
   "only raw moves" should {
     "empty" in {
-      UciDump(Nil, None, variant.Standard) .toOption must beSome.like { case x =>
+      UciDump(Nil, None, variant.Standard).toOption must beSome.like { case x =>
         x must beEmpty
       }
     }
     "simple" in {
-      UciDump(simple.split(' ').toList.map(List(_)), None, variant.Standard) .toOption must beSome.like { case moves =>
-        moves === "e2e3 b8c6 d2d4 g8f6".split(" ").toList.map(List(_))
+      UciDump(simple.split(' ').toList.map(List(_)), None, variant.Standard).toOption must beSome.like {
+        case moves =>
+          moves === "e2e3 b8c6 d2d4 g8f6".split(" ").toList.map(List(_))
       }
     }
     "complete" in {
-      UciDump(fromProd2.split(' ').toList.map(List(_)), None, variant.Standard) .toOption must beSome.like {
+      UciDump(fromProd2.split(' ').toList.map(List(_)), None, variant.Standard).toOption must beSome.like {
         case moves =>
           moves === List(
             "e2e4",

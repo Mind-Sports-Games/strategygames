@@ -3,13 +3,13 @@ package strategygames.chess
 import cats.data.Validated
 import cats.syntax.option._
 import cats.syntax.validated._
-import org.specs2.matcher.{Matcher, ValidatedMatchers}
+import org.specs2.matcher.{ Matcher, ValidatedMatchers }
 import org.specs2.mutable.Specification
-import strategygames.chess.format.{FEN, Forsyth, Visual}
+import strategygames.chess.format.{ FEN, Forsyth, Visual }
 import strategygames.chess.variant.Variant
-import strategygames.format.{FEN => StratFen, Forsyth => StratForsyth, Uci => StratUci}
-import strategygames.variant.{Variant => StratVariant}
-import strategygames.{GameLogic, Player, Game => StratGame}
+import strategygames.format.{ FEN => StratFen, Forsyth => StratForsyth, Uci => StratUci }
+import strategygames.variant.{ Variant => StratVariant }
+import strategygames.{ Game => StratGame, GameLogic, Player }
 
 case class GameFenIsometryData(
     game: StratGame,
@@ -32,16 +32,16 @@ trait ChessTest extends Specification with ValidatedMatchers {
   implicit def stringToBoard(str: String): Board = Visual << str
 
   class BoardBuilder(str: String) {
-    def chess960: Board = makeBoard(str, strategygames.chess.variant.Chess960)
+    def chess960: Board      = makeBoard(str, strategygames.chess.variant.Chess960)
     def kingOfTheHill: Board = makeBoard(str, strategygames.chess.variant.KingOfTheHill)
-    def threeCheck: Board = makeBoard(str, strategygames.chess.variant.ThreeCheck)
-    def fiveCheck: Board = makeBoard(str, strategygames.chess.variant.FiveCheck)
+    def threeCheck: Board    = makeBoard(str, strategygames.chess.variant.ThreeCheck)
+    def fiveCheck: Board     = makeBoard(str, strategygames.chess.variant.FiveCheck)
   }
 
   implicit def stringToBoardBuilder(str: String): BoardBuilder = new BoardBuilder(str)
 
   class SituationBuilder(str: String) {
-    def as(player: Player): Situation = Situation(Visual << str, player)
+    def as(player: Player): Situation        = Situation(Visual << str, player)
     def forPlayer(player: Player): Situation = Situation(Visual << str, player)
   }
 

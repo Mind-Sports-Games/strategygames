@@ -1,7 +1,7 @@
 package strategygames.abalone.format
 
 import strategygames.abalone._
-import strategygames.format.{UciCharPair => stratUciCharPair}
+import strategygames.format.{ UciCharPair => stratUciCharPair }
 
 //think this is only used for analysis/puzzles?
 object UciCharPair {

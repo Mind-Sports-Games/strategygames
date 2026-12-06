@@ -107,7 +107,7 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
         Vector("3/6", "^l2", "^l2", "endturn"),
         Vector("3/1", "^j1")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList) .toOption must beSome.like { case g: Game =>
+      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g: Game =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,

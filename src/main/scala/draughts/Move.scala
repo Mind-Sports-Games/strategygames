@@ -70,7 +70,7 @@ case class Move(
 
   def withAfter(newBoard: Board) = copy(after = newBoard)
 
-  def toUci: Uci.Move = Uci.Move(orig, dest, promotion, capture)
+  def toUci: Uci.Move      = Uci.Move(orig, dest, promotion, capture)
   def toShortUci: Uci.Move =
     Uci.Move(orig, dest, promotion, if (capture.isDefined) capture.get.takeRight(1).some else None)
 
