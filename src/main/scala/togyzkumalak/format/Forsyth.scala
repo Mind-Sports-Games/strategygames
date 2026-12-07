@@ -70,7 +70,7 @@ object Forsyth {
     val boardFen = boardPart(game.situation.board)
     val scoreStr = game.situation.board.history.score.fenStr
     val player   = game.situation.player.fold('S', 'N')
-    val moves    = game.situation.board.history.halfMoveClock
+    val moves    = game.fullTurnCount
     FEN(s"${boardFen} ${scoreStr} ${player} ${moves}")
   }
 
