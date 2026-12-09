@@ -1,5 +1,5 @@
 package strategygames.yonkoma
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 import scala.annotation.nowarn
@@ -10,7 +10,6 @@ import strategygames.yonkoma.variant.Variant
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -19,29 +18,26 @@ case class Game(
 
   def apply(
       orig: Pos,
-      dest: Pos,
-      metrics: MoveMetrics
+      dest: Pos
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest) map { move =>
       apply(move) -> move
     }
 
-  def apply(move: Move): Game = applyAction(move, move.metrics)
+  def apply(move: Move): Game = applyAction(move)
 
-  def apply(pass: Pass): Game = applyAction(pass, pass.metrics)
+  def apply(pass: Pass): Game = applyAction(pass)
 
   // every action ends the turn: a move, or the pass of a player who has no move
-  private def applyAction(action: Action, metrics: MoveMetrics): Game = {
+  private def applyAction(action: Action): Game = {
     val newSituation = action.situationAfter
     val switchPlayer = situation.player != newSituation.player
-    val gameActive   = newSituation.status.isEmpty
 
     copy(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(action.toUci.uci),
-      clock = applyClock(metrics, gameActive, switchPlayer)
+      actionStrs = applyActionStr(action.toUci.uci)
     )
   }
 
@@ -55,12 +51,6 @@ case class Game(
     case u: Uci.Move => apply(u)
     case u: Uci.Pass => apply(u)
   }) map { case (g, a) => g -> a }
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      val newC = c.step(metrics, gameActive, switchClock)
-      if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

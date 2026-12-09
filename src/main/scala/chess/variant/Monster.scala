@@ -12,17 +12,6 @@ case object Monster
       standardInitialPosition = false
     ) {
 
-  def perfId: Int    = 23
-  def perfIcon: Char = ''
-
-  override def hasAnalysisBoard: Boolean = true
-  override def hasFishnet: Boolean       = false
-
-  override def exoticChessVariant       = true
-  override def p1IsBetterVariant        = true
-  override def blindModeVariant         = false
-  override def materialImbalanceVariant = true
-
   lazy val pieces: Map[Pos, Piece] = {
 
     val p1Pieces = Map(

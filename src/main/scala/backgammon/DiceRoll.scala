@@ -1,14 +1,12 @@
 package strategygames.backgammon
-import strategygames.MoveMetrics
 
 import strategygames.backgammon.format.Uci
 
 case class DiceRoll(
     dice: List[Int], // each entry gives a value for a dice
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def player = situationBefore.player
 
@@ -23,8 +21,6 @@ case class DiceRoll(
   lazy val lazySituationAfter = situationAfter
 
   def withHistory(h: History) = copy(after = after withHistory h)
-
-  def withMetrics(m: MoveMetrics): DiceRoll = copy(metrics = m)
 
   def toUci: Uci.DiceRoll = Uci.DiceRoll(dice)
 

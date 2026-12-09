@@ -12,9 +12,6 @@ case object GrandAbalone
       standardInitialPosition = false,
       boardType = Hex6
     ) {
-  override def perfIcon: Char = '\ue92C'
-
-  override def perfId: Int = 701
 
   override def maxUsable: Option[Int] = Option(4)
 

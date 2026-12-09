@@ -1,14 +1,12 @@
 package strategygames.backgammon
-import strategygames.MoveMetrics
 
 import strategygames.backgammon.format.Uci
 
 case class CubeAction(
     interaction: CubeInteraction,
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def player = situationBefore.player
 
@@ -28,8 +26,6 @@ case class CubeAction(
   }
 
   lazy val lazySituationAfter = situationAfter
-
-  def withMetrics(m: MoveMetrics): CubeAction = copy(metrics = m)
 
   def toUci: Uci.CubeAction = Uci.CubeAction(interaction)
 

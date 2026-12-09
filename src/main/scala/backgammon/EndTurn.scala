@@ -1,13 +1,11 @@
 package strategygames.backgammon
-import strategygames.MoveMetrics
 
 import strategygames.backgammon.format.Uci
 
 case class EndTurn(
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def player = situationBefore.player
 
@@ -27,8 +25,6 @@ case class EndTurn(
   }
 
   lazy val lazySituationAfter = situationAfter
-
-  def withMetrics(m: MoveMetrics): EndTurn = copy(metrics = m)
 
   def toUci: Uci.EndTurn = Uci.EndTurn()
 

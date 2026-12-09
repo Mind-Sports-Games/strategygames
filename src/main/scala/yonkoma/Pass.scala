@@ -1,14 +1,12 @@
 package strategygames.yonkoma
-import strategygames.MoveMetrics
 
 import strategygames.yonkoma.format.Uci
 
 // a skipped turn: the only action of a player who has no legal move
 case class Pass(
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def situationAfter = Situation(finalizeAfter, !player)
 
@@ -19,8 +17,6 @@ case class Pass(
       halfMoveClock = h.halfMoveClock + 1
     )
   }
-
-  def withMetrics(m: MoveMetrics): Pass = copy(metrics = m)
 
   def toUci: Uci.Pass = Uci.Pass()
 

@@ -14,9 +14,6 @@ case object Renju
 
   def gameFamily: GameFamily = GameFamily.FiveInARow()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 1002
-
   override def opening: Opening = Opening.Taraguchi10
 
   // black wins only with exactly five, and an overline is one of black's forbidden actions

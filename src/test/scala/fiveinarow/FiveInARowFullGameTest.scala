@@ -2,15 +2,7 @@ package strategygames.fiveinarow
 
 import org.specs2.mutable.Specification
 
-import strategygames.{
-  Game => StratGame,
-  GameFamily,
-  GameLogic,
-  MoveMetrics,
-  Player,
-  Replay => StratReplay,
-  Status
-}
+import strategygames.{ Game => StratGame, GameFamily, GameLogic, Player, Replay => StratReplay, Status }
 import strategygames.format.{ Forsyth => StratForsyth, Uci => StratUci }
 import strategygames.format.pgn.Binary
 import strategygames.fiveinarow.format.Forsyth
@@ -105,7 +97,7 @@ class FiveInARowFullGameTest extends Specification with FiveInARowTestSupport {
     val variant = strategygames.variant.Variant.FiveInARow(strategygames.fiveinarow.variant.Gomoku)
 
     val played = actions.foldLeft(StratGame.apply(lib, variant)) { (g, str) =>
-      g.applyUci(StratUci.apply(lib, gf, str).get, MoveMetrics()).fold(sys.error(_), _._1)
+      g.applyUci(StratUci.apply(lib, gf, str).get).fold(sys.error(_), _._1)
     }
 
     "finish with the same winner and record" in {

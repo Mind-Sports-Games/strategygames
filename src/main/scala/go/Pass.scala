@@ -1,13 +1,11 @@
 package strategygames.go
-import strategygames.MoveMetrics
 
 import strategygames.go.format.Uci
 
 case class Pass(
     situationBefore: Situation,
     after: Board,
-    autoEndTurn: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter =
@@ -23,8 +21,6 @@ case class Pass(
   def applyVariantEffect = this
 
   def player = situationBefore.player
-
-  def withMetrics(m: MoveMetrics): Pass = copy(metrics = m)
 
   def toUci: Uci.Pass = Uci.Pass()
 

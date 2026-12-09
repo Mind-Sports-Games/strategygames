@@ -1,6 +1,6 @@
 package strategygames.fiveinarow
 
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 
@@ -10,22 +10,21 @@ import strategygames.fiveinarow.variant.Variant
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
     startedAtTurn: Int = 0
 ) {
 
-  def apply(drop: Drop): Game = applyAction(drop, drop.metrics)
+  def apply(drop: Drop): Game = applyAction(drop)
 
-  def apply(swap: Swap): Game = applyAction(swap, swap.metrics)
+  def apply(swap: Swap): Game = applyAction(swap)
 
-  def apply(swap2: Swap2): Game = applyAction(swap2, swap2.metrics)
+  def apply(swap2: Swap2): Game = applyAction(swap2)
 
-  def apply(offer10: Offer10): Game = applyAction(offer10, offer10.metrics)
+  def apply(offer10: Offer10): Game = applyAction(offer10)
 
-  private def applyAction(action: Action, metrics: MoveMetrics): Game = {
+  private def applyAction(action: Action): Game = {
     val newSituation = action.situationAfter
     val switchPlayer = situation.player != newSituation.player
 
@@ -33,8 +32,7 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(action.toUci.uci),
-      clock = applyClock(metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(action.toUci.uci)
     )
   }
 
@@ -56,12 +54,6 @@ case class Game(
     case u: Uci.Swap2   => apply(u)
     case u: Uci.Offer10 => apply(u)
   }) map { case (g, a) => g -> a }
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      val newC = c.step(metrics, gameActive, switchClock)
-      if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)
