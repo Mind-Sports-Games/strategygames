@@ -15,9 +15,6 @@ case object Hyper
 
   def gameFamily: GameFamily = GameFamily.Backgammon()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 602
-
   override def numStartingPiecesPerPlayer: Int = 3
 
   // gammon and backgammon only count when the cube has been doubled in Hyper (Jacoby Rule)
@@ -59,8 +56,6 @@ case object Hyper
     else if (situation.opponentHasInsufficientMaterialForBackgammon) _.GinBackgammon
     else if (situation.opponentHasInsufficientMaterialForGammon) _.GinGammon
     else _.RuleOfGin
-
-  override def baseVariant: Boolean = false
 
   override def initialFen =
     format.FEN("9,1S,1S,1S/9,1s,1s,1s[] - - w 0 0 - 1")

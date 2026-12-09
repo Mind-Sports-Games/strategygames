@@ -7,8 +7,7 @@ sealed abstract class Drop(
     val pos: Pos,
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -36,8 +35,7 @@ object Drop {
         Pos.Chess(d.pos),
         Situation.Chess(d.situationBefore),
         Board.Chess(d.after),
-        d.autoEndTurn,
-        d.metrics
+        d.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.Chess(d.situationAfter)
@@ -67,8 +65,7 @@ object Drop {
         Pos.FairySF(d.pos),
         Situation.FairySF(d.situationBefore),
         Board.FairySF(d.after),
-        d.autoEndTurn,
-        d.metrics
+        d.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.FairySF(d.situationAfter)
@@ -98,8 +95,7 @@ object Drop {
         Pos.Go(d.pos),
         Situation.Go(d.situationBefore),
         Board.Go(d.after),
-        d.autoEndTurn,
-        d.metrics
+        d.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.Go(d.situationAfter)
@@ -129,8 +125,7 @@ object Drop {
         Pos.Backgammon(d.pos),
         Situation.Backgammon(d.situationBefore),
         Board.Backgammon(d.after),
-        false,
-        d.metrics
+        false
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(d.situationAfter)
@@ -165,8 +160,7 @@ object Drop {
         Pos.Entropy(d.pos),
         Situation.Entropy(d.situationBefore),
         Board.Entropy(d.after),
-        true,
-        d.metrics
+        true
       ) {
 
     def situationAfter: Situation = Situation.Entropy(d.situationAfter)
@@ -198,8 +192,7 @@ object Drop {
         Pos.FiveInARow(d.pos),
         Situation.FiveInARow(d.situationBefore),
         Board.FiveInARow(d.after),
-        d.autoEndTurn,
-        d.metrics
+        d.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.FiveInARow(d.situationAfter)

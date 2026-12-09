@@ -108,7 +108,7 @@ class EntropyWrapperTest extends Specification {
       val start = StratGame.apply(lib, stratVariant)
       val uci   = StratUci.DoDrawCounter.apply(lib).get
 
-      val drawn = start.applyUci(uci, strategygames.MoveMetrics())
+      val drawn = start.applyUci(uci)
       drawn.toOption must beSome[(StratGame, StratAction)]
 
       // the request carries no colour; the game that comes back knows which one it drew

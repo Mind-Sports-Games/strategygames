@@ -6,9 +6,7 @@ import strategygames.{
   Action => StratAction,
   Game => StratGame,
   GameFamily,
-  GameGroup,
   GameLogic,
-  MoveMetrics,
   Player,
   Pos => StratPos,
   Replay => StratReplay
@@ -51,7 +49,7 @@ class MangalaWrapperTest extends Specification {
       val uci     = StratUci.apply(lib, gf, "^d1")
       uci must beSome[StratUci]
       uci.get.uci === "^d1"
-      val applied = start.applyUci(uci.get, MoveMetrics())
+      val applied = start.applyUci(uci.get)
       applied.toOption must beSome[(StratGame, StratAction)]
       applied.toOption.get._1.player === Player.P1
       applied.toOption.get._2.toUci.uci === "^d1"

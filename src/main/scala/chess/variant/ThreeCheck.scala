@@ -12,12 +12,7 @@ case object ThreeCheck
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 15
-  def perfIcon: Char = ''
-
-  override def exoticChessVariant = true
-  override def p1IsBetterVariant  = true
-  override def hasGameScore       = true
+  override def hasGameScore = true
 
   def pieces = Standard.pieces
 

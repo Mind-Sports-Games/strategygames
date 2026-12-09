@@ -1,14 +1,12 @@
 package strategygames.entropy
 import strategygames.entropy.format.Uci
-import strategygames.MoveMetrics
 import strategygames.Player
 
 import scala.annotation.nowarn
 
 abstract class Action(
     situationBefore: Situation,
-    @nowarn after: Board,
-    @nowarn metrics: MoveMetrics = MoveMetrics()
+    @nowarn after: Board
 ) {
 
   def before = situationBefore.board
@@ -19,7 +17,6 @@ abstract class Action(
 
   def player: Player
 
-  def withMetrics(m: MoveMetrics): Action
   def toUci: Uci
 
 }

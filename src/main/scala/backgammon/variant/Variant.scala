@@ -22,29 +22,13 @@ abstract class Variant private[variant] (
 
   def exotic = true
 
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = true
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = false
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = true
-
-  def materialImbalanceVariant: Boolean = false
-
   def dropsVariant: Boolean     = true
   def onlyDropsVariant: Boolean = false
   def hasGameScore: Boolean     = true
 
-  def canOfferDraw: Boolean       = false
-  def ignoreSubmitAction: Boolean = true
+  def canOfferDraw: Boolean = false
 
   def repetitionEnabled: Boolean = false
-
-  def perfId: Int
-  def perfIcon: Char
 
   def initialFen: FEN = FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1")
 
@@ -60,8 +44,6 @@ abstract class Variant private[variant] (
   def pieces: PieceMap = initialFen.pieces
 
   def startPlayer: Player = P1
-
-  def recalcStartPlayerForStats: Boolean = true
 
   def numStartingPiecesPerPlayer: Int = 15
 

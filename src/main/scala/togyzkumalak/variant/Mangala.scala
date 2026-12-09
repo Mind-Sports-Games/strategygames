@@ -15,12 +15,7 @@ case object Mangala
       boardSize = Board.Dim6x2
     ) {
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 402
-
   override def gameFamily: GameFamily = GameFamily.Mangala()
-
-  override def baseVariant: Boolean = true
 
   override def canOfferDraw = false
 

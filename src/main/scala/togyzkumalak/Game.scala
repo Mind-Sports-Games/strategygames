@@ -1,5 +1,5 @@
 package strategygames.togyzkumalak
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 import scalalib.extensions.*
@@ -9,7 +9,6 @@ import strategygames.togyzkumalak.format.{ FEN, Uci }
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -18,23 +17,22 @@ case class Game(
   def apply(
       orig: Pos,
       dest: Pos,
-      promotion: Option[PromotableRole] = None,
-      metrics: MoveMetrics = MoveMetrics()
+      promotion: Option[PromotableRole] = None
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest, promotion).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest, promotion) map { move =>
       apply(move) -> move
     }
 
-  def lift(pos: Pos, metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Lift)] =
-    situation.lift(pos).map(_ withMetrics metrics) map { lift =>
+  def lift(pos: Pos): Validated[String, (Game, Lift)] =
+    situation.lift(pos) map { lift =>
       apply(lift) -> lift
     }
 
-  def apply(move: Move): Game = applyAction(move, move.metrics)
+  def apply(move: Move): Game = applyAction(move)
 
-  def apply(lift: Lift): Game = applyAction(lift, lift.metrics)
+  def apply(lift: Lift): Game = applyAction(lift)
 
-  private def applyAction(action: Action, metrics: MoveMetrics): Game = {
+  private def applyAction(action: Action): Game = {
     val newSituation = action.situationAfter
     val switchPlayer = situation.player != newSituation.player
 
@@ -42,8 +40,7 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(action.toUci.uci),
-      clock = applyClock(metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(action.toUci.uci)
     )
   }
 
@@ -51,14 +48,6 @@ case class Game(
     apply(uci.orig, uci.dest, uci.promotion)
 
   def apply(uci: Uci.Lift): Validated[String, (Game, Lift)] = lift(uci.pos)
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-      }
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

@@ -8,7 +8,6 @@ import strategygames.variant.Variant
 abstract class Game(
     val situation: Situation,
     val actionStrs: VActionStrs = Vector(),
-    val clock: Option[ClockBase] = None,
     // TODO We can look to remove 'plies' when draughts is converted to multiaction?
     // as plies will then be the same as actionStrs.flatten.size + startedAtPly
     val plies: Int = 0, // this was turns
@@ -23,7 +22,6 @@ abstract class Game(
       orig: Pos,
       dest: Pos,
       promotion: Option[PromotableRole] = None,
-      metrics: MoveMetrics = MoveMetrics(),
       finalSquare: Boolean = false,
       captures: Option[List[Pos]] = None,
       partialCaptures: Boolean = false
@@ -31,7 +29,6 @@ abstract class Game(
 
   def applyUci(
       uci: Uci,
-      metrics: MoveMetrics,
       finalSquare: Boolean = false,
       captures: Option[List[Pos]] = None,
       partialCaptures: Boolean = false
@@ -41,15 +38,13 @@ abstract class Game(
         apply(
           Pos.Chess(uci.orig),
           Pos.Chess(uci.dest),
-          uci.promotion.map(Role.ChessPromotableRole.apply),
-          metrics
+          uci.promotion.map(Role.ChessPromotableRole.apply)
         )
       case Uci.DraughtsMove(uci)                                   =>
         apply(
           Pos.Draughts(uci.orig),
           Pos.Draughts(uci.dest),
           uci.promotion.map(Role.DraughtsPromotableRole.apply),
-          metrics,
           finalSquare,
           captures,
           partialCaptures
@@ -58,136 +53,115 @@ abstract class Game(
         apply(
           Pos.FairySF(uci.orig),
           Pos.FairySF(uci.dest),
-          uci.promotion.map(Role.FairySFPromotableRole.apply),
-          metrics
+          uci.promotion.map(Role.FairySFPromotableRole.apply)
         )
       case Uci.SamuraiMove(uci)                                    =>
         apply(
           Pos.Samurai(uci.orig),
           Pos.Samurai(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
       case Uci.TogyzkumalakMove(uci)                               =>
         apply(
           Pos.Togyzkumalak(uci.orig),
           Pos.Togyzkumalak(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
       case Uci.BackgammonMove(uci)                                 =>
         apply(
           Pos.Backgammon(uci.orig),
           Pos.Backgammon(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
       case Uci.AbaloneMove(uci)                                    =>
         apply(
           Pos.Abalone(uci.orig),
           Pos.Abalone(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
       case Uci.DameoMove(uci)                                      =>
         apply(
           Pos.Dameo(uci.orig),
           Pos.Dameo(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
       case Uci.ChessDrop(uci)                                      =>
         drop(
           Role.ChessRole(uci.role),
-          Pos.Chess(uci.pos),
-          metrics
+          Pos.Chess(uci.pos)
         )
       case Uci.FairySFDrop(uci)                                    =>
         drop(
           Role.FairySFRole(uci.role),
-          Pos.FairySF(uci.pos),
-          metrics
+          Pos.FairySF(uci.pos)
         )
       case Uci.GoDrop(uci)                                         =>
         drop(
           Role.GoRole(uci.role),
-          Pos.Go(uci.pos),
-          metrics
+          Pos.Go(uci.pos)
         )
       case Uci.BackgammonDrop(uci)                                 =>
         drop(
           Role.BackgammonRole(uci.role),
-          Pos.Backgammon(uci.pos),
-          metrics
+          Pos.Backgammon(uci.pos)
         )
       case Uci.TogyzkumalakLift(uci)                               =>
         lift(
-          Pos.Togyzkumalak(uci.pos),
-          metrics
+          Pos.Togyzkumalak(uci.pos)
         )
       case Uci.BackgammonLift(uci)                                 =>
         lift(
-          Pos.Backgammon(uci.pos),
-          metrics
+          Pos.Backgammon(uci.pos)
         )
       case Uci.GoSelectSquares(uci)                                =>
         selectSquares(
-          uci.squares.map(Pos.Go(_)),
-          metrics
+          uci.squares.map(Pos.Go(_))
         )
       case Uci.ChessDiceRoll(uci)                                  =>
         diceRoll(
-          uci.dice,
-          metrics
+          uci.dice
         )
       case Uci.BackgammonDiceRoll(uci)                             =>
         diceRoll(
-          uci.dice,
-          metrics
+          uci.dice
         )
       case Uci.BackgammonCubeAction(uci)                           =>
         cubeAction(
-          CubeInteraction.Backgammon(uci.interaction),
-          metrics
+          CubeInteraction.Backgammon(uci.interaction)
         )
       case Uci.EntropyMove(uci)                                    =>
         apply(
           Pos.Entropy(uci.orig),
           Pos.Entropy(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
       case Uci.EntropyDrop(uci)                                    =>
         drop(
           Role.EntropyRole(uci.role),
-          Pos.Entropy(uci.pos),
-          metrics
+          Pos.Entropy(uci.pos)
         )
       case Uci.EntropyDrawCounter(uci)                             =>
         drawCounter(
-          Role.EntropyRole(uci.role),
-          metrics
+          Role.EntropyRole(uci.role)
         )
-      case Uci.EntropyDoDrawCounter(_)                             => randomizeAndApplyDrawCounter(metrics)
+      case Uci.EntropyDoDrawCounter(_)                             => randomizeAndApplyDrawCounter()
       case Uci.FiveInARowDrop(uci)                                 =>
         drop(
           Role.FiveInARowRole(uci.role),
-          Pos.FiveInARow(uci.pos),
-          metrics
+          Pos.FiveInARow(uci.pos)
         )
-      case Uci.FiveInARowSwap(_)                                   => swap(metrics)
-      case Uci.FiveInARowSwap2(_)                                  => swap2(metrics)
-      case Uci.FiveInARowOffer10(_)                                => offer10(metrics)
-      case Uci.GoPass(_) | Uci.EntropyPass(_) | Uci.YonkomaPass(_) => pass(metrics)
-      case Uci.ChessDoRoll(_) | Uci.BackgammonDoRoll(_)            => randomizeAndApplyDiceRoll(metrics)
-      case Uci.BackgammonUndo(_)                                   => undo(metrics)
-      case Uci.BackgammonEndTurn(_)                                => endTurn(metrics)
+      case Uci.FiveInARowSwap(_)                                   => swap()
+      case Uci.FiveInARowSwap2(_)                                  => swap2()
+      case Uci.FiveInARowOffer10(_)                                => offer10()
+      case Uci.GoPass(_) | Uci.EntropyPass(_) | Uci.YonkomaPass(_) => pass()
+      case Uci.ChessDoRoll(_) | Uci.BackgammonDoRoll(_)            => randomizeAndApplyDiceRoll()
+      case Uci.BackgammonUndo(_)                                   => undo()
+      case Uci.BackgammonEndTurn(_)                                => endTurn()
       case Uci.YonkomaMove(uci)                                    =>
         apply(
           Pos.Yonkoma(uci.orig),
           Pos.Yonkoma(uci.dest),
-          promotion = None,
-          metrics
+          promotion = None
         )
     }).map { case (game, action) =>
       game -> action
@@ -195,66 +169,56 @@ abstract class Game(
 
   def drop(
       role: Role,
-      pos: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      pos: Pos
   ): Validated[String, (Game, Drop)]
 
   def lift(
-      pos: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      pos: Pos
   ): Validated[String, (Game, Lift)]
 
-  def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)]
+  def pass(): Validated[String, (Game, Pass)]
 
   def selectSquares(
-      squares: List[Pos],
-      metrics: MoveMetrics = MoveMetrics()
+      squares: List[Pos]
   ): Validated[String, (Game, SelectSquares)]
 
   def diceRoll(
-      dice: List[Int],
-      metrics: MoveMetrics = MoveMetrics()
+      dice: List[Int]
   ): Validated[String, (Game, DiceRoll)]
 
-  def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)]
+  def undo(): Validated[String, (Game, Undo)]
 
-  def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)]
+  def endTurn(): Validated[String, (Game, EndTurn)]
 
   def cubeAction(
-      interaction: CubeInteraction,
-      metrics: MoveMetrics = MoveMetrics()
+      interaction: CubeInteraction
   ): Validated[String, (Game, CubeAction)]
 
   def randomizeDiceRoll: Option[DiceRoll]
 
-  def randomizeAndApplyDiceRoll(metrics: MoveMetrics): Validated[String, (Game, DiceRoll)]
+  def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)]
 
   def drawCounter(
-      role: Role,
-      metrics: MoveMetrics = MoveMetrics()
+      role: Role
   ): Validated[String, (Game, DrawCounter)] =
     sys.error("Can't draw a counter in this game logic")
 
-  def randomizeAndApplyDrawCounter(
-      metrics: MoveMetrics = MoveMetrics()
-  ): Validated[String, (Game, DrawCounter)] =
+  def randomizeAndApplyDrawCounter(): Validated[String, (Game, DrawCounter)] =
     sys.error("Can't draw a counter in this game logic")
 
-  def swap(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Swap)] =
+  def swap(): Validated[String, (Game, Swap)] =
     sys.error("Can't swap in this game logic")
 
-  def swap2(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Swap2)] =
+  def swap2(): Validated[String, (Game, Swap2)] =
     sys.error("Can't swap2 in this game logic")
 
-  def offer10(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Offer10)] =
+  def offer10(): Validated[String, (Game, Offer10)] =
     sys.error("Can't offer10 in this game logic")
 
   // Because I"m unsure how to properly write a single, generic copy
   // type signature, we're getting individual ones for how we use it.
   // TODO: figure out if we can properly make this generic
-  def copy(clock: Option[ClockBase]): Game
   def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game
-  def copy(clock: Option[ClockBase], plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game
   def copy(situation: Situation, plies: Int, turnCount: Int): Game
   def copy(situation: Situation): Game
 
@@ -302,7 +266,6 @@ object Game {
       extends Game(
         Situation.Chess(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -319,13 +282,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Chess(orig), Pos.Chess(dest)) =>
-        g.apply(orig, dest, toChessPromotion(promotion), metrics)
+        g.apply(orig, dest, toChessPromotion(promotion))
           .toEither
           .map(t => (Chess(t._1), Move.Chess(t._2)))
           .toValidated
@@ -342,11 +304,10 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = (role, pos) match {
       case (Role.ChessRole(role), Pos.Chess(pos)) =>
-        g.drop(role, pos, metrics)
+        g.drop(role, pos)
           .toEither
           .map(t => (Chess(t._1), Drop.Chess(t._2)))
           .toValidated
@@ -354,68 +315,42 @@ object Game {
     }
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in chess")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in chess")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in chess")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in chess")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in chess")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in chess")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in chess")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in chess")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Chess(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Chess(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Chess(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -457,7 +392,6 @@ object Game {
       extends Game(
         Situation.Draughts(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -488,7 +422,6 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
@@ -501,7 +434,6 @@ object Game {
           orig,
           dest,
           toDraughtsPromotion(promotion),
-          metrics,
           finalSquare,
           draughtsCaptures(captures),
           partialCaptures
@@ -519,73 +451,46 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = sys.error("Can't drop in draughts")
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in draughts")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in draughts")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in draughts")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in draughts")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in draughts")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in draughts")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in draughts")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in draughts")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Draughts(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Draughts(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Draughts(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -627,7 +532,6 @@ object Game {
       extends Game(
         Situation.FairySF(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -644,13 +548,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.FairySF(orig), Pos.FairySF(dest)) =>
-        g.apply(orig, dest, toFairySFPromotion(promotion), metrics)
+        g.apply(orig, dest, toFairySFPromotion(promotion))
           .toEither
           .map(t => (FairySF(t._1), Move.FairySF(t._2)))
           .toValidated
@@ -666,11 +569,10 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = (role, pos) match {
       case (Role.FairySFRole(role), Pos.FairySF(pos)) =>
-        g.drop(role, pos, metrics)
+        g.drop(role, pos)
           .toEither
           .map(t => (FairySF(t._1), Drop.FairySF(t._2)))
           .toValidated
@@ -678,68 +580,42 @@ object Game {
     }
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in fairysf")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in fairysf")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in fairysf")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in fairysf")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in fairysf")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in fairysf")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in fairysf")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in fairysf")
-
-    def copy(clock: Option[ClockBase]): Game =
-      FairySF(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       FairySF(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      FairySF(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -781,7 +657,6 @@ object Game {
       extends Game(
         Situation.Samurai(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -792,13 +667,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Samurai(orig), Pos.Samurai(dest)) =>
-        g.apply(orig, dest, None, metrics)
+        g.apply(orig, dest, None)
           .toEither
           .map(t => (Samurai(t._1), Move.Samurai(t._2)))
           .toValidated
@@ -813,73 +687,46 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = sys.error("Can't drop in Samurai")
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in samurai")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in Samurai")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in Samurai")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in samurai")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in samurai")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in samurai")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in samurai")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in samurai")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Samurai(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Samurai(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Samurai(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -920,7 +767,6 @@ object Game {
       extends Game(
         Situation.Togyzkumalak(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -931,13 +777,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Togyzkumalak(orig), Pos.Togyzkumalak(dest)) =>
-        g.apply(orig, dest, None, metrics)
+        g.apply(orig, dest, None)
           .toEither
           .map(t => (Togyzkumalak(t._1), Move.Togyzkumalak(t._2)))
           .toValidated
@@ -953,79 +798,52 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = sys.error("Can't drop in Togyzkumalak")
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] = pos match {
       case Pos.Togyzkumalak(pos) =>
-        g.lift(pos, metrics)
+        g.lift(pos)
           .toEither
           .map(t => (Togyzkumalak(t._1), Lift.Togyzkumalak(t._2)))
           .toValidated
       case _                     => sys.error("Not passed Togyzkumalak objects")
     }
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in Togyzkumalak")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in Togyzkumalak")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in togyzkumalak")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in togyzkumalak")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in togyzkumalak")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in togyzkumalak")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in togyzkumalak")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Togyzkumalak(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Togyzkumalak(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Togyzkumalak(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -1067,7 +885,6 @@ object Game {
       extends Game(
         Situation.Go(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -1078,7 +895,6 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
@@ -1093,11 +909,10 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = (role, pos) match {
       case (Role.GoRole(role), Pos.Go(pos)) =>
-        g.drop(role, pos, metrics)
+        g.drop(role, pos)
           .toEither
           .map(t => (Go(t._1), Drop.Go(t._2)))
           .toValidated
@@ -1105,75 +920,49 @@ object Game {
     }
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in go")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
-      g.pass(metrics).toEither.map(t => (Go(t._1), Pass.Go(t._2))).toValidated
+    def pass(): Validated[String, (Game, Pass)] =
+      g.pass().toEither.map(t => (Go(t._1), Pass.Go(t._2))).toValidated
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       g.selectSquares(
         squares.map {
           case Pos.Go(pos) => pos
           case _           => sys.error("Not passed Go pos objects")
-        },
-        metrics
+        }
       ).toEither
         .map(t => (Go(t._1), SelectSquares.Go(t._2)))
         .toValidated
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in Go")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in go")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in go")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in go")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in go")
-
-    def copy(clock: Option[ClockBase]): Game = Go(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Go(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Go(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -1216,7 +1005,6 @@ object Game {
       extends Game(
         Situation.Backgammon(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -1227,13 +1015,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Backgammon(orig), Pos.Backgammon(dest)) =>
-        g.apply(orig, dest, metrics)
+        g.apply(orig, dest)
           .toEither
           .map(t => (Backgammon(t._1), Move.Backgammon(t._2)))
           .toValidated
@@ -1252,11 +1039,10 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = (role, pos) match {
       case (Role.BackgammonRole(role), Pos.Backgammon(pos)) =>
-        g.drop(role, pos, metrics)
+        g.drop(role, pos)
           .toEither
           .map(t => (Backgammon(t._1), Drop.Backgammon(t._2)))
           .toValidated
@@ -1264,47 +1050,43 @@ object Game {
     }
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] = pos match {
       case Pos.Backgammon(pos) =>
-        g.lift(pos, metrics)
+        g.lift(pos)
           .toEither
           .map(t => (Backgammon(t._1), Lift.Backgammon(t._2)))
           .toValidated
       case _                   => sys.error("Not passed Backgammon objects")
     }
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in Backgammon")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in Backgammon")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
-      g.diceRoll(dice, metrics)
+      g.diceRoll(dice)
         .toEither
         .map(t => (Backgammon(t._1), DiceRoll.Backgammon(t._2)))
         .toValidated
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
-      g.undo(metrics).toEither.map(t => (Backgammon(t._1), Undo.Backgammon(t._2))).toValidated
+    def undo(): Validated[String, (Game, Undo)] =
+      g.undo().toEither.map(t => (Backgammon(t._1), Undo.Backgammon(t._2))).toValidated
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
-      g.endTurn(metrics).toEither.map(t => (Backgammon(t._1), EndTurn.Backgammon(t._2))).toValidated
+    def endTurn(): Validated[String, (Game, EndTurn)] =
+      g.endTurn().toEither.map(t => (Backgammon(t._1), EndTurn.Backgammon(t._2))).toValidated
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] = interaction match {
       case CubeInteraction.Backgammon(interaction) =>
-        g.cubeAction(interaction, metrics)
+        g.cubeAction(interaction)
           .toEither
           .map(t => (Backgammon(t._1), CubeAction.Backgammon(t._2)))
           .toValidated
@@ -1312,37 +1094,15 @@ object Game {
 
     def randomizeDiceRoll: Option[DiceRoll] = g.randomizeDiceRoll.map(DiceRoll.Backgammon.apply)
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
-      g.randomizeAndApplyDiceRoll(metrics)
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
+      g.randomizeAndApplyDiceRoll()
         .toEither
         .map(t => (Backgammon(t._1), DiceRoll.Backgammon(t._2)))
         .toValidated
 
-    def copy(clock: Option[ClockBase]): Game =
-      Backgammon(g.copy(clock = clock))
-
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Backgammon(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Backgammon(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -1384,7 +1144,6 @@ object Game {
       extends Game(
         Situation.Abalone(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -1394,13 +1153,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Abalone(orig), Pos.Abalone(dest)) =>
-        g.apply(orig, dest, metrics)
+        g.apply(orig, dest)
           .toEither
           .map(t => (Abalone(t._1), Move.Abalone(t._2)))
           .toValidated
@@ -1415,73 +1173,46 @@ object Game {
 
     override def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = sys.error("Can't drop in Abalone")
 
     override def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in abalone")
 
-    override def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    override def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in Abalone")
 
     override def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in Abalone")
 
     override def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in Abalone")
 
-    override def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    override def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in abalone") // @TODO: might want to be able to undo, actually
 
-    override def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    override def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in abalone")
 
     override def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in abalone")
 
     override def randomizeDiceRoll: Option[DiceRoll] = None
 
-    override def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    override def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in abalone")
-
-    override def copy(clock: Option[ClockBase]): Game =
-      Abalone(g.copy(clock = clock))
 
     override def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Abalone(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    override def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Abalone(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -1526,7 +1257,6 @@ object Game {
       extends Game(
         Situation.Dameo(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -1537,13 +1267,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Dameo(orig), Pos.Dameo(dest)) =>
-        g.apply(orig, dest, metrics)
+        g.apply(orig, dest)
           .toEither
           .map(t => (Dameo(t._1), Move.Dameo(t._2)))
           .toValidated
@@ -1558,73 +1287,46 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = sys.error("Can't drop in Dameo")
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in dameo")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in Dameo")
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in Dameo")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in Dameo")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in dameo")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in dameo")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in dameo")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in dameo")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Dameo(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Dameo(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Dameo(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -1666,7 +1368,6 @@ object Game {
       extends Game(
         Situation.Entropy(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -1677,13 +1378,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Entropy(orig), Pos.Entropy(dest)) =>
-        g.apply(orig, dest, metrics)
+        g.apply(orig, dest)
           .toEither
           .map(t => (Entropy(t._1), Move.Entropy(t._2)))
           .toValidated
@@ -1701,13 +1401,11 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = (role, pos) match {
       case (Role.EntropyRole(role), Pos.Entropy(pos)) =>
         g.situation
           .drop(role, pos)
-          .map(_ withMetrics metrics)
           .toEither
           .map(d => (Entropy(g.apply(d)), Drop.Entropy(d)))
           .toValidated
@@ -1715,97 +1413,65 @@ object Game {
     }
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in entropy")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       g.situation
         .pass()
-        .map(_ withMetrics metrics)
         .toEither
         .map(p => (Entropy(g.apply(p)), Pass.Entropy(p)))
         .toValidated
 
     override def drawCounter(
-        role: Role,
-        metrics: MoveMetrics = MoveMetrics()
+        role: Role
     ): Validated[String, (Game, DrawCounter)] = role match {
       case Role.EntropyRole(role) =>
         g.situation
           .drawCounter(role)
-          .map(_ withMetrics metrics)
           .toEither
           .map(dc => (Entropy(g.apply(dc)), DrawCounter.Entropy(dc)))
           .toValidated
       case _                      => sys.error("Not passed Entropy objects")
     }
 
-    override def randomizeAndApplyDrawCounter(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DrawCounter)] =
+    override def randomizeAndApplyDrawCounter(): Validated[String, (Game, DrawCounter)] =
       g.situation.board.variant
         .randomDraw(g.situation)
-        .map(_ withMetrics metrics)
         .toEither
         .map(dc => (Entropy(g.apply(dc)), DrawCounter.Entropy(dc)))
         .toValidated
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in Entropy")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in Entropy")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in entropy")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in entropy")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in entropy")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in entropy")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Entropy(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Entropy(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Entropy(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -1847,7 +1513,6 @@ object Game {
       extends Game(
         Situation.FiveInARow(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -1858,7 +1523,6 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
@@ -1875,13 +1539,11 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] = (role, pos) match {
       case (Role.FiveInARowRole(role), Pos.FiveInARow(pos)) =>
         g.situation
           .drop(role, pos)
-          .map(_ withMetrics metrics)
           .toEither
           .map(d => (FiveInARow(g.apply(d)), Drop.FiveInARow(d)))
           .toValidated
@@ -1889,92 +1551,63 @@ object Game {
     }
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in fiveinarow")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       sys.error("Can't pass in fiveinarow")
 
-    override def swap(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Swap)] =
+    override def swap(): Validated[String, (Game, Swap)] =
       g.situation
         .swap()
-        .map(_ withMetrics metrics)
         .toEither
         .map(s => (FiveInARow(g.apply(s)), Swap.FiveInARow(s)))
         .toValidated
 
-    override def swap2(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Swap2)] =
+    override def swap2(): Validated[String, (Game, Swap2)] =
       g.situation
         .swap2()
-        .map(_ withMetrics metrics)
         .toEither
         .map(s => (FiveInARow(g.apply(s)), Swap2.FiveInARow(s)))
         .toValidated
 
-    override def offer10(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Offer10)] =
+    override def offer10(): Validated[String, (Game, Offer10)] =
       g.situation
         .offer10()
-        .map(_ withMetrics metrics)
         .toEither
         .map(o => (FiveInARow(g.apply(o)), Offer10.FiveInARow(o)))
         .toValidated
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in fiveinarow")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in FiveInARow")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in fiveinarow")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in fiveinarow")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in fiveinarow")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in fiveinarow")
-
-    def copy(clock: Option[ClockBase]): Game =
-      FiveInARow(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       FiveInARow(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      FiveInARow(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -2018,7 +1651,6 @@ object Game {
       extends Game(
         Situation.Yonkoma(g.situation),
         g.actionStrs,
-        g.clock,
         g.plies,
         g.turnCount,
         g.startedAtPly,
@@ -2029,13 +1661,12 @@ object Game {
         orig: Pos,
         dest: Pos,
         promotion: Option[PromotableRole] = None,
-        metrics: MoveMetrics = MoveMetrics(),
         finalSquare: Boolean = false,
         captures: Option[List[Pos]] = None,
         partialCaptures: Boolean = false
     ): Validated[String, (Game, Move)] = (orig, dest) match {
       case (Pos.Yonkoma(orig), Pos.Yonkoma(dest)) =>
-        g.apply(orig, dest, metrics)
+        g.apply(orig, dest)
           .toEither
           .map(t => (Yonkoma(t._1), Move.Yonkoma(t._2)))
           .toValidated
@@ -2051,79 +1682,51 @@ object Game {
 
     def drop(
         role: Role,
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Drop)] =
       sys.error("Can't drop in yonkoma")
 
     def lift(
-        pos: Pos,
-        metrics: MoveMetrics = MoveMetrics()
+        pos: Pos
     ): Validated[String, (Game, Lift)] =
       sys.error("Can't lift in yonkoma")
 
-    def pass(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Pass)] =
+    def pass(): Validated[String, (Game, Pass)] =
       g.situation
         .pass()
-        .map(_ withMetrics metrics)
         .toEither
         .map(p => (Yonkoma(g.apply(p)), Pass.Yonkoma(p)))
         .toValidated
 
     def selectSquares(
-        squares: List[Pos],
-        metrics: MoveMetrics = MoveMetrics()
+        squares: List[Pos]
     ): Validated[String, (Game, SelectSquares)] =
       sys.error("Can't selectSquares in yonkoma")
 
     def diceRoll(
-        dice: List[Int],
-        metrics: MoveMetrics = MoveMetrics()
+        dice: List[Int]
     ): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't diceroll in yonkoma")
 
-    def undo(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, Undo)] =
+    def undo(): Validated[String, (Game, Undo)] =
       sys.error("Can't undo in yonkoma")
 
-    def endTurn(metrics: MoveMetrics = MoveMetrics()): Validated[String, (Game, EndTurn)] =
+    def endTurn(): Validated[String, (Game, EndTurn)] =
       sys.error("Can't endTurn in yonkoma")
 
     def cubeAction(
-        interaction: CubeInteraction,
-        metrics: MoveMetrics = MoveMetrics()
+        interaction: CubeInteraction
     ): Validated[String, (Game, CubeAction)] =
       sys.error("Can't cubeaction in yonkoma")
 
     def randomizeDiceRoll: Option[DiceRoll] = None
 
-    def randomizeAndApplyDiceRoll(
-        metrics: MoveMetrics = MoveMetrics()
-    ): Validated[String, (Game, DiceRoll)] =
+    def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
       sys.error("Can't apply diceroll in yonkoma")
-
-    def copy(clock: Option[ClockBase]): Game =
-      Yonkoma(g.copy(clock = clock))
 
     def copy(plies: Int, turnCount: Int, startedAtPly: Int, startedAtTurn: Int): Game =
       Yonkoma(
         g.copy(
-          plies = plies,
-          turnCount = turnCount,
-          startedAtPly = startedAtPly,
-          startedAtTurn = startedAtTurn
-        )
-      )
-
-    def copy(
-        clock: Option[ClockBase],
-        plies: Int,
-        turnCount: Int,
-        startedAtPly: Int,
-        startedAtTurn: Int
-    ): Game =
-      Yonkoma(
-        g.copy(
-          clock = clock,
           plies = plies,
           turnCount = turnCount,
           startedAtPly = startedAtPly,
@@ -2165,7 +1768,6 @@ object Game {
       lib: GameLogic,
       situation: Situation,
       actionStrs: VActionStrs = Vector(),
-      clock: Option[ClockBase] = None,
       plies: Int = 0,
       turnCount: Int = 0,
       startedAtPly: Int = 0,
@@ -2173,37 +1775,37 @@ object Game {
   ): Game = (lib, situation) match {
     case (GameLogic.Draughts(), Situation.Draughts(situation))         =>
       Draughts(
-        draughts.DraughtsGame(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn)
+        draughts.DraughtsGame(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn)
       )
     case (GameLogic.Chess(), Situation.Chess(situation))               =>
-      Chess(chess.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      Chess(chess.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.FairySF(), Situation.FairySF(situation))           =>
-      FairySF(fairysf.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      FairySF(fairysf.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.Samurai(), Situation.Samurai(situation))           =>
-      Samurai(samurai.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      Samurai(samurai.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.Togyzkumalak(), Situation.Togyzkumalak(situation)) =>
       Togyzkumalak(
-        togyzkumalak.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn)
+        togyzkumalak.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn)
       )
     case (GameLogic.Go(), Situation.Go(situation))                     =>
-      Go(go.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      Go(go.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.Backgammon(), Situation.Backgammon(situation))     =>
-      Backgammon(backgammon.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      Backgammon(backgammon.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.Abalone(), Situation.Abalone(situation))           =>
-      Abalone(abalone.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      Abalone(abalone.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.Dameo(), Situation.Dameo(situation))               =>
-      Dameo(dameo.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn))
+      Dameo(dameo.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn))
     case (GameLogic.Entropy(), Situation.Entropy(situation))           =>
       Entropy(
-        entropy.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn)
+        entropy.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn)
       )
     case (GameLogic.FiveInARow(), Situation.FiveInARow(situation))     =>
       FiveInARow(
-        fiveinarow.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn)
+        fiveinarow.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn)
       )
     case (GameLogic.Yonkoma(), Situation.Yonkoma(situation))           =>
       Yonkoma(
-        yonkoma.Game(situation, actionStrs, clock, plies, turnCount, startedAtPly, startedAtTurn)
+        yonkoma.Game(situation, actionStrs, plies, turnCount, startedAtPly, startedAtTurn)
       )
     case _                                                             => sys.error("Mismatched gamelogic types 32")
   }

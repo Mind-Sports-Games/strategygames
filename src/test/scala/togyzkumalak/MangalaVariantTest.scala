@@ -2,7 +2,7 @@ package strategygames.togyzkumalak
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ Clock, ClockBase, Player, Status }
+import strategygames.{ Player, Status }
 
 import strategygames.togyzkumalak.format.{ FEN, Forsyth, Uci }
 import strategygames.togyzkumalak.variant.{ Bestemshe, Mangala, Togyzkumalak }
@@ -190,12 +190,6 @@ class MangalaVariantTest extends MangalaTest with ValidatedMatchers {
         g.situation.board.history.currentTurn === List()
         g.situation.board.history.lastTurn === List(Uci.Lift(Pos.D1), Uci.Move(Pos.C1, Pos.F1))
       }
-    }
-    "not switch the clock on a Lift, and switch it on a Move" in {
-      val clock: ClockBase = Clock(Clock.Config(60, 0))
-      val game             = mangalaFromFen(start).copy(clock = Some(clock))
-      mangalaPlay(game, List("^d1")).toOption.flatMap(_.clock).map(_.player) === Some(Player.P1)
-      mangalaPlay(game, List("^d1", "c1f1")).toOption.flatMap(_.clock).map(_.player) === Some(Player.P2)
     }
     "end the turn on a Lift that ends the game" in {
       after("4S,4S,4S,4S,4S,1S/2S,4,1S 24 0 S 1", "^f1") must beSome.like { case g =>

@@ -21,24 +21,9 @@ abstract class Variant private[variant] (
 
   def exotic = true
 
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = false
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = false
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = false
-
-  def materialImbalanceVariant: Boolean = false
-
   def dropsVariant: Boolean = false
 
   def canOfferDraw: Boolean = false
-
-  def perfId: Int
-  def perfIcon: Char
 
   def startPlayer: Player = P1
 

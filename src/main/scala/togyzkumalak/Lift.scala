@@ -1,5 +1,4 @@
 package strategygames.togyzkumalak
-import strategygames.MoveMetrics
 
 import strategygames.togyzkumalak.format.Uci
 
@@ -8,8 +7,7 @@ import strategygames.togyzkumalak.format.Uci
 case class Lift(
     pos: Pos,
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
+    after: Board
 ) extends Action(situationBefore) {
 
   def player = situationBefore.player
@@ -27,8 +25,6 @@ case class Lift(
       halfMoveClock = if (autoEndTurn) h.halfMoveClock + player.fold(0, 1) else h.halfMoveClock
     )
   }
-
-  def withMetrics(m: MoveMetrics): Lift = copy(metrics = m)
 
   def toUci: Uci.Lift = Uci.Lift(pos)
 

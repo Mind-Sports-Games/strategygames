@@ -22,27 +22,12 @@ abstract class Variant private[variant] (
 
   def exotic = true
 
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = true
-  def variableInitialFen: Boolean = true
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = false
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = true
-
-  def materialImbalanceVariant: Boolean = false
-
   def dropsVariant: Boolean     = true
   def onlyDropsVariant: Boolean = true
   def hasGameScore: Boolean     = true
   def canOfferDraw: Boolean     = false
 
   def repetitionEnabled: Boolean = false
-
-  def perfId: Int
-  def perfIcon: Char
 
   def initialFen: FEN = format.Forsyth.initial
 

@@ -4,8 +4,7 @@ import strategygames.format.Uci
 
 sealed abstract class EndTurn(
     val situationBefore: Situation,
-    val after: Board,
-    val metrics: MoveMetrics = MoveMetrics()
+    val after: Board
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -27,8 +26,7 @@ object EndTurn {
   final case class Backgammon(et: backgammon.EndTurn)
       extends EndTurn(
         Situation.Backgammon(et.situationBefore),
-        Board.Backgammon(et.after),
-        et.metrics
+        Board.Backgammon(et.after)
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(et.situationAfter)

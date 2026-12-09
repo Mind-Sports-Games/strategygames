@@ -1,12 +1,11 @@
 package strategygames.fiveinarow
 
-import strategygames.{ MoveMetrics, Player }
+import strategygames.Player
 import strategygames.fiveinarow.format.Uci
 
 abstract class Action(
     situationBefore: Situation,
-    after: Board,
-    val metrics: MoveMetrics = MoveMetrics()
+    after: Board
 ) {
 
   def before = situationBefore.board
@@ -22,8 +21,6 @@ abstract class Action(
   def situationAfter: Situation = Situation(finalizeAfter, after.playerToMove)
 
   lazy val lazySituationAfter: Situation = situationAfter
-
-  def withMetrics(m: MoveMetrics): Action
 
   override def toString = toUci.uci
 
