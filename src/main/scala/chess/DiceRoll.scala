@@ -1,5 +1,4 @@
 package strategygames.chess
-import strategygames.MoveMetrics
 
 import strategygames.chess.format.Uci
 
@@ -7,8 +6,7 @@ case class DiceRoll(
     dice: List[Int], // each entry gives a value for a dice
     situationBefore: Situation,
     after: Board,
-    autoEndTurn: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def playerAfter = if (autoEndTurn) !situationBefore.player else situationBefore.player
@@ -27,8 +25,6 @@ case class DiceRoll(
   // }
 
   def player = situationBefore.player
-
-  def withMetrics(m: MoveMetrics): DiceRoll = copy(metrics = m)
 
   // lazy val rollDice
 

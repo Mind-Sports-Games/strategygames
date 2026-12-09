@@ -9,7 +9,6 @@ import strategygames.{
   GameFamily,
   GameLogic,
   GameMessage,
-  MoveMetrics,
   Player,
   Situation => StratSituation,
   Status
@@ -71,7 +70,6 @@ class RenjuTest extends Specification with FiveInARowTestSupport {
     "be found by key, on 15x15, without a score" in {
       variant.Variant("renju") === Some(Renju)
       Renju.boardSize === Board.Dim15x15
-      Renju.perfIcon === ''
       Renju.hasGameScore must beFalse
       StratVariant.FiveInARow(Renju).gameFamily === GameFamily.FiveInARow()
       StratVariant.FiveInARow(Renju).gameLogic === GameLogic.FiveInARow()
@@ -357,7 +355,7 @@ class RenjuTest extends Specification with FiveInARowTestSupport {
     def applyAll(game: StratGame, ucis: String*): StratGame =
       ucis.foldLeft(game) { (g, str) =>
         val uci = StratUci.apply(lib, gf, str).getOrElse(sys.error(s"unreadable uci ${str}"))
-        g.applyUci(uci, MoveMetrics()).fold(err => sys.error(s"${str} refused: ${err}"), _._1)
+        g.applyUci(uci).fold(err => sys.error(s"${str} refused: ${err}"), _._1)
       }
 
     val record = Vector(

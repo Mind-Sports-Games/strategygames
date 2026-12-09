@@ -5,8 +5,7 @@ import strategygames.format.Uci
 sealed abstract class Pass(
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
   def situationAfter: Situation
 
@@ -29,8 +28,7 @@ object Pass {
       extends Pass(
         Situation.Go(p.situationBefore),
         Board.Go(p.after),
-        p.autoEndTurn,
-        p.metrics
+        p.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.Go(p.situationAfter)
@@ -60,8 +58,7 @@ object Pass {
       extends Pass(
         Situation.Entropy(p.situationBefore),
         Board.Entropy(p.after),
-        true,
-        p.metrics
+        true
       ) {
 
     def situationAfter: Situation = Situation.Entropy(p.situationAfter)
@@ -91,8 +88,7 @@ object Pass {
       extends Pass(
         Situation.Yonkoma(p.situationBefore),
         Board.Yonkoma(p.after),
-        true,
-        p.metrics
+        true
       ) {
 
     def situationAfter: Situation = Situation.Yonkoma(p.situationAfter)

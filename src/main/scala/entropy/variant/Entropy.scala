@@ -14,10 +14,4 @@ case object Entropy
     ) {
 
   def gameFamily: GameFamily = GameFamily.Entropy()
-
-  def perfIcon: Char = '\uE938'
-  def perfId: Int    = 900
-
-  override def baseVariant: Boolean = true
-
 }

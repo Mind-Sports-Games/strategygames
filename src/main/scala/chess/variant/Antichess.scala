@@ -12,14 +12,6 @@ case object Antichess
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 13
-  def perfIcon: Char = '@'
-
-  override def exoticChessVariant       = true
-  override def p1IsBetterVariant        = true
-  override def blindModeVariant         = false
-  override def materialImbalanceVariant = true
-
   def pieces = Standard.pieces
 
   // In antichess, it is not permitted to castle

@@ -7,10 +7,8 @@ import strategygames.{
   Board => StratBoard,
   Game => StratGame,
   GameFamily,
-  GameGroup,
   GameLogic,
   History => StratHistory,
-  MoveMetrics,
   Player,
   Replay => StratReplay,
   Role => StratRole
@@ -28,18 +26,15 @@ class FiveInARowWrapperTest extends Specification {
   private def applyAll(game: StratGame, ucis: String*): StratGame =
     ucis.foldLeft(game) { (g, str) =>
       val uci = StratUci.apply(lib, gf, str).getOrElse(sys.error(s"unreadable uci ${str}"))
-      g.applyUci(uci, MoveMetrics()).fold(err => sys.error(s"${str} refused: ${err}"), _._1)
+      g.applyUci(uci).fold(err => sys.error(s"${str} refused: ${err}"), _._1)
     }
 
   "the collection" should {
 
-    "register the logic, family and group under one name" in {
+    "register the logic and family under one name" in {
       GameLogic(10) === lib
       GameFamily(15) === gf
-      GameGroup(14) === GameGroup.FiveInARow()
       gf.key === "fiveinarow"
-      GameGroup.FiveInARow().variants ===
-        List(stratVariant, StratVariant.FiveInARow(variant.Pente), StratVariant.FiveInARow(variant.Renju))
     }
 
     "find gomoku by key and as the family default" in {
@@ -152,7 +147,7 @@ class FiveInARowWrapperTest extends Specification {
       val opening = List("B@h8", "W@h9", "B@h10", "W@h11", "offer10") ++ ten
       val offered = applyAll(StratGame.apply(lib, renju), opening*)
       val uci     = StratUci.apply(lib, gf, "B@c2").get
-      offered.applyUci(uci, MoveMetrics()).toOption.map(_._2.player) === Some(Player.P2)
+      offered.applyUci(uci).toOption.map(_._2.player) === Some(Player.P2)
     }
 
     "carry the seat, step and offered stones through a wrapper history" in {

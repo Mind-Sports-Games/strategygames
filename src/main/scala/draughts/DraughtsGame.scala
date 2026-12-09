@@ -1,8 +1,7 @@
 package strategygames.draughts
 
-import scala.annotation.nowarn
 import scalalib.extensions.*
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 import strategygames.draughts.format.FEN
 
 import cats.data.Validated
@@ -13,7 +12,6 @@ import format.{ pdn, Uci }
 case class DraughtsGame(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -24,7 +22,6 @@ case class DraughtsGame(
       orig: Pos,
       dest: Pos,
       promotion: Option[PromotableRole] = None,
-      @nowarn _metrics: MoveMetrics = MoveMetrics(),
       finalSquare: Boolean = false,
       captures: Option[List[Pos]] = None,
       partialCaptures: Boolean = false
@@ -86,16 +83,14 @@ case class DraughtsGame(
         situation = newSituation,
         plies = plies,
         turnCount = turnCount,
-        actionStrs = applyActionStr(pdn.Dumper(situation, move, newSituation)),
-        clock = clock
+        actionStrs = applyActionStr(pdn.Dumper(situation, move, newSituation))
       )
     } else {
       copy(
         situation = newSituation,
         plies = plies + 1,
         turnCount = turnCount + 1,
-        actionStrs = applyActionStr(pdn.Dumper(situation, move, newSituation)),
-        clock = applyClock(move.metrics, newSituation.status.isEmpty, newSituation.player != situation.player)
+        actionStrs = applyActionStr(pdn.Dumper(situation, move, newSituation))
       )
     }
 
@@ -110,14 +105,6 @@ case class DraughtsGame(
       promotion = uci.promotion,
       finalSquare = finalSquare
     )
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (turnCount - startedAtTurn == 1) newC.start else newC
-      }
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     // whilst draughts doesnt support multiaction

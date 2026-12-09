@@ -4,8 +4,7 @@ import strategygames.format.Uci
 
 sealed abstract class Undo(
     val situationBefore: Situation,
-    val after: Board,
-    val metrics: MoveMetrics = MoveMetrics()
+    val after: Board
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -27,8 +26,7 @@ object Undo {
   final case class Backgammon(u: backgammon.Undo)
       extends Undo(
         Situation.Backgammon(u.situationBefore),
-        Board.Backgammon(u.after),
-        u.metrics
+        Board.Backgammon(u.after)
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(u.situationAfter)

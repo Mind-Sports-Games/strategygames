@@ -6,8 +6,7 @@ sealed abstract class DrawCounter(
     val role: Role,
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
   def situationAfter: Situation
 
@@ -29,8 +28,7 @@ object DrawCounter {
         Role.EntropyRole(dc.role),
         Situation.Entropy(dc.situationBefore),
         Board.Entropy(dc.after),
-        false,
-        dc.metrics
+        false
       ) {
 
     def situationAfter: Situation = Situation.Entropy(dc.situationAfter)

@@ -14,9 +14,6 @@ case object FiveCheck
 
   def pieces = Standard.pieces
 
-  def perfId: Int    = 19
-  def perfIcon: Char = ''
-
   override def hasGameScore = true
 
   // NOTE: "+0+0" counts checks given, as three-check does. Five-check FENs used to count checks

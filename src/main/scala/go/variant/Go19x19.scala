@@ -15,11 +15,6 @@ case object Go19x19
 
   def gameFamily: GameFamily = GameFamily.Go()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 502
-
-  override def baseVariant: Boolean = true
-
   override def initialFen =
     format.FEN(
       "19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19[SSSSSSSSSSssssssssss] b - 0 75 0 0 75 0 1"

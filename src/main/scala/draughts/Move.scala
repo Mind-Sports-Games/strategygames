@@ -1,5 +1,4 @@
 package strategygames.draughts
-import strategygames.MoveMetrics
 
 import cats.implicits._
 
@@ -14,8 +13,7 @@ case class Move(
     autoEndTurn: Boolean,
     capture: Option[List[Pos]],
     taken: Option[List[Pos]],
-    promotion: Option[PromotableRole] = None,
-    metrics: MoveMetrics = MoveMetrics()
+    promotion: Option[PromotableRole] = None
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation = situationAfter(false)
@@ -71,8 +69,6 @@ case class Move(
     }
 
   def withAfter(newBoard: Board) = copy(after = newBoard)
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move      = Uci.Move(orig, dest, promotion, capture)
   def toShortUci: Uci.Move =

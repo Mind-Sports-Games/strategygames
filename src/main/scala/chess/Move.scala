@@ -1,5 +1,4 @@
 package strategygames.chess
-import strategygames.MoveMetrics
 
 import strategygames.chess.format.Uci
 import cats.syntax.option._
@@ -15,8 +14,7 @@ case class Move(
     capture: Option[Pos],
     promotion: Option[PromotableRole],
     castle: Option[((Pos, Pos), (Pos, Pos))],
-    enpassant: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    enpassant: Boolean
 ) extends Action(situationBefore) {
 
   def playerAfter = if (autoEndTurn) !piece.player else piece.player
@@ -95,8 +93,6 @@ case class Move(
     }
 
   def withAfter(newBoard: Board) = copy(after = newBoard)
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move = Uci.Move(orig, dest, promotion)
 

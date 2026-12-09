@@ -1,5 +1,4 @@
 package strategygames.fairysf
-import strategygames.MoveMetrics
 
 import strategygames.fairysf.format.Uci
 
@@ -8,8 +7,7 @@ case class Drop(
     pos: Pos,
     situationBefore: Situation,
     after: Board,
-    autoEndTurn: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter =
@@ -23,8 +21,6 @@ case class Drop(
   }
 
   def player = piece.player
-
-  def withMetrics(m: MoveMetrics): Drop = copy(metrics = m)
 
   def toUci: Uci.Drop = Uci.Drop(piece.role, pos)
 

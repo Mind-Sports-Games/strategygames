@@ -1,5 +1,4 @@
 package strategygames.go
-import strategygames.MoveMetrics
 
 import strategygames.go.format.Uci
 
@@ -7,8 +6,7 @@ case class Drop(
     piece: Piece,
     pos: Pos,
     situationBefore: Situation,
-    autoEndTurn: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   // NOTE: `Variant.validDrops` builds one of these for every legal point and `possibleDrops` keeps only
@@ -29,8 +27,6 @@ case class Drop(
   def applyVariantEffect: Drop = before.variant addVariantEffect this
 
   def player = piece.player
-
-  def withMetrics(m: MoveMetrics): Drop = copy(metrics = m)
 
   def toUci: Uci.Drop = Uci.Drop(piece.role, pos)
 
