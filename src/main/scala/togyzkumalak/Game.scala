@@ -23,20 +23,31 @@ case class Game(
       apply(move) -> move
     }
 
-  def apply(move: Move): Game = {
-    val newSituation = move.situationAfter
+  def lift(pos: Pos): Validated[String, (Game, Lift)] =
+    situation.lift(pos) map { lift =>
+      apply(lift) -> lift
+    }
+
+  def apply(move: Move): Game = applyAction(move)
+
+  def apply(lift: Lift): Game = applyAction(lift)
+
+  private def applyAction(action: Action): Game = {
+    val newSituation = action.situationAfter
     val switchPlayer = situation.player != newSituation.player
 
     copy(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(move.toUci.uci)
+      actionStrs = applyActionStr(action.toUci.uci)
     )
   }
 
   def apply(uci: Uci.Move): Validated[String, (Game, Move)] =
     apply(uci.orig, uci.dest, uci.promotion)
+
+  def apply(uci: Uci.Lift): Validated[String, (Game, Lift)] = lift(uci.pos)
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

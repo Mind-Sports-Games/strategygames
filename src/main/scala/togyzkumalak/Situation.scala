@@ -13,6 +13,8 @@ case class Situation(board: Board, player: Player) {
 
   lazy val destinations: Map[Pos, List[Pos]] = moves.view.mapValues { _ map (_.dest) }.to(Map)
 
+  lazy val lifts: Map[Pos, Lift] = board.variant.validLifts(this)
+
   def history = board.history
 
   // these dont exist in Togyzkumalak. Normal ending tracked in VariantEnd
@@ -43,13 +45,15 @@ case class Situation(board: Board, player: Player) {
     .headOption
 
   def opponentHasInsufficientMaterial: Boolean =
-    if (player == P1) (board.history.score.p1 == 81) else (board.history.score.p2 == 81)
+    board.history.score(player) == board.variant.targetScore
 
   def move(from: Pos, to: Pos, promotion: Option[PromotableRole]): Validated[String, Move] =
     board.variant.move(this, from, to, promotion)
 
   def move(uci: Uci.Move): Validated[String, Move] =
     board.variant.move(this, uci.orig, uci.dest, uci.promotion)
+
+  def lift(pos: Pos): Validated[String, Lift] = board.variant.lift(this, pos)
 
   def withHistory(history: History) =
     copy(

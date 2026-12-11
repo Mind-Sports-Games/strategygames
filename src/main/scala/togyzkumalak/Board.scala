@@ -89,7 +89,7 @@ object Board {
   }
 
   object BoardSize {
-    val all: List[BoardSize] = List(Dim9x2, Dim5x2)
+    val all: List[BoardSize] = List(Dim9x2, Dim5x2, Dim6x2)
   }
 
   case object Dim9x2
@@ -101,6 +101,12 @@ object Board {
   case object Dim5x2
       extends BoardSize(
         width = 5,
+        height = 2
+      )
+
+  case object Dim6x2
+      extends BoardSize(
+        width = 6,
         height = 2
       )
 
