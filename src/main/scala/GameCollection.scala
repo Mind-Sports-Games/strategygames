@@ -345,6 +345,7 @@ object GameFamily {
     Amazons(),
     Oware(),
     Togyzkumalak(),
+    Mangala(),
     Go(),
     Backgammon(),
     BreakthroughTroyka(),
@@ -352,8 +353,7 @@ object GameFamily {
     Dameo(),
     Entropy(),
     FiveInARow(),
-    Yonkoma(),
-    Mangala()
+    Yonkoma()
   )
 
   // TODO: I'm sure there is a better scala way of doing this
