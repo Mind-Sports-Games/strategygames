@@ -21,11 +21,10 @@ object Binary {
   def readActionStrs(bs: List[Byte], nb: Int) = Try(Reader.actionStrs(bs, nb))
 
   // No MoveType implemented for Delimiter/Multimove
-  // MoveType could be removed as there are no Drops in Mancala
-  // similarly gamefamily doesnt need to be stored either but we do
+  // gamefamily doesnt need to be stored but we do
   private object MoveType {
     val Move = 0
-    val Drop = 1
+    val Lift = 1
   }
 
   private object Reader {
@@ -36,7 +35,15 @@ object Binary {
     def actionStrs(bs: List[Byte]): ActionStrs          = actionStrs(bs, maxPlies)
     def actionStrs(bs: List[Byte], nb: Int): ActionStrs = toActionStrs(intPlies(bs map toInt, nb, None))
 
-    def toActionStrs(plies: List[String]): ActionStrs = plies.map(List(_))
+    // Turns aren't stored, as only a Lift can be followed by another action in the same turn
+    def toActionStrs(plies: List[String]): ActionStrs =
+      plies.span(isLift) match {
+        case (Nil, Nil)            => Nil
+        case (lifts, Nil)          => List(lifts)
+        case (lifts, move :: rest) => (lifts :+ move) +: toActionStrs(rest)
+      }
+
+    private def isLift(ply: String): Boolean = Uci.Lift.liftR.matches(ply)
 
     def intPlies(bs: List[Int], pliesToGo: Int, gf: Option[GameFamily]): List[String] =
       (bs, gf) match {
@@ -45,18 +52,24 @@ object Binary {
         case (b1 :: rest, None)                                             => intPlies(rest, pliesToGo, Some(GameFamily(b1)))
         case (b1 :: b2 :: rest, Some(gf)) if headerBit(b1) == MoveType.Move =>
           moveUci(b1, b2) :: intPlies(rest, pliesToGo - 1, Some(gf))
+        case (b1 :: rest, Some(gf)) if headerBit(b1) == MoveType.Lift       =>
+          liftUci(b1) :: intPlies(rest, pliesToGo - 1, Some(gf))
         case (x, _)                                                         => !!(x map showByte mkString ",")
       }
 
     // This is hugely inefficient for Togyzkumalak
     // Its what we put in place when we thought the GameLogic might include more than just Togyzkumalak
-    // 1 movetype (move or drop)
+    // 1 movetype (move or lift)
     // 7 pos (from)
     // ----
     // 1 promotion (bool)
     // 7 pos (dest)
     def moveUci(b1: Int, b2: Int): String =
       s"${posFromInt(b1)}${posFromInt(b2)}${promotionFromInt(b2)}"
+
+    // 1 movetype (move or lift)
+    // 7 pos
+    def liftUci(b: Int): String = s"^${posFromInt(b)}"
 
     def posFromInt(b: Int): String = Pos(right(b, 7)).get.toString()
 
@@ -83,13 +96,14 @@ object Binary {
     def ply(@nowarn gf: GameFamily, str: String): List[Byte] =
       (str match {
         case Uci.Move.moveR(src, dst, promotion) => moveUci(src, dst, promotion)
-        case _                                   => sys.error(s"Invalid move to write: ${str}")
+        case Uci.Lift.liftR(pos)                 => liftUci(pos)
+        case _                                   => sys.error(s"Invalid action to write: ${str}")
       }) map (_.toByte)
 
     def plies(gf: GameFamily, strs: Iterable[String]): Array[Byte] =
       (gf.id.toByte :: strs.toList.flatMap(ply(gf, _))).to(Array)
 
-    // can flatten because this GameLogic doesn't support multimove
+    // can flatten because the Reader can tell where each turn ends from its actions
     def actionStrs(gf: GameFamily, strs: ActionStrs): Array[Byte] = plies(gf, strs.flatten)
 
     def moveUci(src: String, dst: String, promotion: String) = List(
@@ -99,6 +113,8 @@ object Binary {
         case None    => 0
       })) + Pos.fromKey(dst).get.index
     )
+
+    def liftUci(pos: String) = List(headerBit(MoveType.Lift) + Pos.fromKey(pos).get.index)
 
     private def headerBit(i: Int) = i << 7
 

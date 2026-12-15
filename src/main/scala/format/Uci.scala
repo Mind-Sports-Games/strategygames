@@ -426,6 +426,31 @@ object Uci {
     def origDest = Some(pos -> pos)
   }
 
+  final case class TogyzkumalakLift(l: togyzkumalak.format.Uci.Lift)
+      extends Lift(
+        Pos.Togyzkumalak(l.pos)
+      )
+      with Togyzkumalak {
+    def gameLogic      = GameLogic.Togyzkumalak()
+    def uci            = l.uci
+    def shortUci       = l.uci
+    def fishnetUci     = l.uci
+    def piotr          = l.piotr
+    val unwrap         = l
+    def toChess        = sys.error("Can't make a chess UCI from a togyzkumalak UCI")
+    def toDraughts     = sys.error("Can't make a draughts UCI from a togyzkumalak UCI")
+    def toFairySF      = sys.error("Can't make a fairy UCI from a togyzkumalak UCI")
+    def toSamurai      = sys.error("Can't make a samurai UCI from a togyzkumalak UCI")
+    def toTogyzkumalak = l
+    def toGo           = sys.error("Can't make a go UCI from a togyzkumalak UCI")
+    def toBackgammon   = sys.error("Can't make a backgammon UCI from a togyzkumalak UCI")
+    def toAbalone      = sys.error("Can't make an abalone UCI from a togyzkumalak UCI")
+    def toDameo        = sys.error("Can't make a dameo UCI from a togyzkumalak UCI")
+    def toEntropy      = sys.error("Can't make an entropy UCI from a togyzkumalak UCI")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow UCI from a togyzkumalak UCI")
+    def toYonkoma      = sys.error("Can't make a yonkoma UCI from a togyzkumalak UCI")
+  }
+
   final case class BackgammonLift(l: backgammon.format.Uci.Lift)
       extends Lift(
         Pos.Backgammon(l.pos)
@@ -1040,6 +1065,7 @@ object Uci {
 
   def wrap(uci: togyzkumalak.format.Uci): Uci = uci match {
     case m: togyzkumalak.format.Uci.Move => TogyzkumalakMove(m)
+    case l: togyzkumalak.format.Uci.Lift => TogyzkumalakLift(l)
   }
 
   def wrap(uci: go.format.Uci): Uci = uci match {
@@ -1274,7 +1300,8 @@ object Uci {
         case GameLogic.Draughts()     => None
         case GameLogic.FairySF()      => None
         case GameLogic.Samurai()      => None
-        case GameLogic.Togyzkumalak() => None
+        case GameLogic.Togyzkumalak() =>
+          togyzkumalak.format.Uci.Lift.fromStrings(posS).map(TogyzkumalakLift.apply)
         case GameLogic.Go()           => None
         case GameLogic.Backgammon()   =>
           backgammon.format.Uci.Lift.fromStrings(posS).map(BackgammonLift.apply)
@@ -1632,20 +1659,21 @@ object Uci {
   }
 
   def apply(lib: GameLogic, lift: strategygames.Lift) = (lib, lift) match {
-    case (GameLogic.Draughts(), _)                                     => sys.error("Lift not implemented for Draughts")
-    case (GameLogic.Chess(), _)                                        => sys.error("Lift not implemented for Chess")
-    case (GameLogic.FairySF(), _)                                      => sys.error("Lift not implemented for fairysf")
-    case (GameLogic.Samurai(), _)                                      => sys.error("Lift not implemented for samurai")
-    case (GameLogic.Togyzkumalak(), _)                                 => sys.error("Lift not implemented for togyzkumalak")
-    case (GameLogic.Go(), _)                                           => sys.error("Lift not implemented for Go")
-    case (GameLogic.Backgammon(), strategygames.Lift.Backgammon(lift)) =>
+    case (GameLogic.Draughts(), _)                                         => sys.error("Lift not implemented for Draughts")
+    case (GameLogic.Chess(), _)                                            => sys.error("Lift not implemented for Chess")
+    case (GameLogic.FairySF(), _)                                          => sys.error("Lift not implemented for fairysf")
+    case (GameLogic.Samurai(), _)                                          => sys.error("Lift not implemented for samurai")
+    case (GameLogic.Togyzkumalak(), strategygames.Lift.Togyzkumalak(lift)) =>
+      TogyzkumalakLift(togyzkumalak.format.Uci(lift))
+    case (GameLogic.Go(), _)                                               => sys.error("Lift not implemented for Go")
+    case (GameLogic.Backgammon(), strategygames.Lift.Backgammon(lift))     =>
       BackgammonLift(backgammon.format.Uci(lift))
-    case (GameLogic.Abalone(), _)                                      => sys.error("Lift not implemented for abalone")
-    case (GameLogic.Dameo(), _)                                        => sys.error("Lift not implemented for abalone")
-    case (GameLogic.Entropy(), _)                                      => sys.error("Lift not implemented for entropy")
-    case (GameLogic.FiveInARow(), _)                                   => sys.error("Lift not implemented for fiveinarow")
-    case (GameLogic.Yonkoma(), _)                                      => sys.error("Lift not implemented for yonkoma")
-    case _                                                             => sys.error(s"Lift not implemented for ${lib}")
+    case (GameLogic.Abalone(), _)                                          => sys.error("Lift not implemented for abalone")
+    case (GameLogic.Dameo(), _)                                            => sys.error("Lift not implemented for abalone")
+    case (GameLogic.Entropy(), _)                                          => sys.error("Lift not implemented for entropy")
+    case (GameLogic.FiveInARow(), _)                                       => sys.error("Lift not implemented for fiveinarow")
+    case (GameLogic.Yonkoma(), _)                                          => sys.error("Lift not implemented for yonkoma")
+    case _                                                                 => sys.error(s"Lift not implemented for ${lib}")
   }
 
   def apply(lib: GameLogic, pass: strategygames.Pass) = (lib, pass) match {

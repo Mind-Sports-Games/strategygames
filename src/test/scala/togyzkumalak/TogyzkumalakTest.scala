@@ -13,6 +13,7 @@ class TogyzkumalakTest extends Specification with ValidatedMatchers {
     ucis.foldLeft(Validated.valid(game): Validated[String, Game]) { (vg, action) =>
       action match {
         case action: Uci.Move => vg.andThen { g => g.apply(action).map(_._1) }
+        case action: Uci.Lift => vg.andThen { g => g.apply(action).map(_._1) }
       }
     }
 

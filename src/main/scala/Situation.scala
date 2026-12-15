@@ -924,7 +924,7 @@ object Situation {
 
     def dropsAsDrops: List[Drop] = List.empty
 
-    def lifts: List[Lift] = List.empty
+    def lifts: List[Lift] = s.lifts.values.toList.map(Lift.Togyzkumalak.apply)
 
     def passes: List[Pass] = List.empty
 
@@ -944,9 +944,9 @@ object Situation {
 
     def canOnlyDrop: Boolean = false
 
-    def canLift: Boolean = false
+    def canLift: Boolean = s.lifts.nonEmpty
 
-    def canOnlyLift: Boolean = false
+    def canOnlyLift: Boolean = canLift && s.moves.isEmpty
 
     def canRollDice: Boolean = false
 
@@ -965,7 +965,10 @@ object Situation {
     def drop(role: Role, pos: Pos): Validated[String, Drop] =
       sys.error("Can't do a Drop for togyzkumalak")
 
-    def lift(pos: Pos): Validated[String, Lift] = sys.error("Can't do a Lift for togyzkumalak")
+    def lift(pos: Pos): Validated[String, Lift] = pos match {
+      case Pos.Togyzkumalak(pos) => s.lift(pos).toEither.map(l => Lift.Togyzkumalak(l)).toValidated
+      case _                     => sys.error("Not passed Togyzkumalak objects")
+    }
 
     def pass: Validated[String, Pass] = sys.error("Can't do a Pass for togyzkumalak")
 
