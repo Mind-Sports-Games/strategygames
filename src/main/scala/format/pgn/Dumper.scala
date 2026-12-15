@@ -5,6 +5,7 @@ import strategygames.{
   Action => StratAction,
   DrawCounter => StratDrawCounter,
   Drop => StratDrop,
+  Lift => StratLift,
   Move => StratMove,
   Offer10 => StratOffer10,
   Pass => StratPass,
@@ -51,6 +52,12 @@ object Dumper {
     case _                                                    => sys.error("Drops can only be applied to chess/fairysf/go")
   }
 
+  def apply(lib: GameLogic, data: StratLift): String = (lib, data) match {
+    case (GameLogic.Togyzkumalak(), StratLift.Togyzkumalak(data)) => togyzkumalak.format.pgn.Dumper(data)
+    case (GameLogic.Backgammon(), StratLift.Backgammon(data))     => backgammon.format.pgn.Dumper(data)
+    case _                                                        => sys.error("Lift can only be applied to togyzkumalak/backgammon")
+  }
+
   def apply(lib: GameLogic, data: StratPass): String = (lib, data) match {
     case (GameLogic.Go(), StratPass.Go(data))           => go.format.pgn.Dumper(data)
     case (GameLogic.Entropy(), StratPass.Entropy(data)) => entropy.format.pgn.Dumper(data)
@@ -88,6 +95,7 @@ object Dumper {
   def apply(lib: GameLogic, data: StratAction): String = data match {
     case m: StratMove           => apply(lib, m)
     case d: StratDrop           => apply(lib, d)
+    case l: StratLift           => apply(lib, l)
     case p: StratPass           => apply(lib, p)
     case ss: StratSelectSquares => apply(lib, ss)
     case dc: StratDrawCounter   => apply(lib, dc)

@@ -323,6 +323,18 @@ object GameFamily {
     override def toString = "GameFamily(Yonkoma)"
   }
 
+  final case class Mangala() extends GameFamily {
+    def id             = 17
+    def key            = "mangala"
+    def gameLogic      = GameLogic.Togyzkumalak()
+    def defaultVariant = Variant.Togyzkumalak(strategygames.togyzkumalak.variant.Mangala)
+    def variants       = Variant.all(GameLogic.Togyzkumalak()).filter(_.gameFamily == this)
+    def playerFENChars = Map(P1 -> 'S', P2 -> 'N')
+    def playerSgfChars = Map(P1 -> 'W', P2 -> 'B')
+
+    override def toString = "GameFamily(Mangala)"
+  }
+
   def all: List[GameFamily] = List(
     Chess(),
     Draughts(),
@@ -333,6 +345,7 @@ object GameFamily {
     Amazons(),
     Oware(),
     Togyzkumalak(),
+    Mangala(),
     Go(),
     Backgammon(),
     BreakthroughTroyka(),
@@ -361,6 +374,7 @@ object GameFamily {
     case 14 => Entropy()
     case 15 => FiveInARow()
     case 16 => Yonkoma()
+    case 17 => Mangala()
     case _  => Chess()
   }
 

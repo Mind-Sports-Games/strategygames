@@ -11,6 +11,11 @@ object UciCharPair {
     uci match {
       case Uci.Move(orig, dest, None) => stratUciCharPair(toChar(orig), toChar(dest))
       case Uci.Move(_, _, Some(role)) => sys.error(s"Togyzkumalak does not have promotable roles, ${role}")
+      case Uci.Lift(pos)              =>
+        stratUciCharPair(
+          dropRole2charMap.getOrElse(Role.defaultRole, voidChar),
+          toChar(pos)
+        )
     }
 
   private[format] object implementation {

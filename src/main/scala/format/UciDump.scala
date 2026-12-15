@@ -9,6 +9,7 @@ import strategygames.{
   DrawCounter,
   Drop,
   GameLogic,
+  Lift,
   Move,
   Offer10,
   Pass,
@@ -67,6 +68,8 @@ object UciDump {
     case (GameLogic.Samurai(), Variant.Samurai(variant), Move.Samurai(a))                =>
       strategygames.samurai.format.UciDump.action(variant)(a)
     case (GameLogic.Togyzkumalak(), Variant.Togyzkumalak(variant), Move.Togyzkumalak(a)) =>
+      strategygames.togyzkumalak.format.UciDump.action(variant)(a)
+    case (GameLogic.Togyzkumalak(), Variant.Togyzkumalak(variant), Lift.Togyzkumalak(a)) =>
       strategygames.togyzkumalak.format.UciDump.action(variant)(a)
     case (GameLogic.Go(), Variant.Go(variant), Drop.Go(a))                               =>
       strategygames.go.format.UciDump.action(variant)(a)
