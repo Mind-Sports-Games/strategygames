@@ -6,8 +6,7 @@ sealed abstract class CubeAction(
     val interaction: CubeInteraction,
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -31,8 +30,7 @@ object CubeAction {
         CubeInteraction.Backgammon(c.interaction),
         Situation.Backgammon(c.situationBefore),
         Board.Backgammon(c.after),
-        true,
-        c.metrics
+        true
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(c.situationAfter)
@@ -51,6 +49,9 @@ object CubeAction {
     def toBackgammon   = c
     def toAbalone      = sys.error("Can't make an abalone cubeaction from a backgammon cubeaction")
     def toDameo        = sys.error("Can't make a dameo cubeaction from a backgammon cubeaction")
+    def toEntropy      = sys.error("Can't make an entropy cubeaction from a backgammon cubeaction")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow cubeaction from a backgammon cubeaction")
+    def toYonkoma      = sys.error("Can't make a yonkoma cubeaction from a backgammon cubeaction")
 
   }
 
@@ -85,6 +86,9 @@ object CubeInteraction {
     def toBackgammon   = c
     def toAbalone      = sys.error("Can't make an abalone cubeinteraction from a backgammon cubeinteraction")
     def toDameo        = sys.error("Can't make a dameo cubeinteraction from a backgammon cubeinteraction")
+    def toEntropy      = sys.error("Can't make an entropy cubeinteraction from a backgammon cubeinteraction")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow cubeinteraction from a backgammon cubeinteraction")
+    def toYonkoma      = sys.error("Can't make a yonkoma cubeinteraction from a backgammon cubeinteraction")
 
   }
 

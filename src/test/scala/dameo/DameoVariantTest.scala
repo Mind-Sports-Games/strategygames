@@ -5,7 +5,6 @@ import strategygames.dameo.format.FEN
 
 import strategygames.Status
 
-
 def findMove(situation: Situation, moveStr: String): Option[strategygames.dameo.Move] =
   situation.board.variant.validMoves(situation).values.flatten.find(_.toUci.uci == moveStr)
 
@@ -172,33 +171,33 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
       situation2b.status === Some(Status.Draw)
       situation2b.winner === None
 
-    format.Forsyth.>>(situation0).halfMoveClock === Some(0)
-    format.Forsyth.>>(situation1a).halfMoveClock === Some(1)
-    format.Forsyth.>>(situation1b).halfMoveClock === Some(2)
-    format.Forsyth.>>(situation2a).halfMoveClock === Some(3)
-    format.Forsyth.>>(situation2b).halfMoveClock === Some(4)
-  }
+      format.Forsyth.>>(situation0).halfMoveClock === Some(0)
+      format.Forsyth.>>(situation1a).halfMoveClock === Some(1)
+      format.Forsyth.>>(situation1b).halfMoveClock === Some(2)
+      format.Forsyth.>>(situation2a).halfMoveClock === Some(3)
+      format.Forsyth.>>(situation2b).halfMoveClock === Some(4)
+    }
 
-  "Trigger draw in king vs king endgame, black to play" in {
-    // Each player gets 2 more turns
-    val board       = Board(FEN("B:WKb3,d8:BKc8:H0:F1").pieces, variant.Dameo)
-    val situation   = Situation(board, P2)
-    val situation0  = board.variant.validMoves(situation)(Pos.C8).find(_.dest == Pos.E8).get.situationAfter
-    val situation1a =
-      board.variant.validMoves(situation0)(Pos.B3).find(_.dest == Pos.B5).get.situationAfter
-    val situation1b =
-      board.variant.validMoves(situation1a)(Pos.E8).find(_.dest == Pos.H8).get.situationAfter
-    val situation2a =
-      board.variant.validMoves(situation1b)(Pos.B5).find(_.dest == Pos.D5).get.situationAfter
-    val situation2b =
-      board.variant.validMoves(situation2a)(Pos.H8).find(_.dest == Pos.H3).get.situationAfter
+    "Trigger draw in king vs king endgame, black to play" in {
+      // Each player gets 2 more turns
+      val board       = Board(FEN("B:WKb3,d8:BKc8:H0:F1").pieces, variant.Dameo)
+      val situation   = Situation(board, P2)
+      val situation0  = board.variant.validMoves(situation)(Pos.C8).find(_.dest == Pos.E8).get.situationAfter
+      val situation1a =
+        board.variant.validMoves(situation0)(Pos.B3).find(_.dest == Pos.B5).get.situationAfter
+      val situation1b =
+        board.variant.validMoves(situation1a)(Pos.E8).find(_.dest == Pos.H8).get.situationAfter
+      val situation2a =
+        board.variant.validMoves(situation1b)(Pos.B5).find(_.dest == Pos.D5).get.situationAfter
+      val situation2b =
+        board.variant.validMoves(situation2a)(Pos.H8).find(_.dest == Pos.H3).get.situationAfter
 
-    situation2a.end === false
+      situation2a.end === false
 
-    situation2b.end === true
-    situation2b.playable(true) === false
-    situation2b.status === Some(Status.Draw)
-    situation2b.winner === None
+      situation2b.end === true
+      situation2b.playable(true) === false
+      situation2b.status === Some(Status.Draw)
+      situation2b.winner === None
 
       format.Forsyth.>>(situation0).halfMoveClock === Some(0)
       format.Forsyth.>>(situation1a).halfMoveClock === Some(1)
@@ -237,9 +236,10 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
     }
 
     "Trigger draw by 50 moves kings repetition" in {
-      //https://playstrategy.org/Ge85gdyL#209
-      val board       = Board(FEN("B:WKa1,Kg8,Kh8:BKb1,Kc1,Kd1,Ke1,Kf1,Kg1,g2,Kh1,Kh2:H0:F103").pieces, variant.Dameo)
-      var situation   = Situation(board, P2)
+      // https://playstrategy.org/Ge85gdyL#209
+      val board     =
+        Board(FEN("B:WKa1,Kg8,Kh8:BKb1,Kc1,Kd1,Ke1,Kf1,Kg1,g2,Kh1,Kh2:H0:F103").pieces, variant.Dameo)
+      var situation = Situation(board, P2)
       situation.end === false
 
       val vectorActionStrs = Vector(
@@ -249,7 +249,7 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
         Vector("a8g8"),
         Vector("f1f2"),
         Vector("g8a8"),
-        Vector("g2f1K"),//makes final king (106)
+        Vector("g2f1K"), // makes final king (106)
         Vector("a8g8"),
         Vector("f2c2"),
         Vector("g8a8"),
@@ -257,7 +257,7 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
         Vector("a8g8"),
         Vector("f2c2"),
         Vector("g8a8"),
-        Vector("h2d2"), //110
+        Vector("h2d2"),  // 110
         Vector("a8g8"),
         Vector("d2f2"),
         Vector("g8a8"),
@@ -269,7 +269,7 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
         Vector("a8g8"),
         Vector("e2g2"),
         Vector("g8a8"),
-        Vector("g2h2"), //116
+        Vector("g2h2"),  // 116
         Vector("a8g8"),
         Vector("c2e2"),
         Vector("g8a8"),
@@ -277,7 +277,7 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
         Vector("a8g8"),
         Vector("g2e2"),
         Vector("g8a8"),
-        Vector("e2d2"), //120
+        Vector("e2d2"),  // 120
         Vector("a8g8"),
         Vector("h2f2"),
         Vector("g8a8"),
@@ -287,7 +287,7 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
         Vector("g8a8"),
         Vector("f2h2"),
         Vector("a8g8"),
-        Vector("e2d2"), //125
+        Vector("e2d2"),  // 125
         Vector("g8a8"),
         Vector("h2g2"),
         Vector("a8g8"),
@@ -297,9 +297,9 @@ class DameoVariantTest extends DameoTest with ValidatedMatchers {
         Vector("a8g8"),
         Vector("c2b2"),
         Vector("g8a8"),
-        Vector("e2f2"), //130
-        Vector("a8g8"),
-        //Vector("f2c2"), //drawing move?
+        Vector("e2f2"),  // 130
+        Vector("a8g8")
+        // Vector("f2c2"), //drawing move?
         // Vector("g8a8"),
         // Vector("c2g2"), //132
       )

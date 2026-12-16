@@ -1,6 +1,5 @@
 package strategygames
 package format.pgn
-import strategygames.{ Clock, ClockConfig }
 
 import org.joda.time.DateTimeZone
 import org.joda.time.format.DateTimeFormat
@@ -27,11 +26,6 @@ case class Tags(value: List[Tag]) extends AnyVal {
 
   def apply(which: Tag.type => TagType): Option[String] =
     value find (_.name == which(Tag)) map (_.value)
-
-  def clockConfig: Option[ClockConfig] =
-    value.collectFirst { case Tag(Tag.TimeControl, str) =>
-      str
-    } flatMap Clock.readPgnConfig
 
   def draughtsVariant: Option[strategygames.draughts.variant.Variant] =
     apply(_.GameType).fold {
@@ -100,6 +94,21 @@ case class Tags(value: List[Tag]) extends AnyVal {
       strategygames.dameo.variant.Variant byName _
     }
 
+  def entropyVariant: Option[strategygames.entropy.variant.Variant] =
+    apply(_.Variant).map(_.toLowerCase).flatMap {
+      strategygames.entropy.variant.Variant byName _
+    }
+
+  def fiveInARowVariant: Option[strategygames.fiveinarow.variant.Variant] =
+    apply(_.Variant).map(_.toLowerCase).flatMap {
+      strategygames.fiveinarow.variant.Variant byName _
+    }
+
+  def yonkomaVariant: Option[strategygames.yonkoma.variant.Variant] =
+    apply(_.Variant).map(_.toLowerCase).flatMap {
+      strategygames.yonkoma.variant.Variant byName _
+    }
+
   // TODO: this will need to be tested. We'll want to look at the _actual_ values that
   //       come in via these tags and ensure that the order we look at them is appropriate
   //       what a mess this function is.
@@ -129,6 +138,18 @@ case class Tags(value: List[Tag]) extends AnyVal {
                                 .orElse(
                                   dameoVariant
                                     .map(strategygames.variant.Variant.Dameo.apply)
+                                    .orElse(
+                                      entropyVariant
+                                        .map(strategygames.variant.Variant.Entropy.apply)
+                                        .orElse(
+                                          fiveInARowVariant
+                                            .map(strategygames.variant.Variant.FiveInARow.apply)
+                                        )
+                                        .orElse(
+                                          yonkomaVariant
+                                            .map(strategygames.variant.Variant.Yonkoma.apply)
+                                        )
+                                    )
                                 )
                             )
                         )
@@ -156,18 +177,28 @@ case class Tags(value: List[Tag]) extends AnyVal {
     apply(_.FEN).map(strategygames.backgammon.format.FEN.apply)
   def abaloneFen: Option[abalone.format.FEN]           = apply(_.FEN).map(strategygames.abalone.format.FEN.apply)
 
-  def dameoFen: Option[dameo.format.FEN] = apply(_.FEN).map(strategygames.dameo.format.FEN.apply)
+  def dameoFen: Option[dameo.format.FEN]           = apply(_.FEN).map(strategygames.dameo.format.FEN.apply)
+  def entropyFen: Option[entropy.format.FEN]       =
+    apply(_.FEN).map(strategygames.entropy.format.FEN.apply)
+  def fiveInARowFen: Option[fiveinarow.format.FEN] =
+    apply(_.FEN).map(strategygames.fiveinarow.format.FEN.apply)
+  def yonkomaFen: Option[yonkoma.format.FEN]       =
+    apply(_.FEN).map(strategygames.yonkoma.format.FEN.apply)
 
   def fen: Option[format.FEN] =
     variant match {
       case Some(strategygames.variant.Variant.Draughts(_))     => draughtsFen.map(format.FEN.Draughts.apply)
       case Some(strategygames.variant.Variant.FairySF(_))      => fairysfFen.map(format.FEN.FairySF.apply)
       case Some(strategygames.variant.Variant.Samurai(_))      => samuraiFen.map(format.FEN.Samurai.apply)
-      case Some(strategygames.variant.Variant.Togyzkumalak(_)) => togyzkumalakFen.map(format.FEN.Togyzkumalak.apply)
+      case Some(strategygames.variant.Variant.Togyzkumalak(_)) =>
+        togyzkumalakFen.map(format.FEN.Togyzkumalak.apply)
       case Some(strategygames.variant.Variant.Go(_))           => goFen.map(format.FEN.Go.apply)
       case Some(strategygames.variant.Variant.Backgammon(_))   => backgammonFen.map(format.FEN.Backgammon.apply)
       case Some(strategygames.variant.Variant.Abalone(_))      => abaloneFen.map(format.FEN.Abalone.apply)
       case Some(strategygames.variant.Variant.Dameo(_))        => dameoFen.map(format.FEN.Dameo.apply)
+      case Some(strategygames.variant.Variant.Entropy(_))      => entropyFen.map(format.FEN.Entropy.apply)
+      case Some(strategygames.variant.Variant.FiveInARow(_))   => fiveInARowFen.map(format.FEN.FiveInARow.apply)
+      case Some(strategygames.variant.Variant.Yonkoma(_))      => yonkomaFen.map(format.FEN.Yonkoma.apply)
       case Some(strategygames.variant.Variant.Chess(_)) | None => chessFen.map(format.FEN.Chess.apply)
       case Some(_)                                             => sys.error("invalid variant type for fen")
     }
@@ -300,6 +331,4 @@ object Tag {
 
   def tagType(name: String) =
     (tagTypesByLowercase get name.toLowerCase) | Unknown(name)
-
-  def timeControl(clock: Option[ClockConfig]) = Tag(TimeControl, clock.fold("-") { _.toString })
 }

@@ -3,7 +3,7 @@ package strategygames.abalone.format
 import cats.data.Validated
 import strategygames.ActionStrs
 import strategygames.abalone.variant.Variant
-import strategygames.abalone.{Action, Move, Replay}
+import strategygames.abalone.{ Action, Move, Replay }
 
 import scala.annotation.nowarn
 

@@ -15,18 +15,11 @@ case object English
       boardSize = Board.D64
     ) {
 
-  def perfId: Int    = 126
-  def perfIcon: Char = '‹'
-
-  override def fenVariant = true
-  def pieces              = Russian.pieces
-  def initialFen          = Russian.initialFen
-  def startingPosition    = Russian.startingPosition
+  def pieces           = Russian.pieces
+  def initialFen       = Russian.initialFen
+  def startingPosition = Russian.startingPosition
 
   override val openingTables = List(OpeningTable.tableACF11ManBallot)
-
-  override def playerNames: Map[Player, String]  = Map(P1 -> "Black", P2 -> "White")
-  override def playerColors: Map[Player, String] = Map(P1 -> "black", P2 -> "white")
 
   override def invertNumericCoords: Boolean = true
 

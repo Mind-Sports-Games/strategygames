@@ -1,5 +1,5 @@
 package strategygames.backgammon
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 
@@ -13,7 +13,6 @@ import strategygames.backgammon.variant.Variant
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -22,10 +21,9 @@ case class Game(
 
   def apply(
       orig: Pos,
-      dest: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      dest: Pos
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest) map { move =>
       apply(move) -> move
     }
 
@@ -37,17 +35,15 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(move.toUci.uci),
-      clock = applyClock(move.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(move.toUci.uci)
     )
   }
 
   def drop(
       role: Role,
-      pos: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      pos: Pos
   ): Validated[String, (Game, Drop)] =
-    situation.drop(role, pos).map(_ withMetrics metrics) map { drop =>
+    situation.drop(role, pos) map { drop =>
       applyDrop(drop) -> drop
     }
 
@@ -59,27 +55,24 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(drop.toUci.uci),
-      clock = applyClock(drop.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(drop.toUci.uci)
     )
   }
 
   def lift(
-      pos: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      pos: Pos
   ): Validated[String, (Game, Lift)] =
-    situation.lift(pos).map(_ withMetrics metrics) map { lift =>
+    situation.lift(pos) map { lift =>
       applyLift(lift) -> lift
     }
 
   def applyLift(lift: Lift, forcedStartPlayer: Option[Player] = None): Game =
-    applyPointEndingAction(lift.toUci.uci, lift.situationAfter, lift.metrics, forcedStartPlayer)
+    applyPointEndingAction(lift.toUci.uci, lift.situationAfter, forcedStartPlayer)
 
   def diceRoll(
-      dice: List[Int],
-      metrics: MoveMetrics = MoveMetrics()
+      dice: List[Int]
   ): Validated[String, (Game, DiceRoll)] =
-    situation.diceRoll(dice).map(_ withMetrics metrics) map { dr =>
+    situation.diceRoll(dice) map { dr =>
       applyDiceRoll(dr) -> dr
     }
 
@@ -91,15 +84,12 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(dr.toUci.uci),
-      clock = applyClock(dr.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(dr.toUci.uci)
     )
   }
 
-  def undo(
-      metrics: MoveMetrics = MoveMetrics()
-  ): Validated[String, (Game, Undo)] =
-    situation.undo.map(_ withMetrics metrics) map { undo =>
+  def undo(): Validated[String, (Game, Undo)] =
+    situation.undo map { undo =>
       applyUndo(undo) -> undo
     }
 
@@ -110,16 +100,12 @@ case class Game(
       situation = newSituation,
       plies = plies - 1,
       actionStrs = actionStrs
-        .updated(actionStrs.size - 1, actionStrs(actionStrs.size - 1).dropRight(1)),
-      // TODO check this is correct way to handle the clock for undos - check how takeback does it
-      clock = applyClock(undo.metrics, newSituation.status.isEmpty, false)
+        .updated(actionStrs.size - 1, actionStrs(actionStrs.size - 1).dropRight(1))
     )
   }
 
-  def endTurn(
-      metrics: MoveMetrics = MoveMetrics()
-  ): Validated[String, (Game, EndTurn)] =
-    situation.endTurn.map(_ withMetrics metrics) map { endTurn =>
+  def endTurn(): Validated[String, (Game, EndTurn)] =
+    situation.endTurn map { endTurn =>
       applyEndTurn(endTurn) -> endTurn
     }
 
@@ -131,21 +117,19 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(endTurn.toUci.uci),
-      clock = applyClock(endTurn.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(endTurn.toUci.uci)
     )
   }
 
   def cubeAction(
-      interaction: CubeInteraction,
-      metrics: MoveMetrics = MoveMetrics()
+      interaction: CubeInteraction
   ): Validated[String, (Game, CubeAction)] =
-    situation.cubeAction(interaction).map(_ withMetrics metrics) map { ca =>
+    situation.cubeAction(interaction) map { ca =>
       applyCubeAction(ca) -> ca
     }
 
   def applyCubeAction(ca: CubeAction, forcedStartPlayer: Option[Player] = None): Game =
-    applyPointEndingAction(ca.toUci.uci, ca.situationAfter, ca.metrics, forcedStartPlayer)
+    applyPointEndingAction(ca.toUci.uci, ca.situationAfter, forcedStartPlayer)
 
   // Shared by the two actions that can end a point (Lift, cube drop). After the raw action
   // situation is computed, maybeTransitionMatch decides whether a point (and possibly the
@@ -156,15 +140,14 @@ case class Game(
   private def applyPointEndingAction(
       uci: String,
       rawSituation: Situation,
-      metrics: MoveMetrics,
       forcedStartPlayer: Option[Player]
   ): Game = {
     val (finalSituation, matchToken) =
       situation.board.variant.maybeTransitionMatch(rawSituation, forcedStartPlayer)
     val actionSwitchPlayer           = situation.player != rawSituation.player
-    val clockSwitchPlayer            = situation.player != finalSituation.player
+    val finalSwitchPlayer            = situation.player != finalSituation.player
     // A point ended (token) and the same player who just acted also starts the next point.
-    val samePlayerStartsNext         = matchToken.isDefined && !clockSwitchPlayer
+    val samePlayerStartsNext         = matchToken.isDefined && !finalSwitchPlayer
 
     val baseActionStrs  = applyActionStr(uci)
     // The endgame token joins the turn that just ended (the final action's outer entry).
@@ -181,23 +164,15 @@ case class Game(
       turnCount = turnCount +
         (if (actionSwitchPlayer) 1 else 0) +
         (if (samePlayerStartsNext) 1 else 0),
-      actionStrs = finalActionStrs,
-      clock = applyClock(
-        metrics,
-        finalSituation.status.isEmpty,
-        switchClock = clockSwitchPlayer || samePlayerStartsNext,
-        restartSamePlayer = samePlayerStartsNext
-      )
+      actionStrs = finalActionStrs
     )
   }
 
   def randomizeDiceRoll: Option[DiceRoll] =
     Random.shuffle(situation.board.variant.validDiceRolls(situation)).headOption
 
-  def randomizeAndApplyDiceRoll(
-      metrics: MoveMetrics = MoveMetrics()
-  ): Validated[String, (Game, DiceRoll)] =
-    randomizeDiceRoll.map(_ withMetrics metrics).map(dr => (applyDiceRoll(dr), dr)) match {
+  def randomizeAndApplyDiceRoll(): Validated[String, (Game, DiceRoll)] =
+    randomizeDiceRoll.map(dr => (applyDiceRoll(dr), dr)) match {
       case Some(gdr) => Validated.valid(gdr)
       case None      => Validated.invalid(s"$situation cannot randomize a dice roll")
     }
@@ -219,24 +194,6 @@ case class Game(
     case u: Uci.CubeAction => apply(u)
     case u                 => sys.error(s"Cannot apply uci $u")
   }) map { case (g, a) => g -> a }
-
-  private def applyClock(
-      metrics: MoveMetrics,
-      gameActive: Boolean,
-      switchClock: Boolean,
-      restartSamePlayer: Boolean = false
-  ) =
-    clock.map { c =>
-      {
-        val stepped = c.step(metrics, gameActive, switchClock)
-        // restartSamePlayer: a point ended and the SAME player starts the next point. The
-        // step above ended their turn (crediting them their one turn-boundary grace) and
-        // switched to the opponent; switch back so that player is on move for the new point,
-        // WITHOUT crediting the skipped opponent (switch flips the player without grace).
-        val newC    = if (restartSamePlayer) stepped.switch(true) else stepped
-        if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-      }
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

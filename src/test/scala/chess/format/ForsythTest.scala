@@ -23,34 +23,34 @@ class ForsythTest extends ChessTest {
           (f exportBoard makeBoard) === "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
         }
         "one move" in {
-          makeGame.playMoveList(moves take 1) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves take 1).toOption must beSome.like { case g =>
             f >> g === FEN("rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1")
           }
         }
         "2 moves" in {
-          makeGame.playMoveList(moves take 2) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves take 2).toOption must beSome.like { case g =>
             f >> g === FEN("rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2")
           }
         }
         "3 moves" in {
-          makeGame.playMoveList(moves take 3) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves take 3).toOption must beSome.like { case g =>
             f >> g === FEN("rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2")
           }
         }
         "4 moves" in {
-          makeGame.playMoveList(moves take 4) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves take 4).toOption must beSome.like { case g =>
             f >> g === FEN("rnbqkb1r/pp1ppppp/7n/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3")
           }
         }
         "5 moves" in {
-          makeGame.playMoveList(moves take 5) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves take 5).toOption must beSome.like { case g =>
             f >> g === FEN("rnbqkb1r/pp1ppppp/7n/2p5/4P3/P4N2/1PPP1PPP/RNBQKB1R b KQkq - 0 3")
           }
         }
       }
 
       "completely legal en-passant" in {
-        makeGame.playMoves(A2 -> A4, G8 -> F6, A4 -> A5, B7 -> B5) .toOption must beSome.like { case g =>
+        makeGame.playMoves(A2 -> A4, G8 -> F6, A4 -> A5, B7 -> B5).toOption must beSome.like { case g =>
           f >> g === FEN("rnbqkb1r/p1pppppp/5n2/Pp6/8/8/1PPPPPPP/RNBQKBNR w KQkq b6 0 3")
         }
       }
@@ -74,13 +74,13 @@ class ForsythTest extends ChessTest {
         )
 
         "inner rook" in {
-          makeGame.playMoveList(moves dropRight 2) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves dropRight 2).toOption must beSome.like { case g =>
             f >> g === FEN("rrbqkbn1/p1ppppp1/n7/1p5p/1P5P/N7/P1PPPPP1/RRBQKBN1 w Qq - 6 7")
           }
         }
 
         "inner rook removed" in {
-          makeGame.playMoveList(moves) .toOption must beSome.like { case g =>
+          makeGame.playMoveList(moves).toOption must beSome.like { case g =>
             f >> g === FEN("r1bqkbn1/p1ppppp1/nr6/1p5p/1P5P/NR6/P1PPPPP1/R1BQKBN1 w Qq - 8 8")
           }
         }
@@ -89,7 +89,7 @@ class ForsythTest extends ChessTest {
     "import" in {
       val moves                                      = List(E2 -> E4, C7 -> C5, G1 -> F3, G8 -> H6, A2 -> A3)
       def compare(ms: List[(Pos, Pos)], fen: String) =
-        makeGame.playMoveList(ms) .toOption must beSome.like { case g =>
+        makeGame.playMoveList(ms).toOption must beSome.like { case g =>
           (f << FEN(fen)) must beSome.like { case situation =>
             situation.board.visual === g.situation.board.visual
           }
@@ -171,9 +171,10 @@ class ForsythTest extends ChessTest {
         }
       }
       "p2 to play" in {
-        f <<< FEN("r1q2rk1/ppp2ppp/3p1n2/8/2PNp3/P1PnP3/2QP1PPP/R1B2K1R b - - 3 12") must beSome.like { case s =>
-          s.turnCount === 23
-          s.plies === 23
+        f <<< FEN("r1q2rk1/ppp2ppp/3p1n2/8/2PNp3/P1PnP3/2QP1PPP/R1B2K1R b - - 3 12") must beSome.like {
+          case s =>
+            s.turnCount === 23
+            s.plies === 23
         }
       }
       "last move (for en passant)" in {
@@ -182,8 +183,9 @@ class ForsythTest extends ChessTest {
         }
       }
       "last move (for en passant in Pretrov's defense)" in {
-        f <<< FEN("rnbqkb1r/ppp2ppp/8/3pP3/3Qn3/5N2/PPP2PPP/RNB1KB1R w KQkq d6 0 6") must beSome.like { case s =>
-          s.situation.board.history.lastTurn === List(Uci.Move(Pos.D7, Pos.D5))
+        f <<< FEN("rnbqkb1r/ppp2ppp/8/3pP3/3Qn3/5N2/PPP2PPP/RNB1KB1R w KQkq d6 0 6") must beSome.like {
+          case s =>
+            s.situation.board.history.lastTurn === List(Uci.Move(Pos.D7, Pos.D5))
         }
       }
       "last move (for en passant with p2 to move)" in {
@@ -314,22 +316,24 @@ class ForsythTest extends ChessTest {
         }
       }
       "pockets are not confused as pieces" in {
-        f <<< FEN("2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6/pPP w - f6 0 36") must beSome.like { case s =>
-          (f exportBoard s.situation.board) === "2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6"
+        f <<< FEN("2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6/pPP w - f6 0 36") must beSome.like {
+          case s =>
+            (f exportBoard s.situation.board) === "2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6"
         }
       }
       "pockets" in {
-        f <<< FEN("2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6/pPP w - f6 0 36") must beSome.like { case s =>
-          s.situation.board.pocketData must beSome.like {
-            case PocketData(
-                  Pockets(
-                    Pocket(StratRole.ChessRole(Pawn) :: StratRole.ChessRole(Pawn) :: Nil),
-                    Pocket(StratRole.ChessRole(Pawn) :: Nil)
-                  ),
-                  promoted
-                ) =>
-              promoted must beEmpty
-          }
+        f <<< FEN("2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6/pPP w - f6 0 36") must beSome.like {
+          case s =>
+            s.situation.board.pocketData must beSome.like {
+              case PocketData(
+                    Pockets(
+                      Pocket(StratRole.ChessRole(Pawn) :: StratRole.ChessRole(Pawn) :: Nil),
+                      Pocket(StratRole.ChessRole(Pawn) :: Nil)
+                    ),
+                    promoted
+                  ) =>
+                promoted must beEmpty
+            }
         }
       }
       "winboard pockets" in {
@@ -348,10 +352,11 @@ class ForsythTest extends ChessTest {
         }
       }
       "promoted none" in {
-        f <<< FEN("2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6/pPP w - f6 0 36") must beSome.like { case s =>
-          s.situation.board.pocketData must beSome.like { case PocketData(_, promoted) =>
-            promoted must beEmpty
-          }
+        f <<< FEN("2b2rk1/3p2pp/2pNp3/4PpN1/qp1P3P/4P1K1/6P1/1Q6/pPP w - f6 0 36") must beSome.like {
+          case s =>
+            s.situation.board.pocketData must beSome.like { case PocketData(_, promoted) =>
+              promoted must beEmpty
+            }
         }
       }
       "promoted some" in {
@@ -385,13 +390,13 @@ class ForsythTest extends ChessTest {
     "write" in {
       "no checks" in {
         val moves = List(E2 -> E4, C7 -> C5, G1 -> F3, G8 -> H6, A2 -> A3)
-        Game(ThreeCheck).playMoveList(moves take 5) .toOption must beSome.like { case g =>
+        Game(ThreeCheck).playMoveList(moves take 5).toOption must beSome.like { case g =>
           f >> g === FEN("rnbqkb1r/pp1ppppp/7n/2p5/4P3/P4N2/1PPP1PPP/RNBQKB1R b KQkq - 0 3 +0+0")
         }
       }
       "checks" in {
         val moves = List(E2 -> E4, E7 -> E5, F1 -> C4, G8 -> F6, B1 -> C3, F6 -> E4, C4 -> F7)
-        Game(ThreeCheck).playMoveList(moves) .toOption must beSome.like { case g =>
+        Game(ThreeCheck).playMoveList(moves).toOption must beSome.like { case g =>
           f >> g === FEN("rnbqkb1r/pppp1Bpp/8/4p3/4n3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 0 4 +1+0")
         }
       }
@@ -438,13 +443,13 @@ class ForsythTest extends ChessTest {
     "write" in {
       "no checks" in {
         val moves = List(E2 -> E4, C7 -> C5, G1 -> F3, G8 -> H6, A2 -> A3)
-        Game(FiveCheck).playMoveList(moves take 5) .toOption must beSome.like { case g =>
+        Game(FiveCheck).playMoveList(moves take 5).toOption must beSome.like { case g =>
           f >> g === FEN("rnbqkb1r/pp1ppppp/7n/2p5/4P3/P4N2/1PPP1PPP/RNBQKB1R b KQkq - 0 3 +0+0")
         }
       }
       "checks" in {
         val moves = List(E2 -> E4, E7 -> E5, F1 -> C4, G8 -> F6, B1 -> C3, F6 -> E4, C4 -> F7)
-        Game(FiveCheck).playMoveList(moves) .toOption must beSome.like { case g =>
+        Game(FiveCheck).playMoveList(moves).toOption must beSome.like { case g =>
           f >> g === FEN("rnbqkb1r/pppp1Bpp/8/4p3/4n3/2N5/PPPP1PPP/R1BQK1NR b KQkq - 0 4 +1+0")
         }
       }

@@ -82,7 +82,9 @@ class GoFenTest extends Specification with ValidatedMatchers {
     }
   }
 
-  val fen = FEN("19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/S18/S9s8[SSSSSSSSSSssssssssss] w - 20 85 0 0 75 0 2")
+  val fen = FEN(
+    "19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/19/S18/S9s8[SSSSSSSSSSssssssssss] w - 20 85 0 0 75 0 2"
+  )
   s"fen ${fen.value}" should {
     "have player as P2" in {
       fen.player === Some(Player.P2)

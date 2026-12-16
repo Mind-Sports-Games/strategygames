@@ -7,7 +7,7 @@ abstract class Action(
 ) {
   def situationAfter: Situation
   // def finalizeAfter: Board //this can be added once draughts has been refactored (removing the input finalSquare)
-  def before = situationBefore.board
+  def before   = situationBefore.board
   def endsTurn = situationBefore.player != situationAfter.player
 
   def player: Player
@@ -22,6 +22,9 @@ abstract class Action(
   def toBackgammon: backgammon.Action
   def toAbalone: abalone.Action
   def toDameo: dameo.Action
+  def toEntropy: entropy.Action
+  def toFiveInARow: fiveinarow.Action
+  def toYonkoma: yonkoma.Action
 }
 
 object Action {
@@ -45,6 +48,7 @@ object Action {
 
   def wrap(action: togyzkumalak.Action): Action = action match {
     case m: togyzkumalak.Move => Move.Togyzkumalak(m)
+    case l: togyzkumalak.Lift => Lift.Togyzkumalak(l)
   }
 
   def wrap(action: go.Action): Action = action match {
@@ -71,6 +75,25 @@ object Action {
     case m: dameo.Move => Move.Dameo(m)
   }
 
+  def wrap(action: entropy.Action): Action = action match {
+    case m: entropy.Move         => Move.Entropy(m)
+    case d: entropy.Drop         => Drop.Entropy(d)
+    case p: entropy.Pass         => Pass.Entropy(p)
+    case dc: entropy.DrawCounter => DrawCounter.Entropy(dc)
+  }
+
+  def wrap(action: fiveinarow.Action): Action = action match {
+    case d: fiveinarow.Drop    => Drop.FiveInARow(d)
+    case s: fiveinarow.Swap    => Swap.FiveInARow(s)
+    case s2: fiveinarow.Swap2  => Swap2.FiveInARow(s2)
+    case o: fiveinarow.Offer10 => Offer10.FiveInARow(o)
+  }
+
+  def wrap(action: yonkoma.Action): Action = action match {
+    case m: yonkoma.Move => Move.Yonkoma(m)
+    case p: yonkoma.Pass => Pass.Yonkoma(p)
+  }
+
   def toChess(action: Action): chess.Action = action match {
     case Move.Chess(m) => m
     case Drop.Chess(d) => d
@@ -93,9 +116,10 @@ object Action {
     case _               => sys.error("Expecting a samurai action e.g. move")
   }
 
-  def toTogyzkumalak(action: Action): togyzkumalak.Move = action match {
+  def toTogyzkumalak(action: Action): togyzkumalak.Action = action match {
     case Move.Togyzkumalak(m) => m
-    case _                    => sys.error("Expecting a togyzkumalak action e.g. move")
+    case Lift.Togyzkumalak(l) => l
+    case _                    => sys.error("Expecting a togyzkumalak action e.g. move or lift")
   }
 
   def toGo(action: Action): go.Action = action match {
@@ -122,6 +146,29 @@ object Action {
   def toDameo(action: Action): dameo.Move = action match {
     case Move.Dameo(m) => m
     case _             => sys.error("Expecting a dameo action e.g. move")
+  }
+
+  def toEntropy(action: Action): entropy.Action = action match {
+    case Move.Entropy(m)         => m
+    case Drop.Entropy(d)         => d
+    case Pass.Entropy(p)         => p
+    case DrawCounter.Entropy(dc) => dc
+    case _                       =>
+      sys.error("Expecting an entropy action e.g. move, drop, pass or drawCounter")
+  }
+
+  def toFiveInARow(action: Action): fiveinarow.Action = action match {
+    case Drop.FiveInARow(d)    => d
+    case Swap.FiveInARow(s)    => s
+    case Swap2.FiveInARow(s2)  => s2
+    case Offer10.FiveInARow(o) => o
+    case _                     => sys.error("Expecting a fiveinarow action e.g. drop, swap or swap2")
+  }
+
+  def toYonkoma(action: Action): yonkoma.Action = action match {
+    case Move.Yonkoma(m) => m
+    case Pass.Yonkoma(p) => p
+    case _               => sys.error("Expecting a yonkoma action e.g. move or pass")
   }
 
 }

@@ -16,17 +16,11 @@ case object OctagonFlipello
 
   def gameFamily: GameFamily = GameFamily.Flipello()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 211
-
   override def dropsVariant      = true
   override def onlyDropsVariant  = true
   override def hasGameScore      = true
   override def canOfferDraw      = false
   override def repetitionEnabled = false
-
-  override def hasAnalysisBoard: Boolean = true
-  override def hasFishnet: Boolean       = true
 
   // cache this rather than checking with the API everytime
   override def initialFen =
@@ -39,7 +33,7 @@ case object OctagonFlipello
 
   override def specialEnd(situation: Situation) = {
     (situation.board.piecesOnBoardCount == (boardSize.width * boardSize.height) - invalidSquares.size) ||
-    (situation.board.apiPosition.legalMoves.size == 0) ||
+    (situation.board.apiPosition.legalMoveCount == 0) ||
     pendingDoublePass(situation)
   }
 

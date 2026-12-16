@@ -1,5 +1,4 @@
 package strategygames.dameo
-import strategygames.MoveMetrics
 
 import strategygames.dameo.format.Uci
 
@@ -11,9 +10,8 @@ case class Move(
     after: Board,
     autoEndTurn: Boolean,
     capture: Option[Pos] = None,
-    promotion: Option[PromotableRole] = None,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    promotion: Option[PromotableRole] = None
+) extends Action(situationBefore, after) {
 
   def situationAfter =
     Situation(
@@ -57,8 +55,6 @@ case class Move(
   def promotes = promotion.isDefined
 
   def player = piece.player
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move = Uci.Move(orig, dest, promotion)
 

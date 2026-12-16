@@ -3,13 +3,12 @@ package strategygames.abalone
 import cats.data.Validated
 import strategygames.abalone.format.{ FEN, Forsyth, Uci }
 import strategygames.abalone.variant.Variant
-import strategygames.{ ClockBase, MoveMetrics, VActionStrs }
+import strategygames.VActionStrs
 import scalalib.extensions.*
 
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -17,10 +16,9 @@ case class Game(
 ) {
   def apply(
       orig: Pos,
-      dest: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      dest: Pos
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest) map { move =>
       apply(move) -> move
     }
 
@@ -32,8 +30,7 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(move.toUci.uci, move.autoEndTurn),
-      clock = applyClock(move.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(move.toUci.uci, move.autoEndTurn)
     )
   }
 
@@ -43,14 +40,6 @@ case class Game(
   def apply(uci: Uci): Validated[String, (Game, Action)] = (uci match {
     case u: Uci.Move => apply(u)
   }) map { case (g, a) => g -> a }
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-      }
-    }
 
   private def applyActionStr(actionStr: String, endTurn: Boolean): VActionStrs =
     if (endTurn || actionStrs.size == 0)

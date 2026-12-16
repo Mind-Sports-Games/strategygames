@@ -1,15 +1,14 @@
 package strategygames.go
-import strategygames.MoveMetrics
 
 import strategygames.go.format.Uci
 
 case class SelectSquares(
     squares: List[Pos],
     situationBefore: Situation,
-    after: Board,
-    autoEndTurn: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    autoEndTurn: Boolean
 ) extends Action(situationBefore) {
+
+  lazy val after: Board = before.variant.boardAfterSelectSquares(situationBefore, squares)
 
   def situationAfter =
     Situation(finalizeAfter, if (autoEndTurn) !situationBefore.player else situationBefore.player)
@@ -24,8 +23,6 @@ case class SelectSquares(
   def applyVariantEffect = this
 
   def player = situationBefore.player
-
-  def withMetrics(m: MoveMetrics): SelectSquares = copy(metrics = m)
 
   def toUci: Uci.SelectSquares = Uci.SelectSquares(squares)
 

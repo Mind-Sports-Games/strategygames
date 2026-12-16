@@ -4,10 +4,10 @@ import cats.data.Validated
 import cats.implicits._
 import strategygames.abalone.format.Uci
 import strategygames.abalone.variant.Variant
-import strategygames.{Player, Status}
+import strategygames.{ Player, Status }
 
 case class Situation(board: Board, player: Player) {
-  def staleMate: Boolean = board.variant.specialDraw(this)// Not 'stalemate' for consistency
+  def staleMate: Boolean = board.variant.specialDraw(this) // Not 'stalemate' for consistency
 
   def autoDraw: Boolean = board.variant.repetition(this)
 

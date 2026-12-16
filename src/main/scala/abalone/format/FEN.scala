@@ -2,7 +2,7 @@ package strategygames.abalone.format
 
 import strategygames.Player
 import strategygames.abalone.variant.Variant
-import strategygames.abalone.{P1, P2, Piece, PieceMap, Role}
+import strategygames.abalone.{ P1, P2, Piece, PieceMap, Role }
 
 final case class FEN(value: String) extends AnyVal {
   override def toString = value

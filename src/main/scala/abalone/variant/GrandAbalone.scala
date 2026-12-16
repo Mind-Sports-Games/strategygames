@@ -12,9 +12,6 @@ case object GrandAbalone
       standardInitialPosition = false,
       boardType = Hex6
     ) {
-  override def perfIcon: Char = '\ue92C'
-
-  override def perfId: Int = 701
 
   override def maxUsable: Option[Int] = Option(4)
 
@@ -22,8 +19,8 @@ case object GrandAbalone
 
   override def hasPrevPlayer: Boolean = true
 
-  /** Grand Abalone has 2 plies per turn (vs 1 player-switch), so plies and
-    * turnCount diverge. Overrides base implementation accordingly.
+  /** Grand Abalone has 2 plies per turn (vs 1 player-switch), so plies and turnCount diverge. Overrides base
+    * implementation accordingly.
     */
   override def pliesFromFen(fenTurnCount: Int, player: Player, currentTurnPlies: Int = 0): Int =
     math.max(0, 2 * turnCountFromFen(fenTurnCount, player) - 1) + currentTurnPlies

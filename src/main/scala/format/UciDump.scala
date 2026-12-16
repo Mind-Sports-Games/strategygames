@@ -3,7 +3,20 @@ package strategygames.format
 import cats.data.Validated
 
 import strategygames.variant.Variant
-import strategygames.{ Action, ActionStrs, Drop, GameLogic, Move, Pass, SelectSquares }
+import strategygames.{
+  Action,
+  ActionStrs,
+  DrawCounter,
+  Drop,
+  GameLogic,
+  Lift,
+  Move,
+  Offer10,
+  Pass,
+  SelectSquares,
+  Swap,
+  Swap2
+}
 
 object UciDump {
 
@@ -32,6 +45,12 @@ object UciDump {
       strategygames.abalone.format.UciDump(actionStrs, initialFen.map(_.toAbalone), variant)
     case (GameLogic.Dameo(), Variant.Dameo(variant))               =>
       strategygames.dameo.format.UciDump(actionStrs, initialFen.map(_.toDameo), variant)
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      strategygames.entropy.format.UciDump(actionStrs, initialFen.map(_.toEntropy), variant)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      strategygames.fiveinarow.format.UciDump(actionStrs, initialFen.map(_.toFiveInARow), variant)
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      strategygames.yonkoma.format.UciDump(actionStrs, initialFen.map(_.toYonkoma), variant)
     case _                                                         => sys.error("Mismatched gamelogic types 12")
   }
 
@@ -50,6 +69,8 @@ object UciDump {
       strategygames.samurai.format.UciDump.action(variant)(a)
     case (GameLogic.Togyzkumalak(), Variant.Togyzkumalak(variant), Move.Togyzkumalak(a)) =>
       strategygames.togyzkumalak.format.UciDump.action(variant)(a)
+    case (GameLogic.Togyzkumalak(), Variant.Togyzkumalak(variant), Lift.Togyzkumalak(a)) =>
+      strategygames.togyzkumalak.format.UciDump.action(variant)(a)
     case (GameLogic.Go(), Variant.Go(variant), Drop.Go(a))                               =>
       strategygames.go.format.UciDump.action(variant)(a)
     case (GameLogic.Go(), Variant.Go(variant), Pass.Go(a))                               =>
@@ -62,6 +83,26 @@ object UciDump {
       strategygames.abalone.format.UciDump.action(variant)(a)
     case (GameLogic.Dameo(), Variant.Dameo(variant), Move.Dameo(a))                      =>
       strategygames.dameo.format.UciDump.action(variant)(a)
+    case (GameLogic.Entropy(), Variant.Entropy(variant), Move.Entropy(a))                =>
+      strategygames.entropy.format.UciDump.action(variant)(a)
+    case (GameLogic.Entropy(), Variant.Entropy(variant), Drop.Entropy(a))                =>
+      strategygames.entropy.format.UciDump.action(variant)(a)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant), Drop.FiveInARow(a))       =>
+      strategygames.fiveinarow.format.UciDump.action(variant)(a)
+    case (GameLogic.Entropy(), Variant.Entropy(variant), Pass.Entropy(a))                =>
+      strategygames.entropy.format.UciDump.action(variant)(a)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant), Swap.FiveInARow(a))       =>
+      strategygames.fiveinarow.format.UciDump.action(variant)(a)
+    case (GameLogic.Entropy(), Variant.Entropy(variant), DrawCounter.Entropy(a))         =>
+      strategygames.entropy.format.UciDump.action(variant)(a)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant), Swap2.FiveInARow(a))      =>
+      strategygames.fiveinarow.format.UciDump.action(variant)(a)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant), Offer10.FiveInARow(a))    =>
+      strategygames.fiveinarow.format.UciDump.action(variant)(a)
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant), Move.Yonkoma(a))                =>
+      strategygames.yonkoma.format.UciDump.action(variant)(a)
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant), Pass.Yonkoma(a))                =>
+      strategygames.yonkoma.format.UciDump.action(variant)(a)
     case _                                                                               => sys.error("Mismatched gamelogic types 13")
   }
 

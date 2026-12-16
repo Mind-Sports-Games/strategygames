@@ -21,6 +21,12 @@ object UciCharPair {
       strategygames.backgammon.format.UciCharPair(uci.unwrap)
     case (GameLogic.Abalone(), uci: Uci.Abalone)           => strategygames.abalone.format.UciCharPair(uci.unwrap)
     case (GameLogic.Dameo(), uci: Uci.Dameo)               => strategygames.dameo.format.UciCharPair(uci.unwrap)
+    case (GameLogic.Entropy(), uci: Uci.Entropy)           =>
+      strategygames.entropy.format.UciCharPair(uci.unwrap)
+    case (GameLogic.FiveInARow(), uci: Uci.FiveInARow)     =>
+      strategygames.fiveinarow.format.UciCharPair(uci.unwrap)
+    case (GameLogic.Yonkoma(), uci: Uci.Yonkoma)           =>
+      strategygames.yonkoma.format.UciCharPair(uci.unwrap)
     case _                                                 => sys.error("Mismatched gamelogic and UciCharPair")
   }
 

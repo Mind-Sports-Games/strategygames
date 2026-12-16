@@ -16,12 +16,7 @@ case object MiniBreakthroughTroyka
 
   def gameFamily: GameFamily = GameFamily.BreakthroughTroyka()
 
-  def perfIcon: Char                      = ''
-  def perfId: Int                         = 209
-  override def canOfferDraw               = false
-  override def p1IsBetterVariant: Boolean = true
-
-  override def hasFishnet: Boolean = true
+  override def canOfferDraw = false
 
   override def startPlayer: Player = P1
 

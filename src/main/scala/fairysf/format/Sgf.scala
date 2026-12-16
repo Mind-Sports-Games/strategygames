@@ -46,7 +46,7 @@ object Sgf {
   def actionStrsToOutput(variant: Variant, actionStrs: ActionStrs, d: Int = 0) =
     sgfPosWithPlayer(
       actionStrsToSGFPos(variant, actionStrs),
-      variant.gameFamily.playerColors.get(P1) == Some("white")
+      variant.gameFamily.playerSgfChars(P1) == 'W'
     )
       .map(turnToString)
       .drop(d)

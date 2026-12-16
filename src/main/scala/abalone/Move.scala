@@ -1,7 +1,7 @@
 package strategygames.abalone
 
 import strategygames.abalone.format.Uci
-import strategygames.{ MoveMetrics, Player }
+import strategygames.Player
 
 case class Move(
     player: Player,
@@ -10,9 +10,8 @@ case class Move(
     situationBefore: Situation,
     after: Board,
     autoEndTurn: Boolean,
-    capture: Option[Pos] = None,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    capture: Option[Pos] = None
+) extends Action(situationBefore, after) {
   def withHistory(h: History) = copy(after = after withHistory h)
 
   override def finalizeAfter: Board = after.variant.finalizeBoardAfter(this)
@@ -23,8 +22,6 @@ case class Move(
 
   // does this move capture an opponent piece?
   def captures = capture.isDefined
-
-  override def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   override def toUci: Uci.Move = Uci.Move(orig, dest)
 

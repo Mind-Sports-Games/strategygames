@@ -3,8 +3,8 @@ package format.pgn
 
 import cats.data.Validated
 import strategygames.abalone.format.Uci
-import strategygames.format.pgn.{ParsedPgn, Sans, Tags}
-import strategygames.{ActionStrs, ByoyomiClock, Clock, Action => StratAction, Situation => StratSituation}
+import strategygames.format.pgn.{ ParsedPgn, Sans, Tags }
+import strategygames.{ Action => StratAction, ActionStrs, Situation => StratSituation }
 
 object Reader {
   sealed trait Result {
@@ -75,12 +75,7 @@ object Reader {
     )
     g.copy(
       startedAtPly = g.plies,
-      startedAtTurn = g.turnCount,
-      clock = tags.clockConfig.flatMap {
-        case fc: Clock.Config        => Some(Clock.apply(fc))
-        case bc: ByoyomiClock.Config => Some(ByoyomiClock.apply(bc))
-        case _                       => None
-      }
+      startedAtTurn = g.turnCount
     )
   }
 }

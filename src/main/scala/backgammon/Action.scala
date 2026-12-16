@@ -1,14 +1,12 @@
 package strategygames.backgammon
 import strategygames.backgammon.format.Uci
-import strategygames.MoveMetrics
 import strategygames.Player
 
 import scala.annotation.nowarn
 
 abstract class Action(
     situationBefore: Situation,
-    @nowarn after: Board,
-    @nowarn metrics: MoveMetrics = MoveMetrics()
+    @nowarn after: Board
 ) {
 
   def forced = situationBefore.forcedAction.nonEmpty
@@ -21,7 +19,6 @@ abstract class Action(
 
   def player: Player
 
-  def withMetrics(m: MoveMetrics): Action
   def toUci: Uci
 
 }

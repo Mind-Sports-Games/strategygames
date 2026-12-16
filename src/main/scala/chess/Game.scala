@@ -1,5 +1,5 @@
 package strategygames.chess
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 import scalalib.extensions.*
@@ -10,7 +10,6 @@ import strategygames.chess.format.{ pgn, Uci }
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -19,10 +18,9 @@ case class Game(
   def apply(
       orig: Pos,
       dest: Pos,
-      promotion: Option[PromotableRole] = None,
-      metrics: MoveMetrics = MoveMetrics()
+      promotion: Option[PromotableRole] = None
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest, promotion).map(_.normalizeCastle.withMetrics(metrics)) map { move =>
+    situation.move(orig, dest, promotion).map(_.normalizeCastle) map { move =>
       apply(move) -> move
     }
 
@@ -34,17 +32,15 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(pgn.Dumper(situation, move, newSituation)),
-      clock = applyClock(move.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(pgn.Dumper(situation, move, newSituation))
     )
   }
 
   def drop(
       role: Role,
-      pos: Pos,
-      metrics: MoveMetrics = MoveMetrics()
+      pos: Pos
   ): Validated[String, (Game, Drop)] =
-    situation.drop(role, pos).map(_ withMetrics metrics) map { drop =>
+    situation.drop(role, pos) map { drop =>
       applyDrop(drop) -> drop
     }
 
@@ -56,18 +52,9 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(pgn.Dumper(drop, newSituation)),
-      clock = applyClock(drop.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(pgn.Dumper(drop, newSituation))
     )
   }
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-      }
-    }
 
   def apply(uci: Uci.Move): Validated[String, (Game, Move)] = apply(uci.orig, uci.dest, uci.promotion)
   def apply(uci: Uci.Drop): Validated[String, (Game, Drop)] = drop(uci.role, uci.pos)

@@ -1,5 +1,4 @@
 package strategygames.togyzkumalak
-import strategygames.MoveMetrics
 
 import scala.annotation.nowarn
 import strategygames.togyzkumalak.format.Uci
@@ -12,8 +11,7 @@ case class Move(
     after: Board,
     autoEndTurn: Boolean,
     capture: Option[Pos] = None,
-    promotion: Option[PromotableRole] = None,
-    metrics: MoveMetrics = MoveMetrics()
+    promotion: Option[PromotableRole] = None
 ) extends Action(situationBefore) {
 
   def situationAfter =
@@ -36,8 +34,6 @@ case class Move(
   def player = piece.player
 
   def withPromotion(@nowarn op: Option[PromotableRole]): Option[Move] = None
-
-  def withMetrics(m: MoveMetrics): Move = copy(metrics = m)
 
   def toUci: Uci.Move = Uci.Move(orig, dest, promotion)
 

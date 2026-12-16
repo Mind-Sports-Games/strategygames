@@ -1,13 +1,6 @@
 package strategygames.dameo
 package format.pdn
-import strategygames.{
-  Action => StratAction,
-  ActionStrs,
-  ByoyomiClock,
-  Clock,
-  Move => StratMove,
-  Situation => StratSituation
-}
+import strategygames.{ Action => StratAction, ActionStrs, Move => StratMove, Situation => StratSituation }
 import strategygames.format.pgn.{ ParsedPgn => ParsedPdn, Sans, Tags }
 
 import strategygames.dameo.format.Uci
@@ -107,12 +100,7 @@ object Reader {
     )
     g.copy(
       startedAtPly = g.plies,
-      startedAtTurn = g.turnCount,
-      clock = tags.clockConfig.flatMap {
-        case fc: Clock.Config        => Some(Clock.apply(fc))
-        case bc: ByoyomiClock.Config => Some(ByoyomiClock.apply(bc))
-        case _                       => None
-      }
+      startedAtTurn = g.turnCount
     )
   }
 }

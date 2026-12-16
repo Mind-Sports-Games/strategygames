@@ -1,5 +1,4 @@
 package strategygames.chess
-import strategygames.MoveMetrics
 
 import cats.syntax.option.none
 
@@ -10,12 +9,11 @@ case class Drop(
     pos: Pos,
     situationBefore: Situation,
     after: Board,
-    autoEndTurn: Boolean,
-    metrics: MoveMetrics = MoveMetrics()
+    autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter =
-    Situation(finalizeAfter, if (autoEndTurn) !piece.player else piece.player)
+    finalizeAfter situationOf (if (autoEndTurn) !piece.player else piece.player)
 
   def withHistory(h: History) = copy(after = after withHistory h)
 
@@ -43,8 +41,6 @@ case class Drop(
   def player = piece.player
 
   def withAfter(newBoard: Board) = copy(after = newBoard)
-
-  def withMetrics(m: MoveMetrics): Drop = copy(metrics = m)
 
   def toUci: Uci.Drop = Uci.Drop(piece.role, pos)
 

@@ -26,7 +26,9 @@ class FairyFENTest extends Specification with ValidatedMatchers {
       FEN("9/5kR1C/9/9/9/9/9/5A2B/9/4K4 b - - 0 1").invertPlayer.flatMap(_.player) === Some(Player.P1)
     }
     "have P2 as the player when inverting the invert" in {
-      FEN("9/5kR1C/9/9/9/9/9/5A2B/9/4K4 b - - 0 1").invertPlayer.flatMap(_.invertPlayer.flatMap(_.player)) === Some(Player.P2)
+      FEN("9/5kR1C/9/9/9/9/9/5A2B/9/4K4 b - - 0 1").invertPlayer.flatMap(
+        _.invertPlayer.flatMap(_.player)
+      ) === Some(Player.P2)
     }
   }
 

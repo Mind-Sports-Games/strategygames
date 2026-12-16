@@ -16,11 +16,6 @@ case object Flipello
 
   def gameFamily: GameFamily = GameFamily.Flipello()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 204
-
-  override def baseVariant: Boolean = true
-
   override def dropsVariant      = true
   override def onlyDropsVariant  = true
   override def hasGameScore      = true
@@ -35,7 +30,7 @@ case object Flipello
 
   override def specialEnd(situation: Situation) = {
     (situation.board.piecesOnBoardCount == boardSize.width * boardSize.height) ||
-    (situation.board.apiPosition.legalMoves.size == 0) ||
+    (situation.board.apiPosition.legalMoveCount == 0) ||
     pendingDoublePass(situation)
   }
 

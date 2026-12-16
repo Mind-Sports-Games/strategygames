@@ -22,29 +22,13 @@ abstract class Variant private[variant] (
 
   def exotic = true
 
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = true
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = false
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = true
-
-  def materialImbalanceVariant: Boolean = false
-
   def dropsVariant: Boolean     = true
   def onlyDropsVariant: Boolean = false
   def hasGameScore: Boolean     = true
 
-  def canOfferDraw: Boolean       = false
-  def ignoreSubmitAction: Boolean = true
+  def canOfferDraw: Boolean = false
 
   def repetitionEnabled: Boolean = false
-
-  def perfId: Int
-  def perfIcon: Char
 
   def initialFen: FEN = FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 F 1")
 
@@ -60,8 +44,6 @@ abstract class Variant private[variant] (
   def pieces: PieceMap = initialFen.pieces
 
   def startPlayer: Player = P1
-
-  def recalcStartPlayerForStats: Boolean = true
 
   def numStartingPiecesPerPlayer: Int = 15
 
@@ -165,13 +147,13 @@ abstract class Variant private[variant] (
   }
 
   private def actionsContinueTurnOrEnd(actionsWithLookAhead: Iterable[(Action, Boolean)]): Boolean =
-    actionsWithLookAhead.map(_._2).toSet.contains(true)
+    actionsWithLookAhead.exists(_._2)
 
   private def actionCanContinueTurnOrEnd(action: Action): Boolean =
-    action.lazySituationAfter.canMove ||
+    action.lazySituationAfter.end ||
+      action.lazySituationAfter.canMove ||
       action.lazySituationAfter.canLift ||
-      action.lazySituationAfter.canDrop ||
-      action.lazySituationAfter.end
+      action.lazySituationAfter.canDrop
 
   private def generateMoves(situation: Situation) =
     situation.board
@@ -692,18 +674,21 @@ abstract class Variant private[variant] (
 
   private def cubeValue(board: Board): Int = board.cubeData.map(_.value).getOrElse(1)
 
-  // situation.player is the loser's perspective at game end: the game-ending Lift has
-  // playerAfter = !player, so situation.player is the player who just lost the point.
-  // Cube drop is handled first (a dropped cube ends the game before any bear-off). A loser
-  // still in contact (!racePosition) or with a checker in the opponent's home scores a
-  // backgammon; both paths give cubeValue * 3, so either classification of a finished
-  // position yields the same value.
-  def pointValue(situation: Situation): Int =
+  // The points at stake if `loser` lost the point now. Cube drop is handled first (a dropped
+  // cube ends the game before any bear-off). A loser still in contact (!racePosition) or with a
+  // checker in the opponent's home scores a backgammon; both paths give cubeValue * 3, so either
+  // classification of a finished position yields the same value.
+  def pointValue(situation: Situation, loser: Player): Int =
     if (cubeRejected(situation.board)) cubeValue(situation.board)
     else if (!situation.board.racePosition) cubeValue(situation.board) * 3
-    else if (backgammonPosition(situation, situation.player)) cubeValue(situation.board) * 3
-    else if (gammonPosition(situation, situation.player)) cubeValue(situation.board) * 2
+    else if (backgammonPosition(situation, loser)) cubeValue(situation.board) * 3
+    else if (gammonPosition(situation, loser)) cubeValue(situation.board) * 2
     else cubeValue(situation.board)
+
+  // The value of a point that has just ended. situation.player is the loser's perspective at
+  // game end: the game-ending Lift has playerAfter = !player, so situation.player is the player
+  // who just lost the point (and a cube drop is handled first in pointValue(situation, loser)).
+  def pointValue(situation: Situation): Int = pointValue(situation, situation.player)
 
   // need to count pieces in pockets so just look at score
   def materialImbalance(board: Board): Int = board.history.score.p2 - board.history.score.p1

@@ -54,7 +54,7 @@ class BackgammonSituationTest extends Specification with ValidatedMatchers {
     }
     // We've verified that orElse wont be hit in the test above
     // but we need to use the non option value now
-    val g1: Game = g1option.getOrElse(init.pp("this should never print"))
+    val g1: Game               = g1option.getOrElse(init.pp("this should never print"))
     "have valid moves after initial random dice roll" in {
       g1.situation.canMove === true
       g1.situation.canDrop === false
@@ -84,8 +84,8 @@ class BackgammonSituationTest extends Specification with ValidatedMatchers {
       g1.situation.board.history.hasRolledDiceThisTurn === true
       g0.situation.board.pieces === g1.situation.board.pieces
     }
-    val m1: Move = g1.situation.moves.values.flatten[Move].head
-    val g2: Game = g1.apply(m1)
+    val m1: Move               = g1.situation.moves.values.flatten[Move].head
+    val g2: Game               = g1.apply(m1)
     "be valid after initial first move" in {
       g2.situation.canMove === true
       g2.situation.canDrop === false
@@ -114,8 +114,8 @@ class BackgammonSituationTest extends Specification with ValidatedMatchers {
       g2.situation.board.racePosition === false
       g2.situation.board.history.hasRolledDiceThisTurn === true
     }
-    val m2: Move = g2.situation.moves.values.flatten[Move].head
-    val g3: Game = g2.apply(m2)
+    val m2: Move               = g2.situation.moves.values.flatten[Move].head
+    val g3: Game               = g2.apply(m2)
     "be valid after initial second move" in {
       g3.situation.canMove === false
       g3.situation.canDrop === false
@@ -140,7 +140,7 @@ class BackgammonSituationTest extends Specification with ValidatedMatchers {
       g3.situation.board.racePosition === false
       g3.situation.board.history.hasRolledDiceThisTurn === true
     }
-    val g4: Game = g3.endTurn() match {
+    val g4: Game               = g3.endTurn() match {
       case Valid((g, _)) => g
       case _             => g3.pp("this should never print")
     }
@@ -170,8 +170,8 @@ class BackgammonSituationTest extends Specification with ValidatedMatchers {
       g4.situation.board.history.hasRolledDiceThisTurn === false
       g4.situation.player !== g3.situation.player
     }
-    val ca1: CubeAction = g4.situation.cubeActions.head
-    val g5: Game = g4.applyCubeAction(ca1)
+    val ca1: CubeAction        = g4.situation.cubeActions.head
+    val g5: Game               = g4.applyCubeAction(ca1)
     "be valid after offer double applied" in {
       g5.situation.canMove === false
       g5.situation.canDrop === false
@@ -199,8 +199,8 @@ class BackgammonSituationTest extends Specification with ValidatedMatchers {
       g5.situation.board.history.hasRolledDiceThisTurn === false
       g5.situation.player !== g4.situation.player
     }
-    val ca2: CubeAction = g5.situation.cubeActions.filter(_.interaction.name == "reject").head
-    val g6: Game = g5.applyCubeAction(ca2)
+    val ca2: CubeAction        = g5.situation.cubeActions.filter(_.interaction.name == "reject").head
+    val g6: Game               = g5.applyCubeAction(ca2)
     "be valid after cube offer rejected" in {
       g6.situation.end === true
       g6.situation.winner.nonEmpty === true

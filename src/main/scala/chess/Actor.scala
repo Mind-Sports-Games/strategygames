@@ -109,18 +109,19 @@ final case class Actor(
    *
    *  critical function. optimize for performance.
    */
-  def kingSafetyMoveFilter(ms: List[Move]): List[Move] = {
-    val filter: Piece => Boolean =
-      if ((piece is King) || check) _ => true else _.role.projection
-    val stableKingPos            = if (piece is King) None else board kingPosOf player
-    ms filter { m =>
-      board.variant.kingSafety(
-        m,
-        filter,
-        stableKingPos orElse (m.after kingPosOf player)
-      )
-    }
-  }
+  def kingSafetyMoveFilter(ms: List[Move]): List[Move] = ms filter keepsKingSafe
+
+  def keepsKingSafe(m: Move): Boolean =
+    board.variant.kingSafety(
+      m,
+      kingSafetyThreatFilter,
+      stableKingPos orElse (m.after kingPosOf player)
+    )
+
+  private lazy val kingSafetyThreatFilter: Piece => Boolean =
+    if ((piece is King) || check) _ => true else _.role.projection
+
+  private lazy val stableKingPos: Option[Pos] = if (piece is King) None else board kingPosOf player
 
   lazy val check: Boolean = board check player
 
@@ -151,12 +152,12 @@ final case class Actor(
       mustNotBeAttacked = kingPath.filter(
                             _ != newKingPos || kingPos == newKingPos
                           )
-      if !mustNotBeAttacked.exists(p => board.variant.kingThreatened(b1, !player, p))
+      if !mustNotBeAttacked.exists(p => board.variant.kingThreatened(b1, !player, p, validatingCheck = true))
       // Test the final king position seperately, after the rook has been moved.
       b2               <- b1 take rookPos
       b3               <- b2.place(Piece(player, King), newKingPos)
       b4               <- b3.place(Piece(player, Rook), newRookPos)
-      if !board.variant.kingThreatened(b4, !player, newKingPos)
+      if !board.variant.kingThreatened(b4, !player, newKingPos, validatingCheck = true)
       b5                = b4 updateHistory (_ withoutCastles player)
       castle            = Option((kingPos -> newKingPos, rookPos -> newRookPos))
     } yield {

@@ -18,17 +18,10 @@ case object Amazons
 
   def gameFamily: GameFamily = GameFamily.Amazons()
 
-  def perfIcon: Char = '€'
-  def perfId: Int    = 206
-
-  override def baseVariant           = true
   override def repetitionEnabled     = false
   override def dropsVariant          = true
   override def canOfferDraw          = false
   override val switchPlayerAfterMove = false
-
-  override def hasAnalysisBoard: Boolean = true
-  override def hasFishnet: Boolean       = false
 
   // cache this rather than checking with the API everytime
   override def initialFen =
@@ -60,7 +53,8 @@ case object Amazons
     fen.toString.replace("P", "p").replace(",/", "/").dropRight(1)
   }
 
-  private def fullPockets: String = s"[${"P" * 46}${"p" * 46}]"
+  // the fen always shows full pockets of arrows, whatever is on the board
+  val fullPockets: String = s"[${"P" * 46}${"p" * 46}]"
 
   override def exportBoardFen(board: Board): FEN =
     FEN(
@@ -235,7 +229,7 @@ case object Amazons
     Api.validateFEN(fishnetKey, board.apiPosition.fen.value)
 
   override def staleMate(situation: Situation): Boolean     = false
-  override def specialEnd(situation: Situation): Boolean    = situation.board.apiPosition.legalMoves.isEmpty
+  override def specialEnd(situation: Situation): Boolean    = situation.board.apiPosition.legalMoveCount == 0
   override def winner(situation: Situation): Option[Player] =
     if (specialEnd(situation)) Option(!situation.player)
     else None

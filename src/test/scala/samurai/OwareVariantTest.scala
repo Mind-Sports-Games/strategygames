@@ -1067,7 +1067,7 @@ class OwareVariantTestIsometry extends strategygames.chess.ChessTest {
         "f1e2",
         "f2d2" // TODO doesn't like final move for some reason?
       ).map(uciStr => StratUci(lib, gameFamily, uciStr).get)
-    ) .toOption must beSome.like { case gameData =>
+    ).toOption must beSome.like { case gameData =>
       val fen1 = StratForsyth.>>(lib, gameData.game)
       val fen2 = StratForsyth.>>(lib, gameData.fenGame)
       fen1 === fen2

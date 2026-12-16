@@ -6,8 +6,7 @@ sealed abstract class DiceRoll(
     val dice: List[Int],
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -32,8 +31,7 @@ object DiceRoll {
         dr.dice,
         Situation.Chess(dr.situationBefore),
         Board.Chess(dr.after),
-        dr.autoEndTurn,
-        dr.metrics
+        dr.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.Chess(dr.situationAfter)
@@ -52,6 +50,9 @@ object DiceRoll {
     def toBackgammon   = sys.error("Can't make a backgammon DiceRoll from a chess DiceRoll")
     def toAbalone      = sys.error("Can't make an abalone DiceRoll from a chess DiceRoll")
     def toDameo        = sys.error("Can't make a dameo DiceRoll from a chess DiceRoll")
+    def toEntropy      = sys.error("Can't make an entropy DiceRoll from a chess DiceRoll")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow DiceRoll from a chess DiceRoll")
+    def toYonkoma      = sys.error("Can't make a yonkoma DiceRoll from a chess DiceRoll")
 
   }
 
@@ -60,8 +61,7 @@ object DiceRoll {
         dr.dice,
         Situation.Backgammon(dr.situationBefore),
         Board.Backgammon(dr.after),
-        false,
-        dr.metrics
+        false
       ) {
 
     def situationAfter: Situation = Situation.Backgammon(dr.situationAfter)
@@ -80,6 +80,9 @@ object DiceRoll {
     def toBackgammon   = dr
     def toAbalone      = sys.error("Can't make an abalone DiceRoll from a backgammon DiceRoll")
     def toDameo        = sys.error("Can't make a dameo DiceRoll from a backgammon DiceRoll")
+    def toEntropy      = sys.error("Can't make an entropy DiceRoll from a backgammon DiceRoll")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow DiceRoll from a backgammon DiceRoll")
+    def toYonkoma      = sys.error("Can't make a yonkoma DiceRoll from a backgammon DiceRoll")
 
   }
 

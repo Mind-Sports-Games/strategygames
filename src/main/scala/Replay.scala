@@ -2,7 +2,7 @@ package strategygames
 
 import cats.data.Validated
 import cats.implicits._
-import strategygames.format.{FEN, Uci}
+import strategygames.format.{ FEN, Uci }
 import strategygames.variant.Variant
 
 sealed abstract class Replay(val setup: Game, val actions: List[Action], val state: Game) {
@@ -92,7 +92,10 @@ object Replay {
   final case class Togyzkumalak(r: togyzkumalak.Replay)
       extends Replay(
         Game.Togyzkumalak(r.setup),
-        r.actions.map((m: togyzkumalak.Move) => Move.Togyzkumalak(m)),
+        r.actions.map {
+          case m: togyzkumalak.Move => Move.Togyzkumalak(m)
+          case l: togyzkumalak.Lift => Lift.Togyzkumalak(l)
+        },
         Game.Togyzkumalak(r.state)
       ) {
     def copy(state: Game): Replay = state match {
@@ -160,6 +163,42 @@ object Replay {
     }
   }
 
+  final case class Entropy(r: entropy.Replay)
+      extends Replay(
+        Game.Entropy(r.setup),
+        r.actions.map((a: entropy.Action) => Action.wrap(a)),
+        Game.Entropy(r.state)
+      ) {
+    def copy(state: Game): Replay = state match {
+      case Game.Entropy(state) => Replay.wrap(r.copy(state = state))
+      case _                   => sys.error("Unable to copy an entropy replay with a non-entropy state")
+    }
+  }
+
+  final case class FiveInARow(r: fiveinarow.Replay)
+      extends Replay(
+        Game.FiveInARow(r.setup),
+        r.actions.map((a: fiveinarow.Action) => Action.wrap(a)),
+        Game.FiveInARow(r.state)
+      ) {
+    def copy(state: Game): Replay = state match {
+      case Game.FiveInARow(state) => Replay.wrap(r.copy(state = state))
+      case _                      => sys.error("Unable to copy a fiveinarow replay with a non-fiveinarow state")
+    }
+  }
+
+  final case class Yonkoma(r: yonkoma.Replay)
+      extends Replay(
+        Game.Yonkoma(r.setup),
+        r.actions.map((a: yonkoma.Action) => Action.wrap(a)),
+        Game.Yonkoma(r.state)
+      ) {
+    def copy(state: Game): Replay = state match {
+      case Game.Yonkoma(state) => Replay.wrap(r.copy(state = state))
+      case _                   => sys.error("Unable to copy a yonkoma replay with a non-yonkoma state")
+    }
+  }
+
   def apply(lib: GameLogic, setup: Game, actions: List[Action], state: Game): Replay =
     (lib, setup, state) match {
       case (GameLogic.Draughts(), Game.Draughts(setup), Game.Draughts(state))             =>
@@ -180,6 +219,12 @@ object Replay {
         Abalone(abalone.Replay(setup, actions.map(Action.toAbalone), state))
       case (GameLogic.Dameo(), Game.Dameo(setup), Game.Dameo(state))                      =>
         Dameo(dameo.Replay(setup, actions.map(Action.toDameo), state))
+      case (GameLogic.Entropy(), Game.Entropy(setup), Game.Entropy(state))                =>
+        Entropy(entropy.Replay(setup, actions.map(Action.toEntropy), state))
+      case (GameLogic.FiveInARow(), Game.FiveInARow(setup), Game.FiveInARow(state))       =>
+        FiveInARow(fiveinarow.Replay(setup, actions.map(Action.toFiveInARow), state))
+      case (GameLogic.Yonkoma(), Game.Yonkoma(setup), Game.Yonkoma(state))                =>
+        Yonkoma(yonkoma.Replay(setup, actions.map(Action.toYonkoma), state))
       case _                                                                              => sys.error("Mismatched gamelogic types 5")
     }
 
@@ -316,6 +361,45 @@ object Replay {
             message
           )
       }
+    case (GameLogic.Entropy(), FEN.Entropy(initialFen), Variant.Entropy(variant))                =>
+      entropy.Replay.gameWithUciWhileValid(
+        actionStrs,
+        initialFen,
+        variant
+      ) match {
+        case (game, gameswithsan, message) =>
+          (
+            Game.Entropy(game),
+            gameswithsan.map { case (g, u) => (Game.Entropy(g), Uci.EntropyWithSan(u)) },
+            message
+          )
+      }
+    case (GameLogic.FiveInARow(), FEN.FiveInARow(initialFen), Variant.FiveInARow(variant))       =>
+      fiveinarow.Replay.gameWithUciWhileValid(
+        actionStrs,
+        initialFen,
+        variant
+      ) match {
+        case (game, gameswithsan, message) =>
+          (
+            Game.FiveInARow(game),
+            gameswithsan.map { case (g, u) => (Game.FiveInARow(g), Uci.FiveInARowWithSan(u)) },
+            message
+          )
+      }
+    case (GameLogic.Yonkoma(), FEN.Yonkoma(initialFen), Variant.Yonkoma(variant))                =>
+      yonkoma.Replay.gameWithUciWhileValid(
+        actionStrs,
+        initialFen,
+        variant
+      ) match {
+        case (game, gameswithsan, message) =>
+          (
+            Game.Yonkoma(game),
+            gameswithsan.map { case (g, u) => (Game.Yonkoma(g), Uci.YonkomaWithSan(u)) },
+            message
+          )
+      }
     case _                                                                                       => sys.error("Mismatched gamelogic types 7")
   }
 
@@ -388,6 +472,24 @@ object Replay {
         .situations(actionStrs, initialFen.map(_.toDameo), variant)
         .toEither
         .map(s => s.map(Situation.Dameo.apply))
+        .toValidated
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      entropy.Replay
+        .situations(actionStrs, initialFen.map(_.toEntropy), variant)
+        .toEither
+        .map(s => s.map(Situation.Entropy.apply))
+        .toValidated
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      fiveinarow.Replay
+        .situations(actionStrs, initialFen.map(_.toFiveInARow), variant)
+        .toEither
+        .map(s => s.map(Situation.FiveInARow.apply))
+        .toValidated
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      yonkoma.Replay
+        .situations(actionStrs, initialFen.map(_.toYonkoma), variant)
+        .toEither
+        .map(s => s.map(Situation.Yonkoma.apply))
         .toValidated
     case _                                                         => sys.error("Mismatched gamelogic types 8")
   }
@@ -464,6 +566,30 @@ object Replay {
       }
     )
 
+  private def entropyUcis(ucis: List[Uci]): List[entropy.format.Uci] =
+    ucis.flatMap(u =>
+      u match {
+        case u: Uci.Entropy => Some(u.unwrap)
+        case _              => None
+      }
+    )
+
+  private def fiveinarowUcis(ucis: List[Uci]): List[fiveinarow.format.Uci] =
+    ucis.flatMap(u =>
+      u match {
+        case u: Uci.FiveInARow => Some(u.unwrap)
+        case _                 => None
+      }
+    )
+
+  private def yonkomaUcis(ucis: List[Uci]): List[yonkoma.format.Uci] =
+    ucis.flatMap(u =>
+      u match {
+        case u: Uci.Yonkoma => Some(u.unwrap)
+        case _              => None
+      }
+    )
+
   def boardsFromUci(
       lib: GameLogic,
       ucis: List[Uci],
@@ -530,6 +656,24 @@ object Replay {
         .toEither
         .map(b => b.map(Board.Dameo.apply))
         .toValidated
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      entropy.Replay
+        .boardsFromUci(entropyUcis(ucis), initialFen.map(_.toEntropy), variant)
+        .toEither
+        .map(b => b.map(Board.Entropy.apply))
+        .toValidated
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      fiveinarow.Replay
+        .boardsFromUci(fiveinarowUcis(ucis), initialFen.map(_.toFiveInARow), variant)
+        .toEither
+        .map(b => b.map(Board.FiveInARow.apply))
+        .toValidated
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      yonkoma.Replay
+        .boardsFromUci(yonkomaUcis(ucis), initialFen.map(_.toYonkoma), variant)
+        .toEither
+        .map(b => b.map(Board.Yonkoma.apply))
+        .toValidated
     case _                                                         => sys.error("Mismatched gamelogic types 8a")
   }
 
@@ -594,6 +738,24 @@ object Replay {
         .toEither
         .map(s => s.map(Situation.Dameo.apply))
         .toValidated
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      entropy.Replay
+        .situationsFromUci(entropyUcis(ucis), initialFen.map(_.toEntropy), variant)
+        .toEither
+        .map(s => s.map(Situation.Entropy.apply))
+        .toValidated
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      fiveinarow.Replay
+        .situationsFromUci(fiveinarowUcis(ucis), initialFen.map(_.toFiveInARow), variant)
+        .toEither
+        .map(s => s.map(Situation.FiveInARow.apply))
+        .toValidated
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      yonkoma.Replay
+        .situationsFromUci(yonkomaUcis(ucis), initialFen.map(_.toYonkoma), variant)
+        .toEither
+        .map(s => s.map(Situation.Yonkoma.apply))
+        .toValidated
     case _                                                         => sys.error("Mismatched gamelogic types 9")
   }
 
@@ -645,6 +807,18 @@ object Replay {
       dameo.Replay
         .gameFromUciStrings(ucis.flatten.toList, initialFen.map(_.toDameo), variant)
         .map(Game.Dameo.apply)
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      entropy.Replay
+        .gameFromUciStrings(ucis.flatten.toList, initialFen.map(_.toEntropy), variant)
+        .map(Game.Entropy.apply)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      fiveinarow.Replay
+        .gameFromUciStrings(ucis.flatten.toList, initialFen.map(_.toFiveInARow), variant)
+        .map(Game.FiveInARow.apply)
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      yonkoma.Replay
+        .gameFromUciStrings(ucis.flatten.toList, initialFen.map(_.toYonkoma), variant)
+        .map(Game.Yonkoma.apply)
     case _                                                         => sys.error("Mismatched gamelogic types for Replay 10")
   }
 
@@ -709,6 +883,24 @@ object Replay {
         .toEither
         .map(r => Replay.Dameo(r))
         .toValidated
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      entropy.Replay
+        .apply(entropyUcis(ucis), initialFen.map(_.toEntropy), variant)
+        .toEither
+        .map(r => Replay.Entropy(r))
+        .toValidated
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      fiveinarow.Replay
+        .apply(fiveinarowUcis(ucis), initialFen.map(_.toFiveInARow), variant)
+        .toEither
+        .map(r => Replay.FiveInARow(r))
+        .toValidated
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      yonkoma.Replay
+        .apply(yonkomaUcis(ucis), initialFen.map(_.toYonkoma), variant)
+        .toEither
+        .map(r => Replay.Yonkoma(r))
+        .toValidated
     case _                                                         => sys.error("Mismatched gamelogic types Replay 11")
   }
 
@@ -737,6 +929,12 @@ object Replay {
       abalone.Replay.plyAtFen(actionStrs, initialFen.map(_.toAbalone), variant, atFen)
     case (GameLogic.Dameo(), Variant.Dameo(variant), FEN.Dameo(atFen))                      =>
       dameo.Replay.plyAtFen(actionStrs, initialFen.map(_.toDameo), variant, atFen)
+    case (GameLogic.Entropy(), Variant.Entropy(variant), FEN.Entropy(atFen))                =>
+      entropy.Replay.plyAtFen(actionStrs, initialFen.map(_.toEntropy), variant, atFen)
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant), FEN.FiveInARow(atFen))       =>
+      fiveinarow.Replay.plyAtFen(actionStrs, initialFen.map(_.toFiveInARow), variant, atFen)
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant), FEN.Yonkoma(atFen))                =>
+      yonkoma.Replay.plyAtFen(actionStrs, initialFen.map(_.toYonkoma), variant, atFen)
     case _                                                                                  => sys.error("Mismatched gamelogic types 10")
   }
 
@@ -749,5 +947,8 @@ object Replay {
   def wrap(r: backgammon.Replay)   = Backgammon(r)
   def wrap(r: abalone.Replay)      = Abalone(r)
   def wrap(r: dameo.Replay)        = Dameo(r)
+  def wrap(r: entropy.Replay)      = Entropy(r)
+  def wrap(r: fiveinarow.Replay)   = FiveInARow(r)
+  def wrap(r: yonkoma.Replay)      = Yonkoma(r)
 
 }

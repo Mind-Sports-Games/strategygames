@@ -1,5 +1,5 @@
 package strategygames.samurai
-import strategygames.{ ClockBase, MoveMetrics, Player, VActionStrs }
+import strategygames.{ Player, VActionStrs }
 
 import cats.data.Validated
 import scalalib.extensions.*
@@ -9,7 +9,6 @@ import strategygames.samurai.format.{ FEN, Uci }
 case class Game(
     situation: Situation,
     actionStrs: VActionStrs = Vector(),
-    clock: Option[ClockBase] = None,
     plies: Int = 0,
     turnCount: Int = 0,
     startedAtPly: Int = 0,
@@ -18,10 +17,9 @@ case class Game(
   def apply(
       orig: Pos,
       dest: Pos,
-      promotion: Option[PromotableRole] = None,
-      metrics: MoveMetrics = MoveMetrics()
+      promotion: Option[PromotableRole] = None
   ): Validated[String, (Game, Move)] =
-    situation.move(orig, dest, promotion).map(_ withMetrics metrics) map { move =>
+    situation.move(orig, dest, promotion) map { move =>
       apply(move) -> move
     }
 
@@ -33,21 +31,12 @@ case class Game(
       situation = newSituation,
       plies = plies + 1,
       turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(move.toUci.uci),
-      clock = applyClock(move.metrics, newSituation.status.isEmpty, switchPlayer)
+      actionStrs = applyActionStr(move.toUci.uci)
     )
   }
 
   def apply(uci: Uci.Move): Validated[String, (Game, Move)] =
     apply(uci.orig, uci.dest, uci.promotion)
-
-  private def applyClock(metrics: MoveMetrics, gameActive: Boolean, switchClock: Boolean) =
-    clock.map { c =>
-      {
-        val newC = c.step(metrics, gameActive, switchClock)
-        if (turnCount - startedAtTurn == 1 && switchClock) newC.start else newC
-      }
-    }
 
   private def applyActionStr(actionStr: String): VActionStrs =
     if (hasJustSwitchedTurns || actionStrs.size == 0)

@@ -13,7 +13,7 @@ case class Situation(board: Board, player: Player) {
 
   lazy val moves: Map[Pos, List[Move]] = board.variant.validMoves(this)
 
-  private val movesList: List[Move] = moves.values.flatten.toList
+  private lazy val movesList: List[Move] = moves.values.flatten.toList
 
   lazy val destinations: Map[Pos, List[Pos]] = moves.view.mapValues { _ map (_.dest) }.to(Map)
 
@@ -21,29 +21,49 @@ case class Situation(board: Board, player: Player) {
 
   def dropsByRole: Option[Map[Role, List[Pos]]] = board.variant.possibleDropsByRole(this)
 
-  def dropsAsDrops: List[Drop] = board.variant.validDrops(this)
+  lazy val dropsAsDrops: List[Drop] = board.variant.validDrops(this)
 
-  def lifts: List[Lift] = board.variant.validLifts(this)
+  lazy val lifts: List[Lift] = board.variant.validLifts(this)
 
-  def diceRolls: List[DiceRoll] = board.variant.validDiceRolls(this)
+  lazy val diceRolls: List[DiceRoll] = board.variant.validDiceRolls(this)
 
   def undos: List[Undo] = undo.toList
 
-  def endTurns: List[EndTurn] = endTurn.toList
+  lazy val endTurns: List[EndTurn] = endTurn.toList
 
-  def cubeActions: List[CubeAction] = board.variant.validCubeActions(this)
+  lazy val cubeActions: List[CubeAction] = board.variant.validCubeActions(this)
 
   // don't include undos as it is not a progressive action
-  def actions: List[Action] =
+  lazy val actions: List[Action] =
     movesList ::: dropsAsDrops ::: lifts ::: diceRolls ::: endTurns ::: cubeActions
 
-  private def nextTurn(actions: List[Action]): List[List[Action]] =
-    actions match {
-      case Nil                                => Nil
-      case h :: _ if h.toUci.uci == "endturn" => List(Nil)
-      case h :: t                             =>
-        nextTurn(t) ::: nextTurn(h.lazySituationAfter.actions).map(c => h :: c)
-    }
+  private def nextTurn(actions: List[Action]): List[List[Action]] = {
+    case class PositionKey(
+        pieces: PieceMap,
+        pocketData: Option[PocketData],
+        unusedDice: List[Int],
+        player: Player
+    )
+    def key(s: Situation): PositionKey =
+      PositionKey(s.board.pieces, s.board.pocketData, s.board.unusedDice, s.player)
+
+    val memo = scala.collection.mutable.HashMap.empty[PositionKey, List[List[Action]]]
+
+    // unusedDice strictly shrinks by one with every action, so a position can never recur
+    // within its own subtree - getOrElseUpdate's recursive call is therefore always safe.
+    def go(actions: List[Action]): List[List[Action]] =
+      actions match {
+        case Nil                                => Nil
+        case h :: _ if h.toUci.uci == "endturn" => List(Nil)
+        case h :: _ if h.lazySituationAfter.end => List(List(h))
+        case h :: t                             =>
+          val after         = h.lazySituationAfter
+          val continuations = memo.getOrElseUpdate(key(after), go(after.actions))
+          go(t) ::: continuations.map(c => h :: c)
+      }
+
+    go(actions)
+  }
 
   lazy val validTurns: List[List[Action]] = nextTurn(actions)
 
@@ -89,12 +109,11 @@ case class Situation(board: Board, player: Player) {
   def canUseDice: Boolean = board.unusedDice.nonEmpty && (canMove || canDrop || canLift)
 
   def canCapture: Boolean = actions
-    .map {
+    .exists {
       case m: Move => m.capture.nonEmpty
       case d: Drop => d.capture.nonEmpty
       case _       => false
     }
-    .contains(true)
 
   private def commonSetElements[A](sets: List[Set[A]]): Set[A] =
     sets.fold(sets.headOption.getOrElse(Set())) { (a, b) => a intersect b }
@@ -123,10 +142,12 @@ case class Situation(board: Board, player: Player) {
   // This assumes that some of the other forced action checks have been done first,
   // and that there is not a capture possible in any of the current available actions
   private lazy val forcedSingle: Option[Action] = {
-    val liftsUnlockedLater = !canLift && validTurns.map(_.map {
-      case _: Lift => 1
-      case _ => 0
-    }.sum).sum > 0
+    val liftsUnlockedLater = !canLift && validTurns
+      .map(_.map {
+        case _: Lift => 1
+        case _       => 0
+      }.sum)
+      .sum > 0
     commonSetElements(validTurns.map(_.flatMap {
       case m: Move => Some((m.orig, 0))
       case l: Lift => Some((l.pos, 1))
@@ -143,18 +164,20 @@ case class Situation(board: Board, player: Player) {
         .toList
         .map(a => (a._1, a._2.size))
         .sortBy(-_._2)
-      val topAction = nextActionWithPathCount.headOption
-      val isUniqueBestAction = nextActionWithPathCount.filter { awp =>
+      val topAction               = nextActionWithPathCount.headOption
+      val isUniqueBestAction      = nextActionWithPathCount.filter { awp =>
         awp._2 > 1 && Some(awp._2) == topAction.map(_._2)
       }.size == 1
       if (!isUniqueBestAction) None
       else if (!liftsUnlockedLater) topAction.map(_._1)
       // All current actions are from the forced piece so the first action is unambiguous
-      else if (actions.forall {
-        case m: Move => m.orig == pos
-        case l: Lift => l.pos == pos
-        case _       => true
-      }) topAction.map(_._1)
+      else if (
+        actions.forall {
+          case m: Move => m.orig == pos
+          case l: Lift => l.pos == pos
+          case _       => true
+        }
+      ) topAction.map(_._1)
       else {
         // A die is committed to the forced piece if every alternative action's only
         // continuation is a lift of that action's destination (the same physical piece).
@@ -164,7 +187,7 @@ case class Situation(board: Board, player: Player) {
           case (alt: Move, _) =>
             val afterAlt = alt.lazySituationAfter
             afterAlt.lifts.nonEmpty && afterAlt.lifts.forall(_.pos == alt.dest)
-          case _ => true
+          case _              => true
         }
         if (dieCommitted) topAction.map(_._1) else None
       }
@@ -190,11 +213,11 @@ case class Situation(board: Board, player: Player) {
     else None
 
   lazy val forcedTurnAction: Option[Action] =
-    if (forcedRemainingTurn && (history.forcedTurn || board.usedDice.isEmpty)) forcedAction
+    if ((history.forcedTurn || board.usedDice.isEmpty) && forcedRemainingTurn) forcedAction
     else None
 
   lazy val forcedRemainingTurn: Boolean =
-    !validTurns.map{ t => !t.map(_.forced).contains(false)}.contains(false)
+    validTurns.forall(_.forall(_.forced))
 
   def history = board.history
 
@@ -346,6 +369,8 @@ case class Situation(board: Board, player: Player) {
     board.variant.insufficientMaterialStatus(this)
 
   def pointValue: Int = board.variant.pointValue(this)
+
+  def pointValue(loser: Player): Int = board.variant.pointValue(this, loser)
 
   def move(from: Pos, to: Pos): Validated[String, Move] =
     board.variant.move(this, from, to)

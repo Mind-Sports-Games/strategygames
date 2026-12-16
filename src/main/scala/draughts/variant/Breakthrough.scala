@@ -15,9 +15,6 @@ case object Breakthrough
       boardSize = Board.D100
     ) {
 
-  def perfId: Int    = 117
-  def perfIcon: Char = ''
-
   override def canOfferDraw = false
 
   def pieces           = Standard.pieces

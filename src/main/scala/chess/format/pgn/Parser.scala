@@ -121,7 +121,7 @@ object Parser {
 
     def strActions: Parser[(InitialPosition, List[StrAction], Option[String])] =
       as("actions") {
-        (commentary *) ~ (strAction *) ~ (result ?) ~ (commentary *) ^^ { case coms ~ sans ~ res ~ _ =>
+        (commentary *) ~ (strAction*) ~ (result ?) ~ (commentary*) ^^ { case coms ~ sans ~ res ~ _ =>
           (InitialPosition(cleanComments(coms)), sans, res)
         }
       }
@@ -133,7 +133,7 @@ object Parser {
       as("action") {
         ((number | commentary) *) ~>
           (actionRegex ~ nagGlyphs ~ rep(commentary) ~ nagGlyphs ~ rep(variation)) <~
-          (actionExtras *) ^^ { case san ~ glyphs ~ comments ~ glyphs2 ~ variations =>
+          (actionExtras*) ^^ { case san ~ glyphs ~ comments ~ glyphs2 ~ variations =>
             StrAction(san, glyphs merge glyphs2, cleanComments(comments), variations)
           }
       }

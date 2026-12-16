@@ -6,8 +6,7 @@ sealed abstract class SelectSquares(
     val squares: List[Pos],
     val situationBefore: Situation,
     val after: Board,
-    val autoEndTurn: Boolean,
-    val metrics: MoveMetrics = MoveMetrics()
+    val autoEndTurn: Boolean
 ) extends Action(situationBefore) {
 
   def situationAfter: Situation
@@ -31,8 +30,7 @@ object SelectSquares {
         ss.squares.map(Pos.Go(_)),
         Situation.Go(ss.situationBefore),
         Board.Go(ss.after),
-        ss.autoEndTurn,
-        ss.metrics
+        ss.autoEndTurn
       ) {
 
     def situationAfter: Situation = Situation.Go(ss.situationAfter)
@@ -51,6 +49,9 @@ object SelectSquares {
     def toBackgammon   = sys.error("Can't make a backgammon SelectSquares from a go SelectSquares")
     def toAbalone      = sys.error("Can't make an abalone SelectSquares from a go SelectSquares")
     def toDameo        = sys.error("Can't make a dameo SelectSquares from a go SelectSquares")
+    def toEntropy      = sys.error("Can't make an entropy SelectSquares from a go SelectSquares")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow SelectSquares from a go SelectSquares")
+    def toYonkoma      = sys.error("Can't make a yonkoma SelectSquares from a go SelectSquares")
 
   }
 

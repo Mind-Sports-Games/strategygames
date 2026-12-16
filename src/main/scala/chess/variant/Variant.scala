@@ -7,7 +7,7 @@ import scalalib.extensions.*
 
 import strategygames.chess._
 import strategygames.chess.format.{ FEN, Uci }
-import strategygames.{ GameFamily, Player, validated }
+import strategygames.{ validated, GameFamily, Player }
 
 // Correctness depends on singletons for each variant ID
 abstract class Variant private[variant] (
@@ -31,28 +31,10 @@ abstract class Variant private[variant] (
 
   def exotic = this != Standard
 
-  // used to define chess variants medley
-  def exoticChessVariant: Boolean = false
-
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = false
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = true
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = true
-
-  def materialImbalanceVariant: Boolean = false
-
-  def dropsVariant: Boolean      = false
-  def hasDetachedPocket: Boolean = false
+  def dropsVariant: Boolean = false
+  def hasGameScore: Boolean = false
 
   def canOfferDraw: Boolean = true
-
-  def perfId: Int
-  def perfIcon: Char
 
   def allowsCastling = !castles.isEmpty
 
@@ -77,6 +59,11 @@ abstract class Variant private[variant] (
         case actor if actor.moves.nonEmpty => actor.pos -> actor.moves
       }
       .to(Map)
+
+  def hasValidMoves(situation: Situation): Boolean =
+    situation.actors.exists { actor =>
+      actor.trustedMoves(allowsCastling).exists(actor.keepsKingSafe)
+    }
 
   // Optimised for performance
   def pieceThreatened(
@@ -147,7 +134,11 @@ abstract class Variant private[variant] (
         _     <- Either.cond(actor is situation.player, actor, "Not my piece on " + from)
         m1    <- findMove(from, to).toRight("Piece on " + from + " cannot move to " + to)
         m2    <- (m1 withPromotion promotion).toRight("Piece on " + from + " cannot promote to " + promotion)
-        m3    <- Either.cond(isValidPromotion(promotion), m2, "Cannot promote to " + promotion + " in this game mode")
+        m3    <- Either.cond(
+                   isValidPromotion(promotion),
+                   m2,
+                   "Cannot promote to " + promotion + " in this game mode"
+                 )
       } yield m3
     }
   }
@@ -167,10 +158,10 @@ abstract class Variant private[variant] (
 
   @nowarn def validDiceRolls(situation: Situation): List[DiceRoll] = List.empty
 
-  def staleMate(situation: Situation): Boolean = !situation.check && situation.moves.isEmpty
+  def staleMate(situation: Situation): Boolean = !situation.check && !situation.hasMoves
 
   def checkmate(situation: Situation) =
-    situation.check && situation.moves.isEmpty
+    situation.check && !situation.hasMoves
 
   def stalemateIsDraw = true
 

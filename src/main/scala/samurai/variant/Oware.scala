@@ -15,11 +15,6 @@ case object Oware
 
   def gameFamily: GameFamily = GameFamily.Oware()
 
-  def perfIcon: Char = ''
-  def perfId: Int    = 300
-
-  override def baseVariant: Boolean = true
-
   // cache this rather than checking with the API everytime
   override def initialFen =
     format.FEN("4S,4S,4S,4S,4S,4S/4S,4S,4S,4S,4S,4S 0 0 S 1")

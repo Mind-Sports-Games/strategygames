@@ -1,5 +1,7 @@
 package strategygames.samurai
 
+import strategygames.Piotr
+
 import scala.math.{ abs, max, min }
 
 case class Pos private (index: Int) extends AnyVal {
@@ -44,25 +46,7 @@ case class Pos private (index: Int) extends AnyVal {
   @inline def file = File of this
   @inline def rank = Rank of this
 
-  // We're going to use the chess piotr's which are not based on the
-  // indices that we use.
-  def chessIndex: Int = index match {
-    case 6  => 13
-    case 7  => 12
-    case 8  => 11
-    case 9  => 10
-    case 10 => 9
-    case 11 => 8
-    case i  => i
-  }
-
-  def piotr: Char = {
-    if (chessIndex <= 25) (97 + chessIndex).toChar      // a ...
-    else if (chessIndex <= 51) (39 + chessIndex).toChar // A ...
-    else if (chessIndex <= 61) (chessIndex - 4).toChar // 0 ...
-    else if (chessIndex == 62) '!'
-    else '?'
-  }
+  def piotr: Char = Pos.piotrs(index)
   def piotrStr    = piotr.toString
 
   def key               = file.toString + rank.toString
@@ -71,14 +55,14 @@ case class Pos private (index: Int) extends AnyVal {
 
 object Pos {
   def apply(index: Int): Option[Pos] =
-    if (0 <= index && index < File.all.size * Rank.all.size) Some(new Pos(index))
+    if (0 <= index && index < File.allSize * Rank.allSize) Some(new Pos(index))
     else None
 
-  def apply(file: File, rank: Rank): Pos = new Pos(file.index + (File.all.size - file.index) * rank.index)
+  def apply(file: File, rank: Rank): Pos = new Pos(file.index + (File.allSize - file.index) * rank.index)
 
   def at(x: Int, y: Int): Option[Pos] =
-    if (0 <= x && x < File.all.size && 0 <= y && y < Rank.all.size)
-      Some(new Pos(x + (File.all.size - x) * y))
+    if (0 <= x && x < File.allSize && 0 <= y && y < Rank.allSize)
+      Some(new Pos(x + (File.allSize - x) * y))
     else None
 
   def fromKey(key: String): Option[Pos] = allKeys get key
@@ -113,7 +97,10 @@ object Pos {
   val A2 = new Pos(11)
 
   // if adding new Pos check for use of Pos.all
-  val all: List[Pos] = (0 to (File.all.size * Rank.all.size) - 1).map(new Pos(_)).toList
+  val all: List[Pos] = (0 to (File.allSize * Rank.allSize) - 1).map(new Pos(_)).toList
+  val allSize: Int   = all.size
+
+  private lazy val piotrs: Array[Char] = Piotr.table(all.map(_.key))
 
   val allKeys: Map[String, Pos] = all
     .map { pos =>

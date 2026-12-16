@@ -63,7 +63,7 @@ class DameoReplayTest extends DameoTest with ValidatedMatchers {
         Vector("e6d5"),
         Vector("d4d6")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList) .toOption must beSome.like { case g =>
+      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,
@@ -99,7 +99,7 @@ class DameoReplayTest extends DameoTest with ValidatedMatchers {
         Vector("d6d5"),
         Vector("d4d6")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList) .toOption must beSome.like { case g =>
+      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,

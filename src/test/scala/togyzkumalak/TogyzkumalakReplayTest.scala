@@ -40,7 +40,7 @@ class TogyzkumalakReplayTest extends TogyzkumalakTest with ValidatedMatchers {
         Vector("h1i2"),
         Vector("i2h2")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList) .toOption must beSome.like { case g =>
+      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,
@@ -144,7 +144,7 @@ class TogyzkumalakReplayTest extends TogyzkumalakTest with ValidatedMatchers {
         Vector("i2h2"),
         Vector("i1d2")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList) .toOption must beSome.like { case g =>
+      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,

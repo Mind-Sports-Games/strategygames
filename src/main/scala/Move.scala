@@ -14,8 +14,7 @@ sealed abstract class Move(
     val promotion: Option[PromotableRole] = None,
     val taken: Option[List[Pos]] = None,
     val castle: Option[((Pos, Pos), (Pos, Pos))] = None,
-    val enpassant: Boolean = false,
-    val metrics: MoveMetrics = MoveMetrics()
+    val enpassant: Boolean = false
 ) extends Action(situationBefore) {
   def situationAfter: Situation
   def finalizeAfter(finalSquare: Boolean = false): Board
@@ -44,6 +43,8 @@ sealed abstract class Move(
   def toBackgammon: backgammon.Move
   def toAbalone: abalone.Move
   def toDameo: dameo.Move
+  def toEntropy: entropy.Move
+  def toYonkoma: yonkoma.Move
 }
 
 object Move {
@@ -69,8 +70,7 @@ object Move {
             ((Pos.Chess(p1), Pos.Chess(p2)), (Pos.Chess(p3), Pos.Chess(p4))).some
           case None                       => None
         },
-        m.enpassant,
-        m.metrics
+        m.enpassant
       ) {
     def situationAfter: Situation                           = Situation.Chess(m.situationAfter)
     def finalizeAfter(_finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -99,6 +99,9 @@ object Move {
     def toBackgammon   = sys.error("Can't make a backgammon move from a chess move")
     def toAbalone      = sys.error("Can't make an abalone move from a chess move")
     def toDameo        = sys.error("Can't make a dameo move from a chess move")
+    def toEntropy      = sys.error("Can't make an entropy move from a chess move")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a chess move")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a chess move")
   }
 
   final case class Draughts(m: draughts.Move)
@@ -122,8 +125,7 @@ object Move {
           case None        => None
         },
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Draughts(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter(finalSquare)
@@ -151,6 +153,9 @@ object Move {
     def toBackgammon   = sys.error("Can't make a backgammon move from a draughts move")
     def toAbalone      = sys.error("Can't make an abalone move from a draughts move")
     def toDameo        = sys.error("Can't make a dameo move from a draughts move")
+    def toEntropy      = sys.error("Can't make an entropy move from a draughts move")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a draughts move")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a draughts move")
   }
 
   final case class FairySF(m: fairysf.Move)
@@ -175,8 +180,7 @@ object Move {
             ((Pos.FairySF(p1), Pos.FairySF(p2)), (Pos.FairySF(p3), Pos.FairySF(p4))).some
           case None                       => None
         },
-        m.enpassant,
-        m.metrics
+        m.enpassant
       ) {
     def situationAfter: Situation                          = Situation.FairySF(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -204,6 +208,9 @@ object Move {
     def toBackgammon   = sys.error("Can't make a backgammon move from a fairysf move")
     def toAbalone      = sys.error("Can't make an abalone move from a fairysf move")
     def toDameo        = sys.error("Can't make a dameo move from a fairysf move")
+    def toEntropy      = sys.error("Can't make an entropy move from a fairysf move")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a fairysf move")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a fairysf move")
   }
 
   final case class Samurai(m: samurai.Move)
@@ -221,8 +228,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Samurai(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -250,6 +256,9 @@ object Move {
     def toBackgammon   = sys.error("Can't make a backgammon move from a samurai move")
     def toAbalone      = sys.error("Can't make an abalone move from a samurai move")
     def toDameo        = sys.error("Can't make a dameo move from a samurai move")
+    def toEntropy      = sys.error("Can't make an entropy move from a samurai move")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a samurai move")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a samurai move")
   }
 
   final case class Togyzkumalak(m: togyzkumalak.Move)
@@ -267,8 +276,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Togyzkumalak(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -296,6 +304,9 @@ object Move {
     def toBackgammon   = sys.error("Can't make a backgammon move from a togyzkumalak move")
     def toAbalone      = sys.error("Can't make an abalone move from a togyzkumalak move")
     def toDameo        = sys.error("Can't make a dameo move from a togyzkumalak move")
+    def toEntropy      = sys.error("Can't make an entropy move from a togyzkumalak move")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a togyzkumalak move")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a togyzkumalak move")
   }
 
   final case class Backgammon(m: backgammon.Move)
@@ -310,8 +321,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Backgammon(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -339,6 +349,9 @@ object Move {
     def toBackgammon   = m
     def toAbalone      = sys.error("Can't make an abalone move from a backgammon move")
     def toDameo        = sys.error("Can't make a dameo move from a backgammon move")
+    def toEntropy      = sys.error("Can't make an entropy move from a backgammon move")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a backgammon move")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a backgammon move")
   }
 
   final case class Abalone(m: abalone.Move)
@@ -353,8 +366,7 @@ object Move {
         None,
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     override def situationAfter: Situation = Situation.Abalone(m.situationAfter)
     override def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -382,6 +394,9 @@ object Move {
     override def toBackgammon   = sys.error("Can't make a backgammon move from an abalone move")
     override def toAbalone      = m
     override def toDameo        = sys.error("Can't make a dameo move from an abalone move")
+    override def toEntropy      = sys.error("Can't make an entropy move from an abalone move")
+    override def toFiveInARow   = sys.error("Can't make a fiveinarow move from an abalone move")
+    override def toYonkoma      = sys.error("Can't make a yonkoma move from an abalone move")
   }
 
   final case class Dameo(m: dameo.Move)
@@ -402,8 +417,7 @@ object Move {
         },
         None,
         None,
-        false,
-        m.metrics
+        false
       ) {
     def situationAfter: Situation                          = Situation.Dameo(m.situationAfter)
     def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
@@ -431,6 +445,9 @@ object Move {
     def toBackgammon   = sys.error("Can't make a backgammon move from a dameo move")
     def toAbalone      = sys.error("Can't make an abalone move from a dameo move")
     def toDameo        = m
+    def toEntropy      = sys.error("Can't make an entropy object from a dameo object")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow object from a dameo object")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from a dameo move")
   }
 
   def wrap(m: chess.Move): Move        = Move.Chess(m)
@@ -441,4 +458,102 @@ object Move {
   def wrap(m: backgammon.Move): Move   = Move.Backgammon(m)
   def wrap(m: abalone.Move): Move      = Move.Abalone(m)
   def wrap(m: dameo.Move): Move        = Move.Dameo(m)
+  def wrap(m: yonkoma.Move): Move      = Move.Yonkoma(m)
+
+  final case class Entropy(m: entropy.Move)
+      extends Move(
+        Piece.Entropy(m.piece),
+        Pos.Entropy(m.orig),
+        Pos.Entropy(m.dest),
+        Situation.Entropy(m.situationBefore),
+        Board.Entropy(m.after),
+        true,
+        None,
+        None,
+        None,
+        None,
+        false
+      ) {
+    def situationAfter: Situation                          = Situation.Entropy(m.situationAfter)
+    def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
+
+    def toUci: Uci.Move = Uci.EntropyMove(m.toUci)
+
+    def toShortUci: Uci.Move =
+      Uci.Move(
+        GameLogic.Entropy(),
+        orig,
+        dest,
+        promotion,
+        None
+      )
+
+    def first: Move = this
+
+    val unwrap = m
+
+    def toChess        = sys.error("Can't make a chess move from an entropy move")
+    def toDraughts     = sys.error("Can't make a draughts move from an entropy move")
+    def toFairySF      = sys.error("Can't make a fairysf move from an entropy move")
+    def toSamurai      = sys.error("Can't make a samurai move from an entropy move")
+    def toTogyzkumalak = sys.error("Can't make a togyzkumalak move from an entropy move")
+    def toGo           = sys.error("Can't make a go move from an entropy move")
+    def toBackgammon   = sys.error("Can't make a backgammon move from an entropy move")
+    def toAbalone      = sys.error("Can't make a abalone move from an entropy move")
+    def toDameo        = sys.error("Can't make a dameo move from an entropy move")
+    def toEntropy      = m
+    def toFiveInARow   = sys.error("Can't make a fiveinarow object from an entropy object")
+    def toYonkoma      = sys.error("Can't make a yonkoma move from an entropy move")
+
+    override def toString = toUci.uci
+  }
+
+  final case class Yonkoma(m: yonkoma.Move)
+      extends Move(
+        Piece.Yonkoma(m.piece),
+        Pos.Yonkoma(m.orig),
+        Pos.Yonkoma(m.dest),
+        Situation.Yonkoma(m.situationBefore),
+        Board.Yonkoma(m.after),
+        true,
+        None,
+        None,
+        None,
+        None,
+        false
+      ) {
+    def situationAfter: Situation                          = Situation.Yonkoma(m.situationAfter)
+    def finalizeAfter(finalSquare: Boolean = false): Board = m.finalizeAfter
+
+    def toUci: Uci.Move = Uci.YonkomaMove(m.toUci)
+
+    def toShortUci: Uci.Move =
+      Uci.Move(
+        GameLogic.Yonkoma(),
+        orig,
+        dest,
+        promotion,
+        None
+      )
+
+    def first: Move = this
+
+    val unwrap = m
+
+    def toChess        = sys.error("Can't make a chess move from a yonkoma move")
+    def toDraughts     = sys.error("Can't make a draughts move from a yonkoma move")
+    def toFairySF      = sys.error("Can't make a fairysf move from a yonkoma move")
+    def toSamurai      = sys.error("Can't make a samurai move from a yonkoma move")
+    def toTogyzkumalak = sys.error("Can't make a togyzkumalak move from a yonkoma move")
+    def toGo           = sys.error("Can't make a go move from a yonkoma move")
+    def toBackgammon   = sys.error("Can't make a backgammon move from a yonkoma move")
+    def toAbalone      = sys.error("Can't make an abalone move from a yonkoma move")
+    def toDameo        = sys.error("Can't make a dameo move from a yonkoma move")
+    def toEntropy      = sys.error("Can't make an entropy move from a yonkoma move")
+    def toYonkoma      = m
+    def toFiveInARow   = sys.error("Can't make a fiveinarow move from a yonkoma move")
+
+    override def toString = toUci.uci
+  }
+
 }

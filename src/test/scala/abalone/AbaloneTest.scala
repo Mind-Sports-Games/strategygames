@@ -4,7 +4,7 @@ import cats.data.Validated
 import org.specs2.execute.Result
 import org.specs2.mutable.Specification
 import strategygames.abalone.format.Forsyth.<<@
-import strategygames.abalone.format.{FEN, Forsyth, Uci}
+import strategygames.abalone.format.{ FEN, Forsyth, Uci }
 import strategygames.abalone.variant.Variant
 
 class AbaloneTest extends Specification with IAbaloneTest {

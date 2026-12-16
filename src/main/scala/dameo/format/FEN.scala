@@ -58,7 +58,7 @@ final case class FEN(value: String) extends AnyVal {
           pos  <- Pos.allKeys.get(ht.tail)
           role <- Role.forsyth(ht.head)
         } yield (pos, Piece(player, role))
-      case posStr => Pos.allKeys.get(posStr).map(pos => (pos, Piece(player, Role.defaultRole)))
+      case posStr                => Pos.allKeys.get(posStr).map(pos => (pos, Piece(player, Role.defaultRole)))
     }
   }
 

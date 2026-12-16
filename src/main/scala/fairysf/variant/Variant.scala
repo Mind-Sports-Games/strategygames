@@ -22,30 +22,14 @@ abstract class Variant private[variant] (
 
   def exotic = true
 
-  def baseVariant: Boolean        = false
-  def fenVariant: Boolean         = false
-  def variableInitialFen: Boolean = false
-
-  def hasAnalysisBoard: Boolean = true
-  def hasFishnet: Boolean       = true
-
-  def p1IsBetterVariant: Boolean = false
-  def blindModeVariant: Boolean  = true
-
-  def materialImbalanceVariant: Boolean = false
-
-  def dropsVariant: Boolean      = false
-  def onlyDropsVariant: Boolean  = false
-  def hasDetachedPocket: Boolean = false
+  def dropsVariant: Boolean     = false
+  def onlyDropsVariant: Boolean = false
 
   def hasGameScore: Boolean = false
   def canOfferDraw: Boolean = true
 
   def repetitionEnabled: Boolean       = true
   def useFairyOptionalGameEnd: Boolean = false
-
-  def perfId: Int
-  def perfIcon: Char
 
   def initialFen: FEN = Api.initialFen(fishnetKey)
 
@@ -328,7 +312,7 @@ object Variant {
 
   def exists(id: Int): Boolean = byId contains id
 
-  val openingSensibleVariants: Set[Variant] = Set()
+  val openingSensibleVariants: Set[Variant] = Set(Amazons, MiniShogi, MiniXiangqi, Xiangqi)
 
   val divisionSensibleVariants: Set[Variant] = Set()
 

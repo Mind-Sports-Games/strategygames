@@ -12,11 +12,6 @@ case object Togyzkumalak
       boardSize = Board.Dim9x2
     ) {
 
-  def perfIcon: Char = '›'
-  def perfId: Int    = 400
-
-  override def baseVariant: Boolean = true
-
   override def initialFen =
     format.FEN("9S,9S,9S,9S,9S,9S,9S,9S,9S/9S,9S,9S,9S,9S,9S,9S,9S,9S 0 0 S 1")
 

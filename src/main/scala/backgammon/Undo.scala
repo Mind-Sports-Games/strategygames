@@ -1,13 +1,11 @@
 package strategygames.backgammon
-import strategygames.MoveMetrics
 
 import strategygames.backgammon.format.Uci
 
 case class Undo(
     situationBefore: Situation,
-    after: Board,
-    metrics: MoveMetrics = MoveMetrics()
-) extends Action(situationBefore, after, metrics) {
+    after: Board
+) extends Action(situationBefore, after) {
 
   def player = situationBefore.player
 
@@ -22,9 +20,7 @@ case class Undo(
     )
   }
 
-  def lazySituationAfter = situationAfter
-
-  def withMetrics(m: MoveMetrics): Undo = copy(metrics = m)
+  lazy val lazySituationAfter = situationAfter
 
   def toUci: Uci.Undo = Uci.Undo()
 

@@ -4,7 +4,7 @@ import cats.data.Validated
 import org.specs2.matcher.ValidatedMatchers
 import org.specs2.mutable.Specification
 
-import strategygames.{ ClockBase, Player }
+import strategygames.Player
 import strategygames.fairysf.variant._
 
 trait ShogiTest extends Specification with ValidatedMatchers {
@@ -36,7 +36,6 @@ trait ShogiTest extends Specification with ValidatedMatchers {
     ): Validated[String, Game] =
       game.apply(orig, dest, promotion).map(t => t._1)
 
-    def withClock(c: ClockBase) = game.copy(clock = Some(c))
   }
 
   implicit def richGame(game: Game): RichGame = RichGame(game)

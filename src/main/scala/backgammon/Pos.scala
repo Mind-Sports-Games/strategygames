@@ -1,38 +1,8 @@
 package strategygames.backgammon
 
-import strategygames.Player
+import strategygames.{ Piotr, Player }
 
 import scala.math.{ abs, max, min }
-
-//match src/main/scala/fairysf/Pos.scala for use in analysis and stratops
-object Piotr {
-  val lookup: Map[Int, Char] = Map(
-    Pos.A1.index -> 'a',
-    Pos.B1.index -> 'b',
-    Pos.C1.index -> 'c',
-    Pos.D1.index -> 'd',
-    Pos.E1.index -> 'e',
-    Pos.F1.index -> 'f',
-    Pos.G1.index -> 'g',
-    Pos.H1.index -> 'h',
-    Pos.A2.index -> 'i',
-    Pos.B2.index -> 'j',
-    Pos.C2.index -> 'k',
-    Pos.D2.index -> 'l',
-    Pos.E2.index -> 'm',
-    Pos.F2.index -> 'n',
-    Pos.G2.index -> 'o',
-    Pos.H2.index -> 'p',
-    Pos.I1.index -> '[',
-    Pos.I2.index -> ']',
-    Pos.J1.index -> '\\',
-    Pos.J2.index -> '^',
-    Pos.K1.index -> '\u00A9',
-    Pos.K2.index -> '\u00B2',
-    Pos.L1.index -> '\u00AA',
-    Pos.L2.index -> '\u00B3'
-  )
-}
 
 case class Pos private (index: Int) extends AnyVal {
 
@@ -76,13 +46,12 @@ case class Pos private (index: Int) extends AnyVal {
   @inline def file = File of this
   @inline def rank = Rank of this
 
-  // We're going to use the chess piotr's which are not based on the indices that we use.
-  def piotr: Char = Piotr.lookup.get(index).getOrElse('?')
+  def piotr: Char = Pos.piotrs(index)
   def piotrStr    = piotr.toString
 
   def sgf = (97 + index).toChar.toString()
 
-  def last: Boolean = (index + 1) % File.all.size == 0
+  def last: Boolean = (index + 1) % File.allSize == 0
 
   def liftDistance(player: Player): Int = (Pos.barIndex(!player) - index).abs
 
@@ -94,18 +63,18 @@ case class Pos private (index: Int) extends AnyVal {
 object Pos {
 
   def apply(index: Int): Option[Pos] =
-    if (0 <= index && index < File.all.size * Rank.all.size) Some(new Pos(index))
+    if (0 <= index && index < File.allSize * Rank.allSize) Some(new Pos(index))
     else None
 
-  def apply(file: File, rank: Rank): Pos = new Pos(file.index + File.all.size * rank.index)
+  def apply(file: File, rank: Rank): Pos = new Pos(file.index + File.allSize * rank.index)
 
   def at(x: Int, y: Int): Option[Pos] =
-    if (0 <= x && x < File.all.size && 0 <= y && y < Rank.all.size)
-      Some(new Pos(x + (File.all.size - x) * y))
+    if (0 <= x && x < File.allSize && 0 <= y && y < Rank.allSize)
+      Some(new Pos(x + (File.allSize - x) * y))
     else None
 
   def opposite(index: Int): Option[Pos] =
-    apply(if (index < File.all.size) index + File.all.size else index - File.all.size)
+    apply(if (index < File.allSize) index + File.allSize else index - File.allSize)
 
   def fromKey(key: String): Option[Pos] = allKeys get key
 
@@ -151,7 +120,10 @@ object Pos {
   val L2 = new Pos(23)
 
   // if adding new Pos check for use of Pos.all
-  val all: List[Pos] = (0 to (File.all.size * Rank.all.size) - 1).map(new Pos(_)).toList
+  val all: List[Pos] = (0 to (File.allSize * Rank.allSize) - 1).map(new Pos(_)).toList
+
+  private lazy val piotrs: Array[Char] = Piotr.table(all.map(_.key))
+  val allSize: Int                     = all.size
 
   val allKeys: Map[String, Pos] = all
     .map { pos =>

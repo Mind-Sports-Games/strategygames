@@ -16,13 +16,9 @@ case object MiniShogi
 
   def gameFamily: GameFamily = GameFamily.Shogi()
 
-  override def dropsVariant      = true
-  override def hasDetachedPocket = true
+  override def dropsVariant = true
 
   override def useFairyOptionalGameEnd = true
-
-  def perfIcon: Char = ''
-  def perfId: Int    = 202
 
   override val kingPiece: Option[Role] = Some(ShogiKing)
 

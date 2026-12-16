@@ -12,14 +12,6 @@ case object Antichess
       standardInitialPosition = true
     ) {
 
-  def perfId: Int    = 13
-  def perfIcon: Char = '@'
-
-  override def exoticChessVariant       = true
-  override def p1IsBetterVariant        = true
-  override def blindModeVariant         = false
-  override def materialImbalanceVariant = true
-
   def pieces = Standard.pieces
 
   // In antichess, it is not permitted to castle
@@ -53,7 +45,7 @@ case object Antichess
 
   override def specialEnd(situation: Situation) = {
     // The game ends with a win when one player manages to lose all their pieces or is in stalemate
-    situation.board.piecesOf(situation.player).isEmpty || situation.moves.isEmpty
+    situation.board.piecesOf(situation.player).isEmpty || !situation.hasMoves
   }
 
   // In antichess, it is valuable for your opponent to have pieces.

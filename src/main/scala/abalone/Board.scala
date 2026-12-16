@@ -40,7 +40,8 @@ object Board {
     Board(pieces.toMap, History(), variant)
 
   def init(variant: Variant): Board =
-    format.Forsyth.<<@(variant, variant.initialFen)
+    format.Forsyth
+      .<<@(variant, variant.initialFen)
       .fold(Board(variant.pieces, variant))(_.board)
 
   // def empty(variant: Variant): Board = Board(Nil, variant)

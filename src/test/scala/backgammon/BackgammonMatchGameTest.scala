@@ -2,8 +2,7 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ Centis, Clock, MultiPointState, Player, Score, Timestamp, Timestamper }
-import strategygames.Clock.SimpleDelayConfig
+import strategygames.{ MultiPointState, Player, Score }
 import strategygames.backgammon.format.FEN
 import strategygames.backgammon.variant.Backgammon
 
@@ -86,37 +85,6 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
       lifted.diceRoll(List(3, 4)).toOption.map(_._1) must beSome.like { case g =>
         g.actionStrs.last === Vector("3/4")
         g.actionStrs.size === 2
-      }
-    }
-  }
-
-  "the clock across a same-player (Case B) point restart — Fischer 10+5" should {
-    "credit the actor's increment and leave the skipped opponent's clock untouched" in {
-      val clock  = Clock(600, 5).start
-      val lifted = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(clock)), Some(Player.P1))
-      lifted.clock must beSome.like { case c =>
-        c.player === Player.P1
-        // the skipped opponent's clock is byte-for-byte unchanged (no stray increment)
-        c.remainingTime(Player.P2) === clock.remainingTime(Player.P2)
-        // and the actor was credited their increment, so they now have more time than P2
-        (c.remainingTime(Player.P1).centis > c.remainingTime(Player.P2).centis) === true
-      }
-    }
-  }
-
-  "a simple-delay (US delay) clock across a Case B point restart" should {
-    "credit the finisher's delay for time used and leave the skipped opponent untouched" in {
-      // 10min d/3, P1 to move; simulate P1 using 5s on the point-winning turn via a fixed timestamper
-      val started = Clock(SimpleDelayConfig(600, 3))
-        .copy(timestamper = new Timestamper { val now = Timestamp(0) })
-        .start
-      val used5s  = started.withTimestamper(new Timestamper { val now = started.timestamper.now + Centis(500) })
-      val lifted  = winningLift(nearWinGame(MultiPointState(5)).copy(clock = Some(used5s)), Some(Player.P1))
-      lifted.clock must beSome.like { case c =>
-        // finisher P1 used 5s and gets back min(5s, 3s) = 3s of delay → 600s - 5s + 3s
-        c.clockPlayer(Player.P1).remaining === Centis(60100)
-        // the skipped opponent's clock is completely untouched (no free delay period)
-        c.clockPlayer(Player.P2).remaining === Centis(60300)
       }
     }
   }

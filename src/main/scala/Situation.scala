@@ -24,6 +24,19 @@ sealed abstract class Situation(val board: Board, val player: Player) {
 
   def diceRolls: List[DiceRoll]
 
+  def drawCounters: List[DrawCounter] = List.empty
+
+  def swaps: List[Swap] = List.empty
+
+  def swap2s: List[Swap2] = List.empty
+
+  def offer10s: List[Offer10] = List.empty
+
+  // The single action a player whose clock has flagged is restricted to, in a game that
+  // degrades play instead of ending on a flag. Distinct from forcedAction, which means the
+  // action is inevitable and so may be played on the player's behalf.
+  def flaggedAction: Option[Action] = None
+
   def undos: List[Undo]
 
   def endTurns: List[EndTurn]
@@ -37,12 +50,15 @@ sealed abstract class Situation(val board: Board, val player: Player) {
       passes :::
       selectSquaresAction :::
       diceRolls :::
+      drawCounters :::
+      swaps :::
+      swap2s :::
+      offer10s :::
       endTurns :::
       cubeActions :::
       // important to keep non progressive actions at the end
       undos
 
-  //Put this here as it's useful for several game logic's to reuse when calculating validTurns
   protected def nextTurn(actions: List[Action]): List[List[Action]] =
     actions match {
       case Nil                  => Nil
@@ -114,7 +130,9 @@ sealed abstract class Situation(val board: Board, val player: Player) {
 
   def resignMatchStatus: Status.type => Status = _.ResignMatch
 
-  def pointValue: Option[Int]
+  // Backgammon: Some(p) = the points at stake if p lost now (from p's position); None = the
+  // value of a point that has just ended, with situation.player as the loser.
+  def pointValue(player: Option[Player]): Option[Int]
 
   def move(
       from: Pos,
@@ -137,6 +155,21 @@ sealed abstract class Situation(val board: Board, val player: Player) {
   def selectSquares(squares: List[Pos]): Validated[String, SelectSquares]
 
   def diceRoll(dice: List[Int]): Validated[String, DiceRoll]
+
+  def drawCounter(role: Role): Validated[String, DrawCounter] =
+    sys.error("Can't draw a counter in this game logic")
+
+  def canSwap: Boolean = false
+
+  def canSwap2: Boolean = false
+
+  def swap: Validated[String, Swap] = sys.error("Can't swap in this game logic")
+
+  def swap2: Validated[String, Swap2] = sys.error("Can't swap2 in this game logic")
+
+  def canOffer10: Boolean = false
+
+  def offer10: Validated[String, Offer10] = sys.error("Can't offer10 in this game logic")
 
   def undo: Validated[String, Undo]
 
@@ -161,6 +194,9 @@ sealed abstract class Situation(val board: Board, val player: Player) {
   def toBackgammon: backgammon.Situation
   def toAbalone: abalone.Situation
   def toDameo: dameo.Situation
+  def toEntropy: entropy.Situation
+  def toFiveInARow: fiveinarow.Situation
+  def toYonkoma: yonkoma.Situation
 
 }
 
@@ -268,7 +304,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     def move(
         from: Pos,
@@ -335,6 +371,9 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from chess situation")
     def toAbalone      = sys.error("Can't make abalone situation from chess situation")
     def toDameo        = sys.error("Can't make dameo situation from chess situation")
+    def toEntropy      = sys.error("Can't make entropy situation from chess situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from chess situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from chess situation")
   }
 
   final case class Draughts(s: draughts.Situation)
@@ -426,7 +465,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     private def draughtsCaptures(captures: Option[List[Pos]]): Option[List[draughts.Pos]] =
       captures match {
@@ -515,6 +554,9 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from draughts situation")
     def toAbalone      = sys.error("Can't make abalone situation from draughts situation")
     def toDameo        = sys.error("Can't make dameo situation from draughts situation")
+    def toEntropy      = sys.error("Can't make entropy situation from draughts situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from draughts situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from draughts situation")
 
   }
 
@@ -610,7 +652,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     def move(
         from: Pos,
@@ -677,6 +719,9 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from fairysf situation")
     def toAbalone      = sys.error("Can't make abalone situation from fairysf situation")
     def toDameo        = sys.error("Can't make dameo situation from fairysf situation")
+    def toEntropy      = sys.error("Can't make entropy situation from fairysf situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from fairysf situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from fairysf situation")
   }
 
   final case class Samurai(s: samurai.Situation)
@@ -787,7 +832,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     def move(
         from: Pos,
@@ -831,6 +876,9 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from samurai situation")
     def toAbalone      = sys.error("Can't make abalone situation from samurai situation")
     def toDameo        = sys.error("Can't make dameo situation from samurai situation")
+    def toEntropy      = sys.error("Can't make entropy situation from samurai situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from samurai situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from samurai situation")
   }
 
   final case class Togyzkumalak(s: togyzkumalak.Situation)
@@ -878,7 +926,7 @@ object Situation {
 
     def dropsAsDrops: List[Drop] = List.empty
 
-    def lifts: List[Lift] = List.empty
+    def lifts: List[Lift] = s.lifts.values.toList.map(Lift.Togyzkumalak.apply)
 
     def passes: List[Pass] = List.empty
 
@@ -898,9 +946,9 @@ object Situation {
 
     def canOnlyDrop: Boolean = false
 
-    def canLift: Boolean = false
+    def canLift: Boolean = s.lifts.nonEmpty
 
-    def canOnlyLift: Boolean = false
+    def canOnlyLift: Boolean = canLift && s.moves.isEmpty
 
     def canRollDice: Boolean = false
 
@@ -919,7 +967,10 @@ object Situation {
     def drop(role: Role, pos: Pos): Validated[String, Drop] =
       sys.error("Can't do a Drop for togyzkumalak")
 
-    def lift(pos: Pos): Validated[String, Lift] = sys.error("Can't do a Lift for togyzkumalak")
+    def lift(pos: Pos): Validated[String, Lift] = pos match {
+      case Pos.Togyzkumalak(pos) => s.lift(pos).toEither.map(l => Lift.Togyzkumalak(l)).toValidated
+      case _                     => sys.error("Not passed Togyzkumalak objects")
+    }
 
     def pass: Validated[String, Pass] = sys.error("Can't do a Pass for togyzkumalak")
 
@@ -942,7 +993,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     def move(
         from: Pos,
@@ -986,6 +1037,9 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from togyzkumalak situation")
     def toAbalone      = sys.error("Can't make abalone situation from togyzkumalak situation")
     def toDameo        = sys.error("Can't make dameo situation from togyzkumalak situation")
+    def toEntropy      = sys.error("Can't make entropy situation from togyzkumalak situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from togyzkumalak situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from togyzkumalak situation")
   }
 
   final case class Go(s: go.Situation)
@@ -1078,7 +1132,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     def move(
         from: Pos,
@@ -1147,6 +1201,9 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from go situation")
     def toAbalone      = sys.error("Can't make abalone situation from go situation")
     def toDameo        = sys.error("Can't make dameo situation from go situation")
+    def toEntropy      = sys.error("Can't make entropy situation from go situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from go situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from go situation")
   }
 
   final case class Backgammon(s: backgammon.Situation)
@@ -1271,7 +1328,8 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = s.resignStatus(player)
 
-    def pointValue: Option[Int] = Some(s.pointValue)
+    def pointValue(player: Option[Player]): Option[Int] =
+      Some(player.fold(s.pointValue)(p => s.pointValue(p)))
 
     def move(
         from: Pos,
@@ -1315,9 +1373,12 @@ object Situation {
     def toBackgammon   = s
     def toAbalone      = sys.error("Can't make abalone situation from backgammon situation")
     def toDameo        = sys.error("Can't make dameo situation from backgammon situation")
+    def toEntropy      = sys.error("Can't make entropy situation from backgammon situation")
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from backgammon situation")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from backgammon situation")
   }
 
-  //why are all of these overrides?
+  // why are all of these overrides?
   final case class Abalone(s: abalone.Situation)
       extends Situation(
         Board.Abalone(s.board),
@@ -1424,7 +1485,7 @@ object Situation {
 
     override def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    override def pointValue: Option[Int] = None
+    override def pointValue(player: Option[Player]): Option[Int] = None
 
     override def move(
         from: Pos,
@@ -1468,6 +1529,9 @@ object Situation {
     override def toBackgammon   = sys.error("Can't make backgammon situation from abalone situation")
     override def toAbalone      = s
     override def toDameo        = sys.error("Can't make dameo situation from abalone situation")
+    override def toEntropy      = sys.error("Can't make entropy situation from abalone situation")
+    override def toFiveInARow   = sys.error("Can't make fiveinarow situation from abalone situation")
+    override def toYonkoma      = sys.error("Can't make yonkoma situation from abalone situation")
   }
 
   final case class Dameo(s: dameo.Situation)
@@ -1577,7 +1641,7 @@ object Situation {
 
     def resignStatus(player: Player): Status.type => Status = _.Resign
 
-    def pointValue: Option[Int] = None
+    def pointValue(player: Option[Player]): Option[Int] = None
 
     def move(
         from: Pos,
@@ -1621,6 +1685,525 @@ object Situation {
     def toBackgammon   = sys.error("Can't make backgammon situation from dameo situation")
     def toAbalone      = sys.error("Can't make abalone situation from dameo situation")
     def toDameo        = s
+    def toEntropy      = sys.error("Can't make an entropy object from a dameo object")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow object from a dameo object")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from dameo situation")
+  }
+
+  final case class Entropy(s: entropy.Situation)
+      extends Situation(
+        Board.Entropy(s.board),
+        s.player
+      ) {
+
+    lazy val moves: Map[Pos, List[Move]] = s.moves.map { case (pos, moves) =>
+      (Pos.Entropy(pos), moves.map(Move.Entropy.apply))
+    }
+
+    def takebackable = true
+
+    def forcedAction: Option[Action] = None
+
+    def forcedTurnAction: Option[Action] = None
+
+    override def flaggedAction: Option[Action] = s.flaggedAction.map(Action.wrap)
+
+    lazy val check: Boolean = false
+
+    def checkSquare = None
+
+    def opponentHasInsufficientMaterial: Boolean = false
+
+    def insufficientMaterialStatus: Status.type => Status = _.VariantEnd
+
+    // running out of time never ends a game of entropy; it only removes choice
+    def outOfTimeStatus: Status.type => Status = _.VariantEnd
+
+    def threefoldRepetition: Boolean = false
+
+    def isRepetition: Boolean = false
+
+    def end: Boolean = s.end
+
+    def winner: Option[Player] = s.winner
+
+    lazy val destinations: Map[Pos, List[Pos]] = s.destinations.map { case (pos, dests) =>
+      (Pos.Entropy(pos), dests.map(Pos.Entropy.apply))
+    }
+
+    def drops: Option[List[Pos]] = s.drops.map(_.map(Pos.Entropy.apply))
+
+    def dropsByRole: Option[Map[Role, List[Pos]]] = Some(
+      s.dropsAsDrops
+        .groupBy(_.piece.role)
+        .map { case (r, ds) => (Role.EntropyRole(r): Role, ds.map(d => Pos.Entropy(d.pos): Pos)) }
+    )
+
+    def dropsAsDrops: List[Drop] = s.dropsAsDrops.map(Drop.Entropy.apply)
+
+    def lifts: List[Lift] = List.empty
+
+    def passes: List[Pass] = pass.fold[List[Pass]](_ => List.empty, p => List(p))
+
+    def selectSquaresAction: List[SelectSquares] = List.empty
+
+    def diceRolls: List[DiceRoll] = List.empty
+
+    override def drawCounters: List[DrawCounter] =
+      if (s.canDraw)
+        s.board.variant
+          .randomDraw(s)
+          .fold[List[DrawCounter]](
+            _ => List.empty,
+            dc => List(DrawCounter.Entropy(dc))
+          )
+      else List.empty
+
+    def undos: List[Undo] = List.empty
+
+    def endTurns: List[EndTurn] = List.empty
+
+    def cubeActions: List[CubeAction] = List.empty
+
+    lazy val validTurns: List[List[Action]] = List(actions)
+
+    def canDrop: Boolean = s.isChaos && !s.mustDraw && !s.end
+
+    def canOnlyDrop: Boolean = canDrop
+
+    def canLift: Boolean = false
+
+    def canOnlyLift: Boolean = false
+
+    def canRollDice: Boolean = false
+
+    def canOnlyRollDice: Boolean = false
+
+    def canUndo: Boolean = false
+
+    def canEndTurn: Boolean = false
+
+    def canOnlyEndTurn: Boolean = false
+
+    def canCubeAction: Boolean = false
+
+    def canOnlyCubeAction: Boolean = false
+
+    def playable(strict: Boolean): Boolean = s.playable(strict)
+
+    val status: Option[Status] = s.status
+
+    def resignStatus(player: Player): Status.type => Status = _.Resign
+
+    def pointValue(player: Option[Player]): Option[Int] =
+      player.map(p => s.score(p))
+
+    def move(
+        from: Pos,
+        to: Pos,
+        promotion: Option[PromotableRole] = None,
+        finalSquare: Boolean = false,
+        forbiddenUci: Option[List[String]] = None,
+        captures: Option[List[Pos]] = None,
+        partialCaptures: Boolean = false
+    ): Validated[String, Move] = (from, to) match {
+      case (Pos.Entropy(from), Pos.Entropy(to)) =>
+        s.move(from, to).toEither.map(m => Move.Entropy(m)).toValidated
+      case _                                    => sys.error("Not passed Entropy objects")
+    }
+
+    def move(uci: Uci.Move): Validated[String, Move] = uci match {
+      case Uci.EntropyMove(uci) => s.move(uci).toEither.map(m => Move.Entropy(m)).toValidated
+      case _                    => sys.error("Not passed Entropy objects")
+    }
+
+    def drop(role: Role, pos: Pos): Validated[String, Drop] = (role, pos) match {
+      case (Role.EntropyRole(role), Pos.Entropy(pos)) =>
+        s.drop(role, pos).toEither.map(d => Drop.Entropy(d)).toValidated
+      case _                                          => sys.error("Not passed Entropy objects")
+    }
+
+    override def drawCounter(role: Role): Validated[String, DrawCounter] = role match {
+      case Role.EntropyRole(role) =>
+        s.drawCounter(role).toEither.map(dc => DrawCounter.Entropy(dc)).toValidated
+      case _                      => sys.error("Not passed Entropy objects")
+    }
+
+    def lift(pos: Pos): Validated[String, Lift] = sys.error("Can't do a Lift for entropy")
+
+    def pass: Validated[String, Pass] = s.pass().toEither.map(p => Pass.Entropy(p)).toValidated
+
+    def selectSquares(squares: List[Pos]): Validated[String, SelectSquares] =
+      sys.error("Can't do a SelectSquares for entropy")
+
+    def diceRoll(dice: List[Int]): Validated[String, DiceRoll] =
+      sys.error("Can't do a DiceRoll for entropy")
+
+    def undo: Validated[String, Undo] = sys.error("Can't do Undo for entropy")
+
+    def endTurn: Validated[String, EndTurn] = sys.error("Can't do EndTurn for entropy")
+
+    def cubeAction(interaction: CubeInteraction): Validated[String, CubeAction] =
+      sys.error("Can't do a CubeAction for entropy")
+
+    def withVariant(variant: Variant): Situation = variant match {
+      case Variant.Entropy(variant) => Entropy(s.withVariant(variant))
+      case _                        => sys.error("Not passed Entropy objects")
+    }
+
+    def unary_! : Situation = Entropy(s.unary_!)
+
+    def copy(board: Board): Situation = Entropy(board match {
+      case Board.Entropy(board) => s.copy(board)
+      case _                    => sys.error("Can't copy an entropy situation with a non-entropy board")
+    })
+
+    def gameLogic: GameLogic = GameLogic.Entropy()
+
+    def toChess        = sys.error("Can't make chess situation from entropy situation")
+    def toDraughts     = sys.error("Can't make draughts situation from entropy situation")
+    def toFairySF      = sys.error("Can't make fairysf situation from entropy situation")
+    def toSamurai      = sys.error("Can't make samurai situation from entropy situation")
+    def toTogyzkumalak = sys.error("Can't make togyzkumalak situation from entropy situation")
+    def toGo           = sys.error("Can't make go situation from entropy situation")
+    def toBackgammon   = sys.error("Can't make backgammon situation from entropy situation")
+    def toAbalone      = sys.error("Can't make abalone situation from entropy situation")
+    def toDameo        = sys.error("Can't make dameo situation from entropy situation")
+    def toEntropy      = s
+    def toFiveInARow   = sys.error("Can't make a fiveinarow object from an entropy object")
+    def toYonkoma      = sys.error("Can't make yonkoma situation from entropy situation")
+  }
+
+  final case class FiveInARow(s: fiveinarow.Situation)
+      extends Situation(
+        Board.FiveInARow(s.board),
+        s.player
+      ) {
+
+    lazy val moves: Map[Pos, List[Move]] = Map.empty
+
+    def takebackable = true
+
+    def forcedAction: Option[Action] = None
+
+    def forcedTurnAction: Option[Action] = None
+
+    lazy val check: Boolean = false
+
+    def checkSquare = None
+
+    def opponentHasInsufficientMaterial: Boolean = false
+
+    def insufficientMaterialStatus: Status.type => Status = _.Draw
+
+    def outOfTimeStatus: Status.type => Status = _.Outoftime
+
+    def threefoldRepetition: Boolean = false
+
+    def isRepetition: Boolean = false
+
+    def end: Boolean = s.end
+
+    def winner: Option[Player] = s.winner
+
+    lazy val destinations: Map[Pos, List[Pos]] = Map.empty
+
+    def drops: Option[List[Pos]] = s.drops.map(_.map(Pos.FiveInARow.apply))
+
+    def dropsByRole: Option[Map[Role, List[Pos]]] = Some(
+      s.dropsAsDrops
+        .groupBy(_.piece.role)
+        .map { case (r, ds) => (Role.FiveInARowRole(r): Role, ds.map(d => Pos.FiveInARow(d.pos): Pos)) }
+    )
+
+    def dropsAsDrops: List[Drop] = s.dropsAsDrops.map(Drop.FiveInARow.apply)
+
+    def lifts: List[Lift] = List.empty
+
+    def passes: List[Pass] = List.empty
+
+    def selectSquaresAction: List[SelectSquares] = List.empty
+
+    def diceRolls: List[DiceRoll] = List.empty
+
+    override def swaps: List[Swap] = swap.fold[List[Swap]](_ => List.empty, List(_))
+
+    override def swap2s: List[Swap2] = swap2.fold[List[Swap2]](_ => List.empty, List(_))
+
+    override def offer10s: List[Offer10] = offer10.fold[List[Offer10]](_ => List.empty, List(_))
+
+    def undos: List[Undo] = List.empty
+
+    def endTurns: List[EndTurn] = List.empty
+
+    def cubeActions: List[CubeAction] = List.empty
+
+    lazy val validTurns: List[List[Action]] = List(actions)
+
+    def canDrop: Boolean = s.drops.exists(_.nonEmpty)
+
+    def canOnlyDrop: Boolean = canDrop && !s.canSwap && !s.canOffer10
+
+    def canLift: Boolean = false
+
+    def canOnlyLift: Boolean = false
+
+    def canRollDice: Boolean = false
+
+    def canOnlyRollDice: Boolean = false
+
+    def canUndo: Boolean = false
+
+    def canEndTurn: Boolean = false
+
+    def canOnlyEndTurn: Boolean = false
+
+    def canCubeAction: Boolean = false
+
+    def canOnlyCubeAction: Boolean = false
+
+    override def canSwap: Boolean = s.canSwap
+
+    override def canSwap2: Boolean = s.canSwap2
+
+    override def canOffer10: Boolean = s.canOffer10
+
+    override lazy val gameMessage: Option[GameMessage] = s.gameMessage
+
+    def playable(strict: Boolean): Boolean = s.playable(strict)
+
+    val status: Option[Status] = s.status
+
+    def resignStatus(player: Player): Status.type => Status = _.Resign
+
+    def pointValue(player: Option[Player]): Option[Int] = None
+
+    def move(
+        from: Pos,
+        to: Pos,
+        promotion: Option[PromotableRole] = None,
+        finalSquare: Boolean = false,
+        forbiddenUci: Option[List[String]] = None,
+        captures: Option[List[Pos]] = None,
+        partialCaptures: Boolean = false
+    ): Validated[String, Move] = sys.error("Can't move a stone in fiveinarow")
+
+    def move(uci: Uci.Move): Validated[String, Move] = sys.error("Can't move a stone in fiveinarow")
+
+    def drop(role: Role, pos: Pos): Validated[String, Drop] = (role, pos) match {
+      case (Role.FiveInARowRole(role), Pos.FiveInARow(pos)) =>
+        s.drop(role, pos).toEither.map(d => Drop.FiveInARow(d)).toValidated
+      case _                                                => sys.error("Not passed FiveInARow objects")
+    }
+
+    override def swap: Validated[String, Swap] =
+      s.swap().toEither.map(sw => Swap.FiveInARow(sw)).toValidated
+
+    override def swap2: Validated[String, Swap2] =
+      s.swap2().toEither.map(sw => Swap2.FiveInARow(sw)).toValidated
+
+    override def offer10: Validated[String, Offer10] =
+      s.offer10().toEither.map(o => Offer10.FiveInARow(o)).toValidated
+
+    def lift(pos: Pos): Validated[String, Lift] = sys.error("Can't do a Lift for fiveinarow")
+
+    def pass: Validated[String, Pass] = sys.error("Can't do a Pass for fiveinarow")
+
+    def selectSquares(squares: List[Pos]): Validated[String, SelectSquares] =
+      sys.error("Can't do a SelectSquares for fiveinarow")
+
+    def diceRoll(dice: List[Int]): Validated[String, DiceRoll] =
+      sys.error("Can't do a DiceRoll for fiveinarow")
+
+    def undo: Validated[String, Undo] = sys.error("Can't do Undo for fiveinarow")
+
+    def endTurn: Validated[String, EndTurn] = sys.error("Can't do EndTurn for fiveinarow")
+
+    def cubeAction(interaction: CubeInteraction): Validated[String, CubeAction] =
+      sys.error("Can't do a CubeAction for fiveinarow")
+
+    def withVariant(variant: Variant): Situation = variant match {
+      case Variant.FiveInARow(variant) => FiveInARow(s.withVariant(variant))
+      case _                           => sys.error("Not passed FiveInARow objects")
+    }
+
+    def unary_! : Situation = FiveInARow(s.unary_!)
+
+    def copy(board: Board): Situation = FiveInARow(board match {
+      case Board.FiveInARow(board) => s.copy(board)
+      case _                       => sys.error("Can't copy a fiveinarow situation with a non-fiveinarow board")
+    })
+
+    def gameLogic: GameLogic = GameLogic.FiveInARow()
+
+    def toChess        = sys.error("Can't make chess situation from fiveinarow situation")
+    def toDraughts     = sys.error("Can't make draughts situation from fiveinarow situation")
+    def toFairySF      = sys.error("Can't make fairysf situation from fiveinarow situation")
+    def toSamurai      = sys.error("Can't make samurai situation from fiveinarow situation")
+    def toTogyzkumalak = sys.error("Can't make togyzkumalak situation from fiveinarow situation")
+    def toGo           = sys.error("Can't make go situation from fiveinarow situation")
+    def toBackgammon   = sys.error("Can't make backgammon situation from fiveinarow situation")
+    def toAbalone      = sys.error("Can't make abalone situation from fiveinarow situation")
+    def toDameo        = sys.error("Can't make dameo situation from fiveinarow situation")
+    def toEntropy      = sys.error("Can't make entropy situation from fiveinarow situation")
+    def toFiveInARow   = s
+    def toYonkoma      = sys.error("Can't make yonkoma situation from fiveinarow situation")
+  }
+
+  final case class Yonkoma(s: yonkoma.Situation)
+      extends Situation(
+        Board.Yonkoma(s.board),
+        s.player
+      ) {
+
+    lazy val moves: Map[Pos, List[Move]] = s.moves.map { case (pos, moves) =>
+      (Pos.Yonkoma(pos), moves.map(Move.Yonkoma.apply))
+    }
+
+    def takebackable = true
+
+    def forcedAction: Option[Action] = s.forcedAction.map(Action.wrap)
+
+    def forcedTurnAction: Option[Action] = s.forcedTurnAction.map(Action.wrap)
+
+    lazy val check: Boolean = false
+
+    def checkSquare = None
+
+    def opponentHasInsufficientMaterial: Boolean = false
+
+    def insufficientMaterialStatus: Status.type => Status = _.Outoftime
+
+    def outOfTimeStatus: Status.type => Status = _.Outoftime
+
+    def threefoldRepetition: Boolean = false
+
+    def isRepetition: Boolean = false
+
+    def end: Boolean = s.end
+
+    def winner: Option[Player] = s.winner
+
+    lazy val destinations: Map[Pos, List[Pos]] = s.destinations.map { case (pos, dests) =>
+      (Pos.Yonkoma(pos), dests.map(Pos.Yonkoma.apply))
+    }
+
+    def drops: Option[List[Pos]] = None
+
+    def dropsByRole: Option[Map[Role, List[Pos]]] = None
+
+    def dropsAsDrops: List[Drop] = List.empty
+
+    def lifts: List[Lift] = List.empty
+
+    def passes: List[Pass] = pass.fold[List[Pass]](_ => List.empty, p => List(p))
+
+    def selectSquaresAction: List[SelectSquares] = List.empty
+
+    def diceRolls: List[DiceRoll] = List.empty
+
+    def undos: List[Undo] = List.empty
+
+    def endTurns: List[EndTurn] = List.empty
+
+    def cubeActions: List[CubeAction] = List.empty
+
+    lazy val validTurns: List[List[Action]] = List(actions)
+
+    def canDrop: Boolean = false
+
+    def canOnlyDrop: Boolean = false
+
+    def canLift: Boolean = false
+
+    def canOnlyLift: Boolean = false
+
+    def canRollDice: Boolean = false
+
+    def canOnlyRollDice: Boolean = false
+
+    def canUndo: Boolean = false
+
+    def canEndTurn: Boolean = false
+
+    def canOnlyEndTurn: Boolean = false
+
+    def canCubeAction: Boolean = false
+
+    def canOnlyCubeAction: Boolean = false
+
+    def playable(strict: Boolean): Boolean = s.playable(strict)
+
+    val status: Option[Status] = s.status
+
+    def resignStatus(player: Player): Status.type => Status = _.Resign
+
+    def pointValue(player: Option[Player]): Option[Int] = None
+
+    def move(
+        from: Pos,
+        to: Pos,
+        promotion: Option[PromotableRole] = None,
+        finalSquare: Boolean = false,
+        forbiddenUci: Option[List[String]] = None,
+        captures: Option[List[Pos]] = None,
+        partialCaptures: Boolean = false
+    ): Validated[String, Move] = (from, to) match {
+      case (Pos.Yonkoma(from), Pos.Yonkoma(to)) =>
+        s.move(from, to).toEither.map(m => Move.Yonkoma(m)).toValidated
+      case _                                    => sys.error("Not passed Yonkoma objects")
+    }
+
+    def move(uci: Uci.Move): Validated[String, Move] = uci match {
+      case Uci.YonkomaMove(uci) => s.move(uci).toEither.map(m => Move.Yonkoma(m)).toValidated
+      case _                    => sys.error("Not passed Yonkoma objects")
+    }
+
+    def drop(role: Role, pos: Pos): Validated[String, Drop] = sys.error("Can't do a Drop for yonkoma")
+
+    def lift(pos: Pos): Validated[String, Lift] = sys.error("Can't do a Lift for yonkoma")
+
+    def pass: Validated[String, Pass] = s.pass().toEither.map(p => Pass.Yonkoma(p)).toValidated
+
+    def selectSquares(squares: List[Pos]): Validated[String, SelectSquares] =
+      sys.error("Can't do a SelectSquares for yonkoma")
+
+    def diceRoll(dice: List[Int]): Validated[String, DiceRoll] =
+      sys.error("Can't do a DiceRoll for yonkoma")
+
+    def undo: Validated[String, Undo] = sys.error("Can't do Undo for yonkoma")
+
+    def endTurn: Validated[String, EndTurn] = sys.error("Can't do EndTurn for yonkoma")
+
+    def cubeAction(interaction: CubeInteraction): Validated[String, CubeAction] =
+      sys.error("Can't do a CubeAction for yonkoma")
+
+    def withVariant(variant: Variant): Situation = variant match {
+      case Variant.Yonkoma(variant) => Yonkoma(s.withVariant(variant))
+      case _                        => sys.error("Not passed Yonkoma objects")
+    }
+
+    def unary_! : Situation = Yonkoma(s.unary_!)
+
+    def copy(board: Board): Situation = Yonkoma(board match {
+      case Board.Yonkoma(board) => s.copy(board)
+      case _                    => sys.error("Can't copy a yonkoma situation with a non-yonkoma board")
+    })
+
+    def gameLogic: GameLogic = GameLogic.Yonkoma()
+
+    def toChess        = sys.error("Can't make chess situation from yonkoma situation")
+    def toDraughts     = sys.error("Can't make draughts situation from yonkoma situation")
+    def toFairySF      = sys.error("Can't make fairysf situation from yonkoma situation")
+    def toSamurai      = sys.error("Can't make samurai situation from yonkoma situation")
+    def toTogyzkumalak = sys.error("Can't make togyzkumalak situation from yonkoma situation")
+    def toGo           = sys.error("Can't make go situation from yonkoma situation")
+    def toBackgammon   = sys.error("Can't make backgammon situation from yonkoma situation")
+    def toAbalone      = sys.error("Can't make abalone situation from yonkoma situation")
+    def toDameo        = sys.error("Can't make dameo situation from yonkoma situation")
+    def toEntropy      = sys.error("Can't make entropy situation from yonkoma situation")
+    def toYonkoma      = s
+    def toFiveInARow   = sys.error("Can't make fiveinarow situation from yonkoma situation")
   }
 
   def apply(lib: GameLogic, board: Board, player: Player): Situation = (lib, board) match {
@@ -1634,6 +2217,9 @@ object Situation {
     case (GameLogic.Backgammon(), Board.Backgammon(board))     => Backgammon(backgammon.Situation(board, player))
     case (GameLogic.Abalone(), Board.Abalone(board))           => Abalone(abalone.Situation(board, player))
     case (GameLogic.Dameo(), Board.Dameo(board))               => Dameo(dameo.Situation(board, player))
+    case (GameLogic.Entropy(), Board.Entropy(board))           => Entropy(entropy.Situation(board, player))
+    case (GameLogic.FiveInARow(), Board.FiveInARow(board))     => FiveInARow(fiveinarow.Situation(board, player))
+    case (GameLogic.Yonkoma(), Board.Yonkoma(board))           => Yonkoma(yonkoma.Situation(board, player))
     case _                                                     => sys.error("Mismatched gamelogic types 3")
   }
 
@@ -1651,6 +2237,12 @@ object Situation {
       Abalone(abalone.Situation.apply(variant))
     case (GameLogic.Dameo(), Variant.Dameo(variant))               =>
       Dameo(dameo.Situation.apply(variant))
+    case (GameLogic.Entropy(), Variant.Entropy(variant))           =>
+      Entropy(entropy.Situation.apply(variant))
+    case (GameLogic.FiveInARow(), Variant.FiveInARow(variant))     =>
+      FiveInARow(fiveinarow.Situation.apply(variant))
+    case (GameLogic.Yonkoma(), Variant.Yonkoma(variant))           =>
+      Yonkoma(yonkoma.Situation.apply(variant))
     case _                                                         => sys.error("Mismatched gamelogic types 4")
   }
 
@@ -1663,10 +2255,12 @@ object Situation {
   def wrap(s: backgammon.Situation)   = Backgammon(s)
   def wrap(s: abalone.Situation)      = Abalone(s)
   def wrap(s: dameo.Situation)        = Dameo(s)
+  def wrap(s: yonkoma.Situation)      = Yonkoma(s)
 }
 
 sealed abstract class GameMessage(val translationString: String)
 object GameMessage {
-  case object PerpetualWarning      extends GameMessage("perpetualWarning")
-  case object SubsequentPassWarning extends GameMessage("subsequentPassWarning")
+  case object PerpetualWarning       extends GameMessage("perpetualWarning")
+  case object SubsequentPassWarning  extends GameMessage("subsequentPassWarning")
+  case object ForbiddenActionWarning extends GameMessage("forbiddenActionWarning")
 }
