@@ -86,15 +86,15 @@ object Forsyth {
     }
 
   def >>(game: Game): FEN = {
-    val boardFen  = exportBoard(game.situation.board)
-    val player    = game.situation.player.fold('w', 'b')
-    val scoreStr  = game.situation.board.history.score.fenStr
-    val cube      = cubePart(game.situation.board.cubeData)
-    val matchStr  = matchPart(
+    val boardFen = exportBoard(game.situation.board)
+    val player   = game.situation.player.fold('w', 'b')
+    val scoreStr = game.situation.board.history.score.fenStr
+    val cube     = cubePart(game.situation.board.cubeData)
+    val matchStr = matchPart(
       game.situation.board.history.multiPointState,
       game.situation.board.history.isFirstRollOfPoint
     )
-    val moves     = game.fullTurnCount
+    val moves    = game.fullTurnCount
     FEN(s"${boardFen} ${player} ${scoreStr} ${cube} ${matchStr} ${moves}")
   }
 

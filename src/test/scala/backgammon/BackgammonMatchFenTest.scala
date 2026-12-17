@@ -176,7 +176,8 @@ class BackgammonMatchFenTest extends BackgammonTest with ValidatedMatchers {
   }
 
   "Forsyth.<<@ leaves multiPointState None for target 1, no match points" should {
-    val sit = Forsyth.<<@(Variant.default, FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 - 1")).get
+    val sit =
+      Forsyth.<<@(Variant.default, FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 - 1")).get
     "multiPointState is None" in { sit.board.history.multiPointState === None }
   }
 

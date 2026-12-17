@@ -71,7 +71,7 @@ final case class FEN(value: String) extends AnyVal {
   def p2MatchPoints: Int = intFromFen(9).getOrElse(0)
 
   // pointState field (index 10): see format comment above
-  def isCrawford: Boolean        = value.split(' ').lift(10).exists(s => s == "C" || s == "f")
+  def isCrawford: Boolean         = value.split(' ').lift(10).exists(s => s == "C" || s == "f")
   def isFirstRollOfPoint: Boolean = value.split(' ').lift(10).exists(s => s == "F" || s == "f")
 
   def fullMove: Option[Int] = intFromFen(FEN.fullMoveIndex)

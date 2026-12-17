@@ -85,7 +85,7 @@ class BackgammonPointValueTest extends BackgammonTest with ValidatedMatchers {
   "the wrapper Situation.pointValue" should {
     val bgGammon =
       board("6,5s,5s,5s,3/12[] - - w 15 0 - 1 0 0 - 99", 15, 0, Backgammon)
-    val wrapped = strategygames.Situation.Backgammon(Situation(bgGammon, Player.P2))
+    val wrapped  = strategygames.Situation.Backgammon(Situation(bgGammon, Player.P2))
     "with no player, return the ended point's value (situation.player as loser)" in {
       wrapped.pointValue(None) === Some(2)
     }
