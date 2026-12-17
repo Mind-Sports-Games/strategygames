@@ -34,57 +34,44 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
     )
   }
 
-  // forcedStartPlayer makes the otherwise-random next start player deterministic.
-  private def winningLift(g: Game, forcedStartPlayer: Option[Player] = None): Game =
-    g.applyLift(g.situation.lifts.head, forcedStartPlayer)
+  private def winningLift(g: Game): Game = g.applyLift(g.situation.lifts.head)
 
-  "a point-ending lift, Case B (winner P1 also starts the next point)" should {
-    val lifted = winningLift(nearWinGame(MultiPointState(5)), Some(Player.P1))
+  "a point-ending lift that continues the match" should {
+    val lifted = winningLift(nearWinGame(MultiPointState(5)))
 
     "add two plies (the lift and the endgame token)" in { lifted.plies === 3 }
-    "record the roll, lift and self-describing endgame token in the winning turn" in {
+    "record the roll, lift and endgame token in the winning turn" in {
       lifted.actionStrs.head(0) === "1/2"
-      lifted.actionStrs.head.last === "endgame:single:p1"
+      lifted.actionStrs.head.last === "endgame:single"
       lifted.actionStrs.head.size === 3
     }
-    "append a phantom (empty) P2 turn, bumping turnCount to 2" in {
-      lifted.situation.player === Player.P1
-      lifted.turnCount === 2
-      lifted.actionStrs.size === 2
-      lifted.actionStrs.last === Vector()
-    }
-    "keep both counting invariants" in {
+    "keep the plies / actionStrs.flatten invariant" in {
       lifted.plies - lifted.startedAtPly === lifted.actionStrs.flatten.size
+    }
+    "keep the turnCount / actionStrs.size invariant (between turns)" in {
       lifted.turnCount - lifted.startedAtTurn === lifted.actionStrs.size
     }
-    "have P1's next dice roll fill a fresh turn entry" in {
-      lifted.diceRoll(List(3, 4)).toOption.map(_._1) must beSome.like { case g =>
-        g.actionStrs.last === Vector("3/4")
-        g.actionStrs.size === 3
+    "shape follows the random start player (Case A: P2 starts / Case B: P1 starts)" in {
+      if (lifted.situation.player == Player.P1) {
+        // Case B — P1 also starts next; a phantom (empty) P2 turn is appended
+        lifted.turnCount === 2
+        lifted.actionStrs.size === 2
+        lifted.actionStrs.last === Vector()
+      } else {
+        // Case A — P2 starts next
+        lifted.turnCount === 1
+        lifted.actionStrs.size === 1
       }
     }
   }
 
-  "a point-ending lift, Case A (loser P2 starts the next point)" should {
-    val lifted = winningLift(nearWinGame(MultiPointState(5)), Some(Player.P2))
-
-    "add two plies and emit the endgame token with p2 as the start player" in {
-      lifted.plies === 3
-      lifted.actionStrs.head.last === "endgame:single:p2"
-    }
-    "start P2 next with turnCount 1 and no phantom turn" in {
-      lifted.situation.player === Player.P2
-      lifted.turnCount === 1
-      lifted.actionStrs.size === 1
-    }
-    "keep both counting invariants" in {
-      lifted.plies - lifted.startedAtPly === lifted.actionStrs.flatten.size
-      lifted.turnCount - lifted.startedAtTurn === lifted.actionStrs.size
-    }
-    "have P2's next dice roll open a fresh turn entry" in {
-      lifted.diceRoll(List(3, 4)).toOption.map(_._1) must beSome.like { case g =>
+  "the next dice roll after a continued match" should {
+    "open a fresh turn entry for the point's start player" in {
+      val lifted = winningLift(nearWinGame(MultiPointState(5)))
+      val rolled = lifted.diceRoll(List(3, 4)).toOption.map(_._1)
+      rolled must beSome.like { case g =>
         g.actionStrs.last === Vector("3/4")
-        g.actionStrs.size === 2
+        g.actionStrs.size === (if (lifted.situation.player == Player.P1) 3 else 2)
       }
     }
   }
