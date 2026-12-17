@@ -4,7 +4,7 @@ import cats.data.Validated
 import org.specs2.matcher.ValidatedMatchers
 import org.specs2.mutable.Specification
 
-import strategygames.backgammon.format.Uci
+import strategygames.backgammon.format.{ FEN, Uci }
 import strategygames.backgammon.variant.Variant
 
 import strategygames.Player
@@ -41,8 +41,17 @@ class BackgammonTest extends Specification with ValidatedMatchers {
       startPlayer: Player = Player.P1
   ): Validated[String, Game] =
     playUciList(
-      game.getOrElse(Game.makeGame(variant.getOrElse(Variant.default), Some(startPlayer))),
+      game.getOrElse(newGame(variant.getOrElse(Variant.default), startPlayer)),
       Uci.readList(actionStrs.mkString(" ")).getOrElse(List())
+    )
+
+  // A new game in Transition with the given placeholder player. P1 is the initial FEN; P2
+  // comes from the same FEN with player b (anchored like the old makeGame(variant, P2)), as
+  // until the roll-off picks the starter, a FEN is the only way to start with P2.
+  def newGame(variant: Variant, startPlayer: Player = Player.P1): Game =
+    startPlayer.fold(
+      Game(variant),
+      Game(Some(variant), Some(FEN(variant.initialFen.value.replace(" w ", " b "))))
     )
 
   def forceValidGameToGame(validGame: Validated[String, Game]): Game =

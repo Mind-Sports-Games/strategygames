@@ -9,7 +9,9 @@ import strategygames.{ Player, Status }
 class BackgammonSituationTest extends Specification with ValidatedMatchers {
 
   "valid initial situation" should {
-    val situation = Situation(Board.init(variant.Backgammon).initialiseCube, Player.P1)
+    // the initial position (Transition, before the roll-off), with a cube
+    val initial   = Situation(variant.Backgammon)
+    val situation = initial.copy(board = initial.board.initialiseCube)
 
     "have valid action options" in {
       situation.canMove === false

@@ -12,12 +12,9 @@ case class DiceRoll(
 
   def situationAfter = Situation(finalizeAfter, player)
 
+  // The roll leaves Situation's default phase, Playing: a roll in Transition is the roll-off.
   def finalizeAfter: Board = after updateHistory { h =>
-    h.copy(
-      currentTurn = h.currentTurn :+ toUci,
-      // the first roll of a point has happened, so the start-of-point constraint lifts
-      isFirstRollOfPoint = false
-    )
+    h.copy(currentTurn = h.currentTurn :+ toUci)
   }
 
   lazy val lazySituationAfter = situationAfter

@@ -8,6 +8,9 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
 
   "Backgammon replay" should {
     "match play through of game" in {
+      // Pending: this record opens with "endturn", the pre-PLA-775 way of recording that P2 starts.
+      // Since PLA-1591 step 4d a game starts in Transition, where EndTurn is not allowed. The migration
+      // of old games (plan A.9) restores this as a legacy-game test; 4e adds a new-style P2-start test.
       val vectorActionStrs = Vector(
         Vector("endturn"),
         Vector("3/1", "e2h2", "g2h2", "endturn"),
@@ -132,7 +135,7 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
         g.situation.board.pocketData === replay.situation.board.pocketData
         g.situation.board.unusedDice === replay.situation.board.unusedDice
       }
-    }
+    }.pendingUntilFixed
 
   }
 

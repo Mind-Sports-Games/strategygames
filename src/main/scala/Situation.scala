@@ -130,6 +130,9 @@ sealed abstract class Situation(val board: Board, val player: Player) {
 
   def resignMatchStatus: Status.type => Status = _.ResignMatch
 
+  // Transition only in backgammon (between points, and before the opening roll of a game).
+  def phase: Phase = Phase.Playing
+
   // Backgammon: Some(p) = the points at stake if p lost now (from p's position); None = the
   // value of a point that has just ended, with situation.player as the loser.
   def pointValue(player: Option[Player]): Option[Int]
@@ -1330,6 +1333,8 @@ object Situation {
 
     def pointValue(player: Option[Player]): Option[Int] =
       Some(player.fold(s.pointValue)(p => s.pointValue(p)))
+
+    override def phase: Phase = s.phase
 
     def move(
         from: Pos,

@@ -1,15 +1,17 @@
 package strategygames.backgammon
 
-import strategygames.{ Player, Status }
+import strategygames.{ Phase, Player, Status }
 import strategygames.backgammon.format.Uci
 
 import cats.data.Validated
 //import cats implicits in this file causes mindtrap to have problems
 //import cats.implicits._
 
-import scala.util.Random
-
-case class Situation(board: Board, player: Player) {
+// phase is Transition while the board is set up for a point but its opening roll (the
+// roll-off) hasn't happened; player is then a placeholder. It defaults to Playing, so every
+// action's situationAfter is Playing; only the initial FEN and the reset between points
+// produce Transition.
+case class Situation(board: Board, player: Player, phase: Phase = Phase.Playing) {
 
   lazy val moves: Map[Pos, List[Move]] = board.variant.validMoves(this)
 
@@ -409,7 +411,13 @@ case class Situation(board: Board, player: Player) {
 
 object Situation {
 
+  // The variant's initial position: its player and phase come from the initial FEN
+  // (player w as a placeholder, pointState F = Transition).
   def apply(variant: strategygames.backgammon.variant.Variant): Situation =
-    Situation(Board init variant, Random.shuffle(Player.all).head)
+    Situation(
+      Board init variant,
+      variant.initialFen.player.getOrElse(variant.startPlayer),
+      variant.initialFen.phase
+    )
 
 }

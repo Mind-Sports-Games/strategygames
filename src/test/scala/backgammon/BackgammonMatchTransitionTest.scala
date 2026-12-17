@@ -2,7 +2,7 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ MultiPointState, Player, Score }
+import strategygames.{ MultiPointState, Phase, Player, Score }
 import strategygames.backgammon.format.FEN
 import strategygames.backgammon.variant.{ Backgammon, Variant }
 
@@ -81,7 +81,7 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
     "resets the board with P1 on 1 point" in {
       out.board.history.multiPointState.map(m => (m.p1Points, m.p2Points)) === Some((1, 0))
       out.board.history.score === Score(0, 0)
-      out.board.history.isFirstRollOfPoint === true
+      out.phase === Phase.Transition
       out.board.cubeData === Some(CubeData.init)
     }
   }
@@ -209,16 +209,60 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
     }
   }
 
-  // ── first-roll / no-doubles rule at the start of a point ──────────────────
+  // ── only the roll-off is valid in Transition ──────────────────────────────
 
   "the reset board at the start of a new point" should {
-    "forbids doubles until the first roll, then allows them" in {
-      val fresh = Situation(Board.init(Backgammon), Player.P1)
-      Backgammon.validDiceRolls(fresh).forall(_.dice.toSet.size == 2) === true
+    "forbid doubles in Transition, and allow them once Playing" in {
+      val (reset, _) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5)))
+      reset.phase === Phase.Transition
+      Backgammon.validDiceRolls(reset).forall(_.dice.toSet.size == 2) === true
+      Backgammon.validDiceRolls(reset.copy(phase = Phase.Playing)).exists(_.dice.toSet.size == 1) === true
+    }
+  }
 
-      val rolled =
-        Situation(Board.init(Backgammon).copy(history = History(isFirstRollOfPoint = false)), Player.P1)
-      Backgammon.validDiceRolls(rolled).exists(_.dice.toSet.size == 1) === true
+  "a situation in Transition" should {
+    // a reset non-Crawford board has a centred cube, and empty lastTurn/currentTurn: once
+    // Playing, both a cube offer and an EndTurn would be valid on it
+    val (reset, _) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5)))
+    val playing    = reset.copy(phase = Phase.Playing)
+
+    "offer only the roll-off (dice rolls, no doubles)" in {
+      reset.actions.nonEmpty === true
+      reset.actions.forall {
+        case dr: DiceRoll => dr.dice.toSet.size == 2
+        case _            => false
+      } === true
+      reset.canOnlyRollDice === true
+    }
+    "offer no EndTurn" in {
+      Backgammon.validEndTurn(reset) === None
+      reset.endTurns === Nil
+      Backgammon.validEndTurn(playing) must beSome
+    }
+    "offer no cube action" in {
+      reset.board.cubeData === Some(CubeData.init)
+      reset.cubeActions === Nil
+      playing.cubeActions.nonEmpty === true
+    }
+    "on the Crawford point too (no cube, no EndTurn, no doubles)" in {
+      val start         = MultiPointState(target = 5, p1Points = 3, p2Points = 0)
+      val (crawford, _) = Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, start))
+      crawford.phase === Phase.Transition
+      crawford.board.cubeData === None
+      crawford.endTurns === Nil
+      crawford.cubeActions === Nil
+      crawford.diceRolls.forall(_.dice.toSet.size == 2) === true
+    }
+    "leave Transition after the roll-off" in {
+      reset.diceRolls.head.situationAfter.phase === Phase.Playing
+    }
+  }
+
+  "the reset board after a cube drop" should {
+    "be in Transition" in {
+      val (out, _) =
+        Backgammon.maybeTransitionMatch(endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1))
+      out.phase === Phase.Transition
     }
   }
 

@@ -12,7 +12,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
 
   "Backgammon Variant handles dice rolls and moves" should {
 
-    val game = Game.makeGame(variant.Backgammon, Some(Player.P1))
+    val game = Game(variant.Backgammon)
 
     "not allow doubles in first roll" in {
       game.situation.diceRolls.size === 30
@@ -322,7 +322,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
 
   "Backgammon Variant can initialise with P2 as starting player" should {
 
-    val game = Game.makeGame(variant.Backgammon, Some(Player.P2))
+    val game = newGame(variant.Backgammon, Player.P2)
 
     "not allow doubles in first roll" in {
       game.situation.diceRolls.size === 30
@@ -1135,8 +1135,13 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
     }
 
     "be valid game that forces use of dice for drops that enables both dice to be used" in {
+      // P2 to move in an ordinary Playing position: the point has started, so there is no roll-off
+      val p2ToMove   =
+        Game(
+          Some(variant.Backgammon),
+          Some(format.FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 - 1 0 0 - 1"))
+        )
       val actionStrs = List(
-        "endturn",
         "3/1",
         "e2h2",
         "g2h2",
@@ -1285,7 +1290,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
         "endturn",
         "4/2"
       )
-      playActionStrs(actionStrs).toOption must beSome.like { case g: Game =>
+      playActionStrs(actionStrs, Some(p2ToMove)).toOption must beSome.like { case g: Game =>
         // forced to use 4 and not 2
         g.situation.dropsAsDrops.size === 1
         g.situation.dropsAsDrops.toList.map(_.toUci.uci).toSet === Set("s@i1")
@@ -6242,6 +6247,9 @@ class BackgammonVariantTestIsometry extends strategygames.chess.ChessTest {
   )
 
   "Test Every move can be loaded from fen P2 starts" in {
+    // Pending: this record opens with "endturn", the pre-PLA-775 way of recording that P2 starts.
+    // Since PLA-1591 step 4d a game starts in Transition, where EndTurn is not allowed. The migration
+    // of old games (plan A.9) restores this as a legacy-game test; 4e adds a new-style P2-start test.
     val gameFamily   = Backgammon.gameFamily
     val lib          = gameFamily.gameLogic
     val stratVariant = StratVariant(lib, Backgammon.key).get
@@ -6253,7 +6261,7 @@ class BackgammonVariantTestIsometry extends strategygames.chess.ChessTest {
       val fen2 = StratForsyth.>>(lib, gameData.fenGame)
       fen1 === fen2
     }
-  }
+  }.pendingUntilFixed
 
   "Test Every move can be loaded from fen P1 starts" in {
     val gameFamily   = Backgammon.gameFamily

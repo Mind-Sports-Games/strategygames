@@ -4,7 +4,7 @@ import cats.implicits._
 import scala.math.log
 import scalalib.extensions.*
 
-import strategygames.{ MultiPointState, Player, Score }
+import strategygames.{ MultiPointState, Phase, Player, Score }
 import strategygames.backgammon._
 import strategygames.backgammon.variant.Variant
 
@@ -30,7 +30,8 @@ object Forsyth {
           case "w" => P1
           case "b" => P2
           case _   => sys.error("Invalid player in fen")
-        }
+        },
+        fen.phase
       ).withHistory(
         History(
           currentTurn = List((fen.unusedDice ++ fen.usedDice).take(2))
@@ -45,7 +46,6 @@ object Forsyth {
               Some(MultiPointState(target, p1mp, p2mp, fen.isCrawford))
             else None
           },
-          isFirstRollOfPoint = fen.isFirstRollOfPoint,
           // seems like we might be using History.halfMoveClock incorrectly
           halfMoveClock = fen.fullMove.getOrElse(0)
         )
@@ -90,10 +90,7 @@ object Forsyth {
     val player   = game.situation.player.fold('w', 'b')
     val scoreStr = game.situation.board.history.score.fenStr
     val cube     = cubePart(game.situation.board.cubeData)
-    val matchStr = matchPart(
-      game.situation.board.history.multiPointState,
-      game.situation.board.history.isFirstRollOfPoint
-    )
+    val matchStr = matchPart(game.situation.board.history.multiPointState, game.situation.phase)
     val moves    = game.fullTurnCount
     FEN(s"${boardFen} ${player} ${scoreStr} ${cube} ${matchStr} ${moves}")
   }
@@ -147,12 +144,12 @@ object Forsyth {
       case _              => "-"
     }
 
-  def matchPart(mps: Option[MultiPointState], isFirstRoll: Boolean): String = {
-    val pointState = (mps.exists(_.isCrawford), isFirstRoll) match {
-      case (true, true)   => "f" // first roll of Crawford point: no doubles, no cube
-      case (true, false)  => "C" // Crawford game, past first roll: no cube
-      case (false, true)  => "F" // first roll of non-Crawford point: no doubles
-      case (false, false) => "-" // normal play
+  def matchPart(mps: Option[MultiPointState], phase: Phase): String = {
+    val pointState = (mps.exists(_.isCrawford), phase) match {
+      case (true, Phase.Transition)  => "f" // roll-off of the Crawford point: no doubles, no cube
+      case (true, Phase.Playing)     => "C" // Crawford game, past the roll-off: no cube
+      case (false, Phase.Transition) => "F" // roll-off of a non-Crawford point: no doubles
+      case (false, Phase.Playing)    => "-" // normal play
     }
     mps match {
       case Some(mps) => s"${mps.target} ${mps.p1Points} ${mps.p2Points} $pointState"

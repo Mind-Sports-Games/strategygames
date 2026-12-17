@@ -6,7 +6,7 @@ import scalalib.extensions.*
 
 import strategygames.backgammon._
 import strategygames.backgammon.format.{ FEN, Uci }
-import strategygames.{ GameFamily, Player, Score, Status }
+import strategygames.{ GameFamily, Phase, Player, Score, Status }
 
 import scala.util.Random
 import scala.annotation.nowarn
@@ -32,14 +32,13 @@ abstract class Variant private[variant] (
 
   def initialFen: FEN = FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 F 1")
 
-  def initialFens = List(
-    FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 F 1"),
-    FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 - 1 0 0 F 1")
-  )
+  // One initial position: player w is a placeholder and pointState F puts it in the
+  // Transition phase, so the opening roll (the roll-off) decides who starts.
+  def initialFens = List(initialFen)
 
   def fenFromSetupConfig(target: Int = 1): FEN =
-    if (target > 1) Random.shuffle(initialFens).head.initialiseCube(target)
-    else Random.shuffle(initialFens).head
+    if (target > 1) initialFen.initialiseCube(target)
+    else initialFen
 
   def pieces: PieceMap = initialFen.pieces
 
@@ -338,10 +337,8 @@ abstract class Variant private[variant] (
       situation.board.cubeData.map(_.underOffer) != Some(true)
     )
       diceCombinations(2).toList
-        .filter { dr =>
-          !situation.board.history.isFirstRollOfPoint ||
-          dr.toSet.size == 2
-        }
+        // no doubles on the roll-off: it has to name a starter
+        .filter { dr => situation.phase.playing || dr.toSet.size == 2 }
         .map { dice =>
           DiceRoll(
             dice,
@@ -410,8 +407,10 @@ abstract class Variant private[variant] (
         )
       }
 
+  // Only the roll-off is valid in Transition.
   def validEndTurn(situation: Situation): Option[EndTurn] =
-    if (
+    if (situation.phase.transition) None
+    else if (
       ((situation.board.unusedDice.isEmpty || !situation.canUseDice) &&
         situation.board.history.hasRolledDiceThisTurn) ||
       (situation.board.history.lastTurn.isEmpty && situation.board.history.currentTurn.isEmpty)
@@ -427,7 +426,7 @@ abstract class Variant private[variant] (
   def validCubeActions(situation: Situation): List[CubeAction] =
     if (
       situation.board.history.hasRolledDiceThisTurn ||
-      situation.board.history.isFirstRollOfPoint ||
+      situation.phase.transition ||
       situation.board.variant.endFromBoard(situation.board)
     )
       List.empty
@@ -661,7 +660,7 @@ abstract class Variant private[variant] (
               history = resetHistory,
               cubeData = if (nextIsCrawford) None else Some(CubeData.init)
             )
-          (Situation(resetBoard, startPlayer), Some(s"endgame:$outcome"))
+          (Situation(resetBoard, startPlayer, Phase.Transition), Some(s"endgame:$outcome"))
         }
       case _                                          => (situation, None)
     }

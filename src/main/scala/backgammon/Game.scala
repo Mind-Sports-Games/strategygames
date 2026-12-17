@@ -215,23 +215,32 @@ case class Game(
 
 object Game {
 
-  def makeGame(variant: Variant, startPlayer: Player): Game =
+  // A new game starts in Transition, anchored to P1; the opening roll (the roll-off) decides
+  // who starts.
+  def apply(variant: Variant): Game =
     new Game(
-      situation = Situation(Board init variant, startPlayer),
-      plies = startPlayer.fold(0, 1),
-      turnCount = startPlayer.fold(0, 1),
-      startedAtPly = startPlayer.fold(0, 1),
-      startedAtTurn = startPlayer.fold(0, 1)
+      situation = Situation(variant),
+      plies = 0,
+      turnCount = 0,
+      startedAtPly = 0,
+      startedAtTurn = 0
     )
 
-  def makeGame(variant: Variant, startPlayer: Option[Player] = None): Game =
-    makeGame(variant, startPlayer.getOrElse(scala.util.Random.shuffle(Player.all).head))
-
-  def apply(variant: Variant) = makeGame(variant)
-
+  // A game from a FEN takes its phase from the FEN. The anchor still follows the FEN player
+  // (for a Transition FEN that is only the placeholder). Interim until 4e: the first roll-off
+  // will then set startedAtTurn (turn-bookkeeping ADR); rewrite or remove this comment in 4e.
+  // Making the anchor agree with Replay's convention is deferred (plan refinement #15).
   def apply(variantOption: Option[Variant], fen: Option[FEN]): Game = {
     val variant = variantOption | Variant.default
-    val g       = fen.fold(apply(variant)) { f => makeGame(variant, f.player) }
+    val g       = fen.fold(apply(variant)) { f =>
+      val startPlayer = f.player | variant.startPlayer
+      apply(variant).copy(
+        plies = startPlayer.fold(0, 1),
+        turnCount = startPlayer.fold(0, 1),
+        startedAtPly = startPlayer.fold(0, 1),
+        startedAtTurn = startPlayer.fold(0, 1)
+      )
+    }
     fen
       .flatMap {
         format.Forsyth.<<<@(variant, _)
@@ -242,7 +251,8 @@ object Game {
             board = parsed.situation.board withVariant g.board.variant withPocketData {
               parsed.situation.board.pocketData orElse g.board.pocketData
             },
-            player = parsed.situation.player
+            player = parsed.situation.player,
+            phase = parsed.situation.phase
           ),
           plies = parsed.plies,
           turnCount = parsed.turnCount

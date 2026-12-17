@@ -12,12 +12,6 @@ case class History(
     positionHashes: PositionHash = Array.empty,
     score: Score = Score(0, 0),
     multiPointState: Option[MultiPointState] = None,
-    // True from the moment a point starts until the first dice roll of that point.
-    // Gates the no-doubles rule and the no-cube-offer rule at the start of each point.
-    // Defaults to true because a fresh History() is the start of a game/point (like the
-    // other defaults here); cleared by DiceRoll.finalizeAfter on the first roll. Subsequent
-    // points get a fresh reset History from maybeTransitionMatch (Step 3).
-    isFirstRollOfPoint: Boolean = true,
     // this is tracking fullMove for Backgammon
     halfMoveClock: Int = 0
 ) {

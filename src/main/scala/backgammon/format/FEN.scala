@@ -1,6 +1,6 @@
 package strategygames.backgammon.format
 
-import strategygames.Player
+import strategygames.{ Phase, Player }
 import strategygames.backgammon.{ CubeData, Piece, PieceMap, PocketData, Pos, Role }
 
 import scala.math.pow
@@ -41,13 +41,15 @@ import scala.math.pow
 //   7   matchTarget      1..            Points needed to win the match (1 = single game)
 //   8   p1MatchPoints    0..            Match points P1 has accumulated
 //   9   p2MatchPoints    0..            Match points P2 has accumulated
-//  10   pointState       - | C | F | f  Constraint state at the start of a point:
-//                                          -  = normal play (no constraint)
-//                                          C  = Crawford game; cube not allowed this point
-//                                          F  = first roll of a new non-Crawford point;
-//                                               doubles not allowed on this roll
-//                                          f  = first roll of the Crawford point;
-//                                               both constraints apply (no doubles, no cube)
+//  10   pointState       - | C | F | f  Phase and Crawford state of the point:
+//                                          -  = Playing (no constraint)
+//                                          C  = Playing, Crawford game; cube not allowed
+//                                          F  = Transition: the opening roll (roll-off) of
+//                                               a non-Crawford point; doubles not allowed
+//                                          f  = Transition, Crawford point: no doubles,
+//                                               no cube
+//                                        In Transition, activePlayer is a placeholder,
+//                                        not the player to move.
 //  11   fullMove         1..            Full-turn counter; increments after each side
 //                                        completes a turn
 //
@@ -71,8 +73,10 @@ final case class FEN(value: String) extends AnyVal {
   def p2MatchPoints: Int = intFromFen(9).getOrElse(0)
 
   // pointState field (index 10): see format comment above
-  def isCrawford: Boolean         = value.split(' ').lift(10).exists(s => s == "C" || s == "f")
-  def isFirstRollOfPoint: Boolean = value.split(' ').lift(10).exists(s => s == "F" || s == "f")
+  def isCrawford: Boolean = value.split(' ').lift(10).exists(s => s == "C" || s == "f")
+  // F/f: the opening roll of the point (the roll-off) hasn't happened
+  def phase: Phase        =
+    if (value.split(' ').lift(10).exists(s => s == "F" || s == "f")) Phase.Transition else Phase.Playing
 
   def fullMove: Option[Int] = intFromFen(FEN.fullMoveIndex)
 
