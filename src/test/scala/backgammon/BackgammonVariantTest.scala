@@ -26,8 +26,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
 
       game.diceRoll(List(4, 3)).toOption must beSome.like { case (g, _) =>
         g.situation.moves.values.flatten.size === 8
-        // now P1 after changing how start player works
-        g.situation.player === Player.P1
+        g.situation.player === Player.P2
       }
 
       game.diceRoll(List(1, 5)).toOption must beSome.like { case (g, _) =>
@@ -330,7 +329,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
 
     "be valid game after first turn" in {
       val actionStrs = List(
-        "1/5",
+        "5/1",
         "l1k1",
         "e2j2",
         "endturn"
@@ -4557,7 +4556,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
     // https://discord.com/channels/711582386990874625/1191423708187865100/1346269998024364092
     "not have forced actions when move has to come first but lifts are available later in the turn" in {
       val actionStrs = List(
-        "4/6",
+        "6/4",
         "l1f1",
         "j1f1",
         "endturn",
@@ -5164,7 +5163,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
     // https://playstrategy.org/fwtUnRS9
     "have forced action for one move dice that will then have option of lifts or moves later in the turn" in {
       val actionStrs = List(
-        "2/3",
+        "3/2",
         "j1g1",
         "l1j1",
         "endturn",
@@ -5955,7 +5954,7 @@ class BackgammonVariantTest extends BackgammonTest with ValidatedMatchers {
     // https://playstrategy.org/AZ6wiT7B 22 move 11. Should have two forced moves from 20 point but not three
     "not have forced actions when piece has to move but neither dice is forced" in {
       val actionStrs = List(
-        "3/4",
+        "4/3",
         "a1d2",
         "a1c2",
         "endturn",
@@ -6262,6 +6261,29 @@ class BackgammonVariantTestIsometry extends strategygames.chess.ChessTest {
       fen1 === fen2
     }
   }.pendingUntilFixed
+
+  // A P2 start the new way: P2 wins the roll-off (the dice are P2's then P1's)
+  val bgGameP2WinsRollOffActionStrs = Vector(
+    Vector("5/1", "l1k1", "e2j2", "endturn"),
+    Vector("3/1")
+  )
+
+  "Test Every move can be loaded from fen P2 wins the roll-off" in {
+    val gameFamily   = Backgammon.gameFamily
+    val lib          = gameFamily.gameLogic
+    val stratVariant = StratVariant(lib, Backgammon.key).get
+
+    _testEveryMoveLoadFenIsometry(lib, StratFen(lib, Backgammon.initialFen.value), stratVariant)(
+      bgGameP2WinsRollOffActionStrs
+        .flatten[String]
+        .toList
+        .map(uciStr => StratUci(lib, gameFamily, uciStr).get)
+    ).toOption must beSome.like { case gameData =>
+      val fen1 = StratForsyth.>>(lib, gameData.game)
+      val fen2 = StratForsyth.>>(lib, gameData.fenGame)
+      fen1 === fen2
+    }
+  }
 
   "Test Every move can be loaded from fen P1 starts" in {
     val gameFamily   = Backgammon.gameFamily

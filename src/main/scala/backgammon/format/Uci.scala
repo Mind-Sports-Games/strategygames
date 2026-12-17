@@ -265,6 +265,36 @@ object Uci {
 
   }
 
+  // A stub Uci for the point result recorded in a match's actionStrs ("endgame:<outcome>"). It
+  // marks where a point ended and how; it isn't an action, so applying it is an error. Replay
+  // skips it, because the point-ending action before it already records it.
+  case class EndGame(outcome: String) extends Uci {
+
+    def uci = s"endgame:$outcome"
+
+    def piotr = uci
+
+    def origDest = None
+
+    def undoable = false
+
+    def apply(situation: Situation) = sys.error(s"Cannot apply an EndGame ($uci)")
+
+  }
+
+  object EndGame {
+
+    val outcomes = List("single", "gammon", "backgammon", "cubedrop")
+
+    def fromStrings(uci: String): Option[EndGame] = uci match {
+      case endGameR(outcome) => Some(EndGame(outcome))
+      case _                 => None
+    }
+
+    val endGameR = s"^endgame:(${outcomes.mkString("|")})$$".r
+
+  }
+
   case class WithSan(uci: Uci, san: String)
 
   def apply(move: strategygames.backgammon.Move) = Uci.Move(move.orig, move.dest, move.captureList)
@@ -289,6 +319,7 @@ object Uci {
     else if (action == "undo") Some(Uci.Undo())
     else if (action == "endturn") Some(Uci.EndTurn())
     else if (action.startsWith("cube")) Uci.CubeAction.fromStrings(action)
+    else if (action.startsWith("endgame:")) Uci.EndGame.fromStrings(action)
     else Uci.Move(action)
 
   def piotr(action: String): Option[Uci] =
@@ -299,6 +330,7 @@ object Uci {
     else if (action == "undo") Some(Uci.Undo())
     else if (action == "endturn") Some(Uci.EndTurn())
     else if (action.startsWith("cube")) Uci.CubeAction.fromStrings(action)
+    else if (action.startsWith("endgame:")) Uci.EndGame.fromStrings(action)
     else Uci.Move.piotr(action)
 
   def readList(actions: String): Option[List[Uci]] =

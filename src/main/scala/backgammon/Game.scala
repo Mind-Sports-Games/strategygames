@@ -78,13 +78,32 @@ case class Game(
   def applyDiceRoll(dr: DiceRoll): Game = {
     val newSituation = dr.situationAfter
     val switchPlayer = situation.player != newSituation.player
+    val newTurnCount = turnCount + (if (switchPlayer) 1 else 0)
 
-    copy(
-      situation = newSituation,
-      plies = plies + 1,
-      turnCount = turnCount + (if (switchPlayer) 1 else 0),
-      actionStrs = applyActionStr(dr.toUci.uci)
-    )
+    if (situation.phase.transition) {
+      // The roll-off. The placeholder player is the one the next turn slot expects, so a
+      // starter other than the placeholder skips that player's turn: it's recorded as an empty
+      // (phantom) turn. Both turns are appended here: appending the phantom and then calling
+      // applyActionStr would put the roll inside the phantom turn. The game's first roll-off
+      // has no turn to skip; it sets the anchor instead, to the turn number of the first
+      // recorded turn.
+      val rollTurn = Vector(dr.toUci.uci)
+      copy(
+        situation = newSituation,
+        plies = plies + 1,
+        turnCount = newTurnCount,
+        startedAtTurn = if (actionStrs.isEmpty) newTurnCount else startedAtTurn,
+        actionStrs =
+          if (actionStrs.nonEmpty && switchPlayer) actionStrs :+ Vector() :+ rollTurn
+          else actionStrs :+ rollTurn
+      )
+    } else
+      copy(
+        situation = newSituation,
+        plies = plies + 1,
+        turnCount = newTurnCount,
+        actionStrs = applyActionStr(dr.toUci.uci)
+      )
   }
 
   def undo(): Validated[String, (Game, Undo)] =
@@ -133,32 +152,23 @@ case class Game(
   // Shared by the two actions that can end a point (Lift, cube drop). After the raw action
   // situation is computed, maybeTransitionMatch decides whether a point (and possibly the
   // match) has ended: it either leaves the situation as-is (no transition), leaves it with
-  // updated match points (match over), or resets the board for the next point and returns an
-  // "endgame:*" token. Non-point-ending versions of these actions (mid-turn lift, cube
-  // offer/accept) get no token and reduce to the ordinary single-action bookkeeping.
+  // updated match points (match over), or resets the board for the next point, in Transition,
+  // and returns an "endgame:<outcome>" token. The token joins the turn the action is in and
+  // counts as a ply. Who starts the next point is left to the roll-off (applyDiceRoll).
   private def applyPointEndingAction(uci: String, rawSituation: Situation): Game = {
     val (finalSituation, matchToken) = situation.board.variant.maybeTransitionMatch(rawSituation)
-    val actionSwitchPlayer           = situation.player != rawSituation.player
-    val finalSwitchPlayer            = situation.player != finalSituation.player
-    // A point ended (token) and the same player who just acted also starts the next point.
-    val samePlayerStartsNext         = matchToken.isDefined && !finalSwitchPlayer
+    val switchPlayer                 = situation.player != finalSituation.player
 
-    val baseActionStrs  = applyActionStr(uci)
-    // The endgame token joins the turn that just ended (the final action's outer entry).
-    val withToken       = matchToken.fold(baseActionStrs) { token =>
+    val baseActionStrs = applyActionStr(uci)
+    val withToken      = matchToken.fold(baseActionStrs) { token =>
       baseActionStrs.updated(baseActionStrs.size - 1, baseActionStrs(baseActionStrs.size - 1) :+ token)
     }
-    // When the same player starts the next point, force a fresh (empty) turn entry — the next
-    // dice roll would otherwise be appended to the just-ended turn since the player is unchanged.
-    val finalActionStrs = if (samePlayerStartsNext) withToken :+ Vector() else withToken
 
     copy(
       situation = finalSituation,
       plies = plies + 1 + matchToken.fold(0)(_ => 1),
-      turnCount = turnCount +
-        (if (actionSwitchPlayer) 1 else 0) +
-        (if (samePlayerStartsNext) 1 else 0),
-      actionStrs = finalActionStrs
+      turnCount = turnCount + (if (switchPlayer) 1 else 0),
+      actionStrs = withToken
     )
   }
 
@@ -226,10 +236,10 @@ object Game {
       startedAtTurn = 0
     )
 
-  // A game from a FEN takes its phase from the FEN. The anchor still follows the FEN player
-  // (for a Transition FEN that is only the placeholder). Interim until 4e: the first roll-off
-  // will then set startedAtTurn (turn-bookkeeping ADR); rewrite or remove this comment in 4e.
-  // Making the anchor agree with Replay's convention is deferred (plan refinement #15).
+  // A game from a FEN takes its phase from the FEN. The anchor follows the FEN player; for a
+  // Transition FEN that is only the placeholder, and the first roll-off then sets
+  // startedAtTurn (turn-bookkeeping ADR). Making the anchor agree with Replay's convention is
+  // deferred (plan refinement #15).
   def apply(variantOption: Option[Variant], fen: Option[FEN]): Game = {
     val variant = variantOption | Variant.default
     val g       = fen.fold(apply(variant)) { f =>

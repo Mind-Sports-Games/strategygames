@@ -113,6 +113,21 @@ object Reader {
               )
             )
           }
+          case Uci.CubeAction.cubeActionR(c) => {
+            Uci.CubeAction.fromChar(c) match {
+              case Some(ca) =>
+                Result.Complete(
+                  replay.addAction(
+                    Replay.replayCubeAction(replay.state, ca.interaction)
+                  )
+                )
+              case None     =>
+                Result.Incomplete(replay, s"Error making replay with cube action: ${actionStr}")
+            }
+          }
+          // The point result isn't applied: the point-ending action before it (a lift or a
+          // dropped cube) has already recorded it, and its ply, in replay.state.
+          case Uci.EndGame.endGameR(_)       => Result.Complete(replay)
           case _                             =>
             Result.Incomplete(replay, s"Error making replay with uci action: ${actionStr}")
         }

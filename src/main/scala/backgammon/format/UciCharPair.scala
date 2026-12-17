@@ -30,9 +30,16 @@ object UciCharPair {
       case Uci.EndTurn()           => uciCharToCharPair(toChar(Pos.A1))
       // OfferDouble => L1, AcceptDouble => K1, RejectDouble => J1
       case Uci.CubeAction(ci)      => uciCharToCharPair(toChar(Pos(ci.index).getOrElse(Pos.D1)))
+      // single => E1, gammon => F1, backgammon => G1, cubedrop => H1
+      case Uci.EndGame(outcome)    => uciCharToCharPair(toChar(endGamePos(outcome)))
     }
 
   private def uciCharToCharPair(c: Char) = stratUciCharPair(c, c)
+
+  private val endGamePositions = List(Pos.E1, Pos.F1, Pos.G1, Pos.H1)
+
+  private def endGamePos(outcome: String): Pos =
+    Uci.EndGame.outcomes.zip(endGamePositions).toMap.getOrElse(outcome, Pos.I1)
 
   private[format] object implementation {
 

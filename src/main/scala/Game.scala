@@ -157,6 +157,8 @@ abstract class Game(
       case Uci.ChessDoRoll(_) | Uci.BackgammonDoRoll(_)            => randomizeAndApplyDiceRoll()
       case Uci.BackgammonUndo(_)                                   => undo()
       case Uci.BackgammonEndTurn(_)                                => endTurn()
+      case Uci.BackgammonEndGame(eg)                               =>
+        Validated.invalid(s"Cannot apply ${eg.uci}: the point-ending action records it")
       case Uci.YonkomaMove(uci)                                    =>
         apply(
           Pos.Yonkoma(uci.orig),

@@ -256,8 +256,11 @@ object Replay {
     }
 
     val gameWithActions: List[(Game, Action)] =
-      // can flatten as specific EndTurn action marks turn end
-      actionStrs.flatten.toList.map {
+      // can flatten as specific EndTurn action marks turn end; the empty turn a roll-off
+      // records for a skipped player is rebuilt by applyDiceRoll. The point result
+      // (endgame:<outcome>) isn't applied: the point-ending action before it has already
+      // recorded it, and its ply, in state.
+      actionStrs.flatten.toList.filter(Uci.EndGame.fromStrings(_).isEmpty).map {
         case Uci.Move.moveR(orig, dest, _)  =>
           replayMoveFromUci(
             Pos.fromKey(orig),
@@ -330,8 +333,9 @@ object Replay {
 
   private def recursiveReplayFromUci(replay: Replay, ucis: List[Uci]): Validated[String, Replay] =
     ucis match {
-      case Nil         => valid(replay)
-      case uci :: rest =>
+      case Nil                      => valid(replay)
+      case (_: Uci.EndGame) :: rest => recursiveReplayFromUci(replay, rest)
+      case uci :: rest              =>
         uci(replay.state.situation) andThen { action =>
           recursiveReplayFromUci(replay.addAction(action), rest)
         }
@@ -382,8 +386,10 @@ object Replay {
       ucis: List[Uci]
   ): Validated[String, List[Game]] =
     ucis match {
-      case Nil         => valid(List(game))
-      case uci :: rest =>
+      case Nil                      => valid(List(game))
+      // skipped like in gameWithActionWhileValid: the point-ending action already recorded it
+      case (_: Uci.EndGame) :: rest => recursiveGamesFromUci(game, rest)
+      case uci :: rest              =>
         game.apply(uci) andThen { case (game, _) =>
           recursiveGamesFromUci(game, rest) map { game :: _ }
         }

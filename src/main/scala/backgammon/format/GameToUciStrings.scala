@@ -17,22 +17,55 @@ object GameToUciStrings {
   ): Validated[String, String] = {
     val startFen    = initialFen.getOrElse(variant.initialFen)
     val startPlayer = startFen.player.getOrElse(Player.P1)
-    val startPieces = startFen.pieces.map { case (pos, (piece, count)) => pos -> (piece.player, count) }
-    Validated.valid(render(actionStrs, startPieces, startPlayer))
+    val startPieces = toPointMap(startFen)
+    // the board every point after the first starts from (see Variant.maybeTransitionMatch)
+    val resetPieces = toPointMap(variant.initialFen)
+    Validated.valid(render(actionStrs, startPieces, startPlayer, startFen.phase.transition, resetPieces))
   }
 
-  private def render(actionStrs: ActionStrs, startPieces: PointMap, startPlayer: Player): String =
+  private def toPointMap(fen: FEN): PointMap =
+    fen.pieces.map { case (pos, (piece, count)) => pos -> (piece.player, count) }
+
+  // A match: the endgame:<outcome> token ends a point, and the next point starts from the
+  // reset board in Transition. A turn that starts in Transition opens with the roll-off, whose
+  // dice name that turn's player (P2's die first, the higher starts); turns then alternate, the
+  // empty turn a roll-off records for a skipped player included.
+  private def render(
+      actionStrs: ActionStrs,
+      startPieces: PointMap,
+      startPlayer: Player,
+      startsInTransition: Boolean,
+      resetPieces: PointMap
+  ): String =
     actionStrs
-      .foldLeft((startPieces, startPlayer, Vector.empty[String])) { case ((pieces, player, acc), turn) =>
-        val (piecesAfter, rendered) = turn.foldLeft((pieces, Vector.empty[String])) {
-          case ((current, tokens), action) =>
-            val (next, token) = applyAction(current, player, action)
-            (next, tokens :+ token)
-        }
-        (piecesAfter, !player, acc :+ rendered.mkString(","))
+      .foldLeft((startPieces, startPlayer, startsInTransition, Vector.empty[String])) {
+        case ((pieces, expected, transition, acc), turn) =>
+          val player                             =
+            if (transition) turn.headOption.flatMap(rollOffStarter).getOrElse(expected) else expected
+          val (piecesAfter, endsPoint, rendered) =
+            turn.foldLeft((pieces, false, Vector.empty[String])) { case ((current, ended, tokens), action) =>
+              if (Uci.EndGame.fromStrings(action).isDefined) (resetPieces, true, tokens :+ action)
+              else {
+                val (next, token) = applyAction(current, player, action)
+                (next, ended, tokens :+ token)
+              }
+            }
+          // still in Transition after an empty (skipped) turn; left by a turn's first action
+          val stillInTransition                  = endsPoint || (transition && turn.isEmpty)
+          (piecesAfter, !player, stillInTransition, acc :+ rendered.mkString(","))
       }
-      ._3
+      ._4
       .mkString(" ")
+
+  private def rollOffStarter(action: String): Option[Player] =
+    action match {
+      case Uci.DiceRoll.diceRollR(dice) =>
+        Uci.DiceRoll.fromStrings(dice).dice match {
+          case List(p2Die, p1Die) => Some(if (p2Die > p1Die) Player.P2 else Player.P1)
+          case _                  => None
+        }
+      case _                            => None
+    }
 
   private def applyAction(pieces: PointMap, player: Player, action: String): (PointMap, String) =
     if (action.lift(1).contains('@')) drop(pieces, player, action)

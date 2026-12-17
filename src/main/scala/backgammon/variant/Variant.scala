@@ -8,7 +8,6 @@ import strategygames.backgammon._
 import strategygames.backgammon.format.{ FEN, Uci }
 import strategygames.{ GameFamily, Phase, Player, Score, Status }
 
-import scala.util.Random
 import scala.annotation.nowarn
 
 // Correctness depends on singletons for each variant ID
@@ -642,17 +641,14 @@ abstract class Variant private[variant] (
           val nextIsCrawford =
             !(mps.p1Points == mps.target - 1 || mps.p2Points == mps.target - 1) &&
               (p1Points == mps.target - 1 || p2Points == mps.target - 1)
-          val startPlayer    = Random.shuffle(Player.all).head
+          // A fresh History: lastTurn is cleared, since it can't be attributed across the point
+          // boundary. halfMoveClock (the full-move counter) persists across the match; its
+          // boundary +1 is applied by the roll-off, which is the first to know the starter.
           val resetHistory   = History(
             multiPointState = Some(
               mps.copy(p1Points = p1Points, p2Points = p2Points, isCrawford = nextIsCrawford)
             ),
-            // halfMoveClock (the full-move counter) persists across the match. The per-action
-            // counters already increment it whenever an action passes play to P1, so the only
-            // handoff they miss is when the point's final action nominally passed play to P2
-            // (situation.player == P2) but P1 actually starts the next point.
-            halfMoveClock = situation.board.history.halfMoveClock +
-              (if (situation.player == P2 && startPlayer == P1) 1 else 0)
+            halfMoveClock = situation.board.history.halfMoveClock
           )
           val resetBoard     = Board
             .init(this)
@@ -660,7 +656,13 @@ abstract class Variant private[variant] (
               history = resetHistory,
               cubeData = if (nextIsCrawford) None else Some(CubeData.init)
             )
-          (Situation(resetBoard, startPlayer, Phase.Transition), Some(s"endgame:$outcome"))
+          // The one place a reset board is built: always in Transition. No starter is chosen;
+          // situation.player stays as the placeholder (the loser after a lift, the winner after
+          // a cube drop), which is the player the next turn slot expects.
+          (
+            Situation(resetBoard, situation.player, Phase.Transition),
+            Some(Uci.EndGame(outcome).uci)
+          )
         }
       case _                                          => (situation, None)
     }

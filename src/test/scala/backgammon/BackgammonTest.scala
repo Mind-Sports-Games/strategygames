@@ -46,8 +46,8 @@ class BackgammonTest extends Specification with ValidatedMatchers {
     )
 
   // A new game in Transition with the given placeholder player. P1 is the initial FEN; P2
-  // comes from the same FEN with player b (anchored like the old makeGame(variant, P2)), as
-  // until the roll-off picks the starter, a FEN is the only way to start with P2.
+  // comes from the same FEN with player b (anchored like the old makeGame(variant, P2)). Either
+  // way the first roll is the roll-off, so its dice decide who starts (P2's die first).
   def newGame(variant: Variant, startPlayer: Player = Player.P1): Game =
     startPlayer.fold(
       Game(variant),

@@ -174,15 +174,14 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
   // ── halfMoveClock persistence across points ───────────────────────────────
 
   "the reset board's halfMoveClock" should {
-    "persist, adding one when P1's final lift is followed by P1 starting the next point" in {
-      // P1's game-ending lift passes play to P2 (+0 from the lift): the P2→P1 handoff is
-      // only real if the (random) next start player is P1, so +1 iff that happens
+    // The reset doesn't know who starts the next point, so it carries the clock unchanged; the
+    // roll-off adds the boundary +1 when it passes play to P1 (BackgammonMatchGameTest).
+    "persist unchanged after P1's final lift" in {
       val (out, _) =
         Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5), halfMoveClock = 7))
-      out.board.history.halfMoveClock === 7 + (if (out.player == Player.P1) 1 else 0)
+      out.board.history.halfMoveClock === 7
     }
-    "persist unchanged when P2 made the final lift" in {
-      // P2's game-ending lift already counted the pass to P1 (+1 in Lift.finalizeAfter)
+    "persist unchanged after P2's final lift" in {
       val (out, _) =
         Backgammon.maybeTransitionMatch(
           endSituation(singleP2, 5, 15, MultiPointState(5), player = Player.P1, halfMoveClock = 7)
@@ -190,22 +189,42 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
       out.board.history.halfMoveClock === 7
     }
     "persist unchanged on a cube drop won by P1" in {
-      // P2's reject already counted the pass to P1 (+1 in CubeAction.finalizeAfter), so no
-      // further advance regardless of who starts the next point
       val (out, _) =
         Backgammon.maybeTransitionMatch(
           endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1, halfMoveClock = 7)
         )
       out.board.history.halfMoveClock === 7
     }
-    "advance on a cube drop won by P2 when P1 starts next" in {
-      // P1's reject passes play to P2 (+0), so as with a P1 lift the handoff is uncounted:
-      // +1 iff P1 starts the next point
+    "persist unchanged on a cube drop won by P2" in {
       val (out, _) =
         Backgammon.maybeTransitionMatch(
           endSituation(cubeDropP2, 0, 0, MultiPointState(5), player = Player.P2, halfMoveClock = 7)
         )
-      out.board.history.halfMoveClock === 7 + (if (out.player == Player.P1) 1 else 0)
+      out.board.history.halfMoveClock === 7
+    }
+  }
+
+  "the reset board's placeholder player" should {
+    "be the loser after a lift, and the winner after a cube drop" in {
+      Backgammon.maybeTransitionMatch(endSituation(single, 15, 5, MultiPointState(5)))._1.player === Player.P2
+      Backgammon
+        .maybeTransitionMatch(endSituation(singleP2, 5, 15, MultiPointState(5), player = Player.P1))
+        ._1
+        .player === Player.P1
+      Backgammon
+        .maybeTransitionMatch(endSituation(cubeDrop, 0, 0, MultiPointState(5), player = Player.P1))
+        ._1
+        .player === Player.P1
+      Backgammon
+        .maybeTransitionMatch(endSituation(cubeDropP2, 0, 0, MultiPointState(5), player = Player.P2))
+        ._1
+        .player === Player.P2
+    }
+    "clear lastTurn" in {
+      val sit          = endSituation(single, 15, 5, MultiPointState(5))
+      val withLastTurn =
+        sit.withHistory(sit.board.history.copy(lastTurn = List(format.Uci.DiceRoll(List(3, 4)))))
+      Backgammon.maybeTransitionMatch(withLastTurn)._1.board.history.lastTurn === Nil
     }
   }
 

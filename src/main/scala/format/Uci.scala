@@ -646,6 +646,33 @@ object Uci {
     def toYonkoma      = sys.error("Can't make a yonkoma UCI from a backgammon UCI")
   }
 
+  // The point result recorded in a backgammon match's actionStrs. Not an action: it can't be
+  // applied, and replay skips it.
+  final case class BackgammonEndGame(eg: backgammon.format.Uci.EndGame) extends Uci with Backgammon {
+    def gameLogic  = GameLogic.Backgammon()
+    def uci        = eg.uci
+    def shortUci   = eg.uci
+    def fishnetUci = eg.uci
+    def piotr      = eg.piotr
+
+    def origDest: Option[(Pos, Pos)] = None
+
+    val unwrap = eg
+
+    def toChess        = sys.error("Can't make a chess UCI from a backgammon UCI")
+    def toDraughts     = sys.error("Can't make a draughts UCI from a backgammon UCI")
+    def toFairySF      = sys.error("Can't make a fairysf UCI from a backgammon UCI")
+    def toSamurai      = sys.error("Can't make a samurai UCI from a backgammon UCI")
+    def toTogyzkumalak = sys.error("Can't make a togyzkumalak UCI from a backgammon UCI")
+    def toGo           = sys.error("Can't make a go UCI from a backgammon UCI")
+    def toBackgammon   = eg
+    def toAbalone      = sys.error("Can't make an abalone UCI from a backgammon UCI")
+    def toDameo        = sys.error("Can't make a dameo UCI from a backgammon UCI")
+    def toEntropy      = sys.error("Can't make an entropy UCI from a backgammon UCI")
+    def toFiveInARow   = sys.error("Can't make a fiveinarow UCI from a backgammon UCI")
+    def toYonkoma      = sys.error("Can't make a yonkoma UCI from a backgammon UCI")
+  }
+
   sealed abstract class Undo() extends Uci {
     def origDest: Option[(Pos, Pos)] = None
   }
@@ -1083,6 +1110,7 @@ object Uci {
     case u: backgammon.format.Uci.Undo        => BackgammonUndo(u)
     case et: backgammon.format.Uci.EndTurn    => BackgammonEndTurn(et)
     case ca: backgammon.format.Uci.CubeAction => BackgammonCubeAction(ca)
+    case eg: backgammon.format.Uci.EndGame    => BackgammonEndGame(eg)
   }
 
   def wrap(uci: abalone.format.Uci): Uci = uci match {
