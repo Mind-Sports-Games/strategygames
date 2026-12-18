@@ -2,7 +2,7 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ MultiPointState, Phase }
+import strategygames.{ MultiPointState, Phase, Player }
 import strategygames.backgammon.format.{ FEN, Forsyth }
 import strategygames.backgammon.variant.{ Backgammon, Variant }
 
@@ -247,4 +247,43 @@ class BackgammonMatchFenTest extends BackgammonTest with ValidatedMatchers {
     "matchTarget is 1" in { fen.matchTarget === 1 }
   }
 
+  // A game started from a Playing FEN ("from position" games, analysis) must stay Playing: its
+  // first roll is an ordinary roll, not a roll-off. The dice below are chosen so that a
+  // roll-off would pick the other player.
+  "a game started from a Playing FEN" should {
+    val playingP1 = FEN(Backgammon.initialFen.value.replace(" F ", " - "))
+    val playingP2 = FEN(playingP1.value.replace(" w ", " b "))
+    val crawford  = FEN("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 - 5 4 0 C 1")
+
+    "load as Playing through Game.apply(fen), for either player and for 'C'" in {
+      playingP1.phase === Phase.Playing
+      Game(Some(Backgammon), Some(playingP1)).situation.phase === Phase.Playing
+      Game(Some(Backgammon), Some(playingP2)).situation.phase === Phase.Playing
+      Game(Some(Backgammon), Some(crawford)).situation.phase === Phase.Playing
+      Game(Some(Backgammon), Some(crawford)).situation.board.history.multiPointState.map(_.isCrawford) ===
+        Some(true)
+    }
+    "allow doubles on the first roll" in {
+      Game(Some(Backgammon), Some(playingP1)).situation.diceRolls.size === 36
+      Game(Some(Backgammon), Some(playingP2)).situation.diceRolls.size === 36
+    }
+    "keep the player to move on the first roll, whatever the dice" in {
+      val p1 = Game(Some(Backgammon), Some(playingP1)).diceRoll(List(5, 1)).toOption.map(_._1)
+      p1.map(_.situation.player) === Some(Player.P1)
+      p1.map(_.actionStrs) === Some(Vector(Vector("5/1")))
+      p1.map(_.startedAtTurn) === Some(0)
+      val p2 = Game(Some(Backgammon), Some(playingP2)).diceRoll(List(1, 5)).toOption.map(_._1)
+      p2.map(_.situation.player) === Some(Player.P2)
+      p2.map(_.startedAtTurn) === Some(1)
+      val c  = Game(Some(Backgammon), Some(crawford)).diceRoll(List(1, 5)).toOption.map(_._1)
+      c.map(_.situation.player) === Some(Player.P2)
+    }
+    "replay as Playing" in {
+      Replay
+        .gameFromUciStrings(List("5/1", "l2k2"), Some(playingP1), Backgammon)
+        .toOption
+        .map(g => (g.situation.player, g.situation.phase, g.actionStrs)) ===
+        Some((Player.P1, Phase.Playing, Vector(Vector("5/1", "l2k2"))))
+    }
+  }
 }

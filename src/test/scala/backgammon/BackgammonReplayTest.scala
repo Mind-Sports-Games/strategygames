@@ -9,9 +9,10 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
 
   "Backgammon replay" should {
     "match play through of game" in {
-      // Pending: this record opens with "endturn", the pre-PLA-775 way of recording that P2 starts.
-      // Since PLA-1591 step 4d a game starts in Transition, where EndTurn is not allowed. The migration
-      // of old games (plan A.9) restores this as a legacy-game test; 4e adds a new-style P2-start test.
+      // A legacy game: this record opens with "endturn", the pre-PLA-775 way of recording that P2
+      // starts. EndTurn isn't allowed in Transition, so it starts from the legacy Playing P1-start
+      // position, the one plan A.9 says old games will need. The new-style P2 start (P2 wins the
+      // roll-off) is tested in "Backgammon match replay" below.
       val vectorActionStrs = Vector(
         Vector("endturn"),
         Vector("3/1", "e2h2", "g2h2", "endturn"),
@@ -111,11 +112,15 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
         Vector("3/6", "^l2", "^l2", "endturn"),
         Vector("3/1", "^j1")
       )
-      playActionStrs(vectorActionStrs.flatten[String].toList).toOption must beSome.like { case g: Game =>
+      val legacyFen        = FEN(Backgammon.initialFen.value.replace(" F ", " - "))
+      playActionStrs(
+        vectorActionStrs.flatten[String].toList,
+        Some(Game(Some(Backgammon), Some(legacyFen)))
+      ).toOption must beSome.like { case g: Game =>
         val replay = Replay
           .gameWithUciWhileValid(
             vectorActionStrs,
-            Backgammon.initialFen,
+            legacyFen,
             Backgammon
           )
           ._2
@@ -136,7 +141,7 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
         g.situation.board.pocketData === replay.situation.board.pocketData
         g.situation.board.unusedDice === replay.situation.board.unusedDice
       }
-    }.pendingUntilFixed
+    }
 
   }
 
