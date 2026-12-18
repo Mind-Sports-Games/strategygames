@@ -568,26 +568,49 @@ abstract class Variant private[variant] (
         )
     )
 
+  // Whether a point can be won as a gammon or backgammon
+  def gammonsCount(@nowarn board: Board): Boolean = true
+
+  // Whether `loser` would lose a backgammon if the point stopped now. While the two sides are still in
+  // contact that is anyone who has borne nothing off.
+  private def losesBackgammon(situation: Situation, loser: Player): Boolean =
+    if (situation.board.racePosition) backgammonPosition(situation, loser)
+    else situation.board.history.score(loser) == 0 && gammonsCount(situation.board)
+
+  private def losesGammon(situation: Situation, loser: Player): Boolean =
+    situation.board.racePosition && gammonPosition(situation, loser)
+
+  // A match ends with a plain status: only a single game's status says what the point was worth.
   def resignStatus(situation: Situation, player: Player): Status.type => Status =
-    if (situation.board.racePosition)
-      if (backgammonPosition(situation, player)) _.ResignBackgammon
-      else if (gammonPosition(situation, player)) _.ResignGammon
-      else _.Resign
-    else if (situation.board.history.score(player) == 0) _.ResignBackgammon
+    if (situation.isMatch) _.Resign
+    else if (losesBackgammon(situation, player)) _.ResignBackgammon
+    else if (losesGammon(situation, player)) _.ResignGammon
     else _.Resign
 
   def outOfTimeStatus(situation: Situation): Status.type => Status =
-    if (situation.board.racePosition)
-      if (backgammonPosition(situation, situation.player)) _.OutoftimeBackgammon
-      else if (gammonPosition(situation, situation.player)) _.OutoftimeGammon
-      else _.Outoftime
-    else if (situation.board.history.score(situation.player) == 0) _.OutoftimeBackgammon
+    if (situation.isMatch) _.Outoftime
+    else if (losesBackgammon(situation, situation.player)) _.OutoftimeBackgammon
+    else if (losesGammon(situation, situation.player)) _.OutoftimeGammon
     else _.Outoftime
 
   def insufficientMaterialStatus(situation: Situation): Status.type => Status =
-    if (situation.opponentHasInsufficientMaterialForBackgammon) _.GinBackgammon
-    else if (situation.opponentHasInsufficientMaterialForGammon) _.GinGammon
+    if (situation.isMatch) _.RuleOfGin
+    else if (certainBackgammon(situation)) _.GinBackgammon
+    else if (certainGammon(situation)) _.GinGammon
     else _.RuleOfGin
+
+  private def certainBackgammon(situation: Situation): Boolean =
+    gammonsCount(situation.board) && situation.opponentHasInsufficientMaterialForBackgammon
+
+  private def certainGammon(situation: Situation): Boolean =
+    gammonsCount(situation.board) && situation.opponentHasInsufficientMaterialForGammon
+
+  // The least the point can be worth to situation.player, who must be certain to win it. Unlike
+  // pointValue, a gammon the opponent could still save doesn't count.
+  def certainPointValue(situation: Situation): Int =
+    if (certainBackgammon(situation)) cubeValue(situation.board) * 3
+    else if (certainGammon(situation)) cubeValue(situation.board) * 2
+    else cubeValue(situation.board)
 
   // Who won the current point: the cube owner if the cube was dropped, otherwise whoever
   // has borne off all their pieces. None while the point is still in progress.
@@ -670,14 +693,12 @@ abstract class Variant private[variant] (
   private def cubeValue(board: Board): Int = board.cubeData.map(_.value).getOrElse(1)
 
   // The points at stake if `loser` lost the point now. Cube drop is handled first (a dropped
-  // cube ends the game before any bear-off). A loser still in contact (!racePosition) or with a
-  // checker in the opponent's home scores a backgammon; both paths give cubeValue * 3, so either
-  // classification of a finished position yields the same value.
+  // cube ends the game before any bear-off). A loser on the bar is still in contact even when the
+  // point is over, so having borne a checker off has to rule out the backgammon there too.
   def pointValue(situation: Situation, loser: Player): Int =
     if (cubeRejected(situation.board)) cubeValue(situation.board)
-    else if (!situation.board.racePosition) cubeValue(situation.board) * 3
-    else if (backgammonPosition(situation, loser)) cubeValue(situation.board) * 3
-    else if (gammonPosition(situation, loser)) cubeValue(situation.board) * 2
+    else if (losesBackgammon(situation, loser)) cubeValue(situation.board) * 3
+    else if (losesGammon(situation, loser)) cubeValue(situation.board) * 2
     else cubeValue(situation.board)
 
   // The value of a point that has just ended. situation.player is the loser's perspective at

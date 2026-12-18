@@ -52,6 +52,31 @@ class BackgammonPointValueTest extends BackgammonTest with ValidatedMatchers {
     "pointValue is cube value x3" in { loserPointValue(b) === 3 }
   }
 
+  // ── Still in contact: a backgammon unless the loser has borne a checker off ──
+
+  "a point still in contact" should {
+    val contact = "5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - w 0 0 - 1 0 0 - 99"
+    "be worth cube value x3 if the loser has borne nothing off" in {
+      loserPointValue(board(contact, 0, 0, Backgammon)) === 3
+    }
+    "be worth the cube value (x1) once the loser has borne a checker off" in {
+      loserPointValue(board(contact, 0, 1, Backgammon)) === 1
+    }
+  }
+
+  "a Hyper point still in contact" should {
+    def contact(cube: String) = s"9,1S,1S,1S/9,1s,1s,1s[] - - w 0 0 $cube 1 0 0 - 99"
+    "be worth 1 if the cube was never doubled" in {
+      loserPointValue(board(contact("-"), 0, 0, Hyper)) === 1
+    }
+    "be worth cube value x3 = 6 once the cube has been doubled" in {
+      loserPointValue(board(contact("1W"), 0, 0, Hyper)) === 6
+    }
+    "be worth the cube value (2) once the loser has borne a checker off" in {
+      loserPointValue(board(contact("1W"), 0, 1, Hyper)) === 2
+    }
+  }
+
   // ── Cube value scaling ────────────────────────────────────────────────────
 
   "gammon with the cube at 4" should {

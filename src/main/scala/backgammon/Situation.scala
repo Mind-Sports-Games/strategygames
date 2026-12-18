@@ -230,8 +230,12 @@ case class Situation(board: Board, player: Player, phase: Phase = Phase.Playing)
   def playable(strict: Boolean): Boolean =
     (board valid strict) && !end
 
+  def isMatch: Boolean = history.multiPointState.isDefined
+
+  // A match has no status until it is over: a point that ends mid-match is in the record instead.
   lazy val status: Option[Status] =
-    if (board.variant.cubeRejected(board)) Some(Status.CubeDropped)
+    if (isMatch) winner.map(_ => Status.VariantEnd)
+    else if (board.variant.cubeRejected(board)) Some(Status.CubeDropped)
     else if (board.variant.backgammonWin(this)) Some(Status.BackgammonWin)
     else if (board.variant.gammonWin(this)) Some(Status.GammonWin)
     else if (end) Some(Status.SingleWin)
@@ -328,7 +332,14 @@ case class Situation(board: Board, player: Player, phase: Phase = Phase.Playing)
         .getOrElse(false)
     else false
 
+  // The rule of gin: the player is certain to win the game. In a match that means the current point
+  // is certain to take them to the target, not only that they are certain to win it.
   def opponentHasInsufficientMaterial: Boolean =
+    opponentCannotWinPoint && history.multiPointState.forall { mps =>
+      player.fold(mps.p1Points, mps.p2Points) + board.variant.certainPointValue(this) >= mps.target
+    }
+
+  private def opponentCannotWinPoint: Boolean =
     if (board.unusedDice.isEmpty)
       noUnusedDiceGinPosition
     else

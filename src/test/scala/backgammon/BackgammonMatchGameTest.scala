@@ -2,7 +2,7 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ MultiPointState, Phase, Player, Score }
+import strategygames.{ MultiPointState, Phase, Player, Score, Status }
 import strategygames.backgammon.format.FEN
 import strategygames.backgammon.variant.Backgammon
 
@@ -317,7 +317,7 @@ class BackgammonMatchGameTest extends BackgammonTest with ValidatedMatchers {
     }
     "leave the game over with P1 as the match winner" in {
       Backgammon.winner(lifted.situation) === Some(Player.P1)
-      lifted.situation.status.nonEmpty === true
+      lifted.situation.status === Some(Status.VariantEnd)
     }
     "keep both counting invariants" in {
       lifted.plies - lifted.startedAtPly === lifted.actionStrs.flatten.size

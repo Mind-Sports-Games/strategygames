@@ -2,9 +2,9 @@ package strategygames.backgammon
 
 import org.specs2.matcher.ValidatedMatchers
 
-import strategygames.{ MultiPointState, Phase, Player, Score }
+import strategygames.{ MultiPointState, Phase, Player, Score, Status }
 import strategygames.backgammon.format.FEN
-import strategygames.backgammon.variant.{ Backgammon, Variant }
+import strategygames.backgammon.variant.{ Backgammon, Hyper, Variant }
 
 class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatchers {
 
@@ -84,6 +84,40 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
       out.phase === Phase.Transition
       out.board.cubeData === Some(CubeData.init)
     }
+    "leaves the match without a status" in { out.status === None }
+  }
+
+  // A loser on the bar is still "in contact", but has borne a checker off so can't lose a backgammon
+  "a single-point win mid-match with the loser on the bar" should {
+    val onBar        = "6,5s,4s,5/12[1s] - - w 15 5 - 1 0 0 - 99"
+    val (out, token) = Backgammon.maybeTransitionMatch(endSituation(onBar, 15, 5, MultiPointState(5)))
+    "awards 1 point and emits endgame:single" in {
+      token === Some("endgame:single")
+      out.board.history.multiPointState.map(_.p1Points) === Some(1)
+    }
+  }
+
+  "a Hyper win mid-match with the loser on the bar" should {
+    def result(cube: String) =
+      Hyper.maybeTransitionMatch(
+        endSituation(
+          s"6,1s,1s,4/12[1s] - - w 3 0 $cube 1 0 0 - 99",
+          3,
+          0,
+          MultiPointState(9),
+          variant = Hyper
+        )
+      )
+    "awards 1 point if the cube was never doubled" in {
+      val (out, token) = result("-")
+      token === Some("endgame:single")
+      out.board.history.multiPointState.map(_.p1Points) === Some(1)
+    }
+    "awards a backgammon once the cube has been doubled" in {
+      val (out, token) = result("1W")
+      token === Some("endgame:backgammon")
+      out.board.history.multiPointState.map(_.p1Points) === Some(6)
+    }
   }
 
   "a gammon win mid-match" should {
@@ -124,6 +158,14 @@ class BackgammonMatchTransitionTest extends BackgammonTest with ValidatedMatcher
     "records the winning points and winner returns P1" in {
       out.board.history.multiPointState.map(m => (m.p1Points, m.p2Points)) === Some((5, 0))
       Backgammon.winner(out) === Some(Player.P1)
+    }
+    "ends the match as VariantEnd, whatever the point was" in {
+      out.status === Some(Status.VariantEnd)
+      val gammonEnd = Backgammon.maybeTransitionMatch(endSituation(gammon, 15, 0, start))._1
+      val dropEnd   =
+        Backgammon.maybeTransitionMatch(endSituation(cubeDrop, 0, 0, start, player = Player.P1))._1
+      gammonEnd.status === Some(Status.VariantEnd)
+      dropEnd.status === Some(Status.VariantEnd)
     }
   }
 

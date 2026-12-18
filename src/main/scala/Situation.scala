@@ -128,7 +128,7 @@ sealed abstract class Situation(val board: Board, val player: Player) {
 
   def resignStatus(player: Player): Status.type => Status
 
-  def resignMatchStatus: Status.type => Status = _.ResignMatch
+  def resignMatchStatus: Status.type => Status = _.Resign
 
   // Transition only in backgammon (between points, and before the opening roll of a game).
   def phase: Phase = Phase.Playing
