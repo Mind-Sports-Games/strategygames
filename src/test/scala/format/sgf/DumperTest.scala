@@ -372,4 +372,47 @@ class DumperTest extends Specification with ValidatedMatchers {
   //   }
   // }
 
+  // The roll-off decides who starts a game that starts in Transition (the initial FEN), so SGF
+  // colours follow the dice there; every other start keeps the FEN's player, as old games need.
+  "Backgammon SGF player colours" should {
+    val bg              = strategygames.backgammon.variant.Backgammon
+    def fen(f: String)  = Some(FEN(GameLogic.Backgammon(), f))
+    val initialFen      = fen(bg.initialFen.value)
+    val p2Starts        = Vector(Vector("5/1", "l1k1", "e2j2", "endturn"), Vector("3/1", "e1h1", "g1h1"))
+    val p2StartsSgf     = ";B[51abqv]\n;W[31hefe]"
+    val p1Starts        = Vector(Vector("1/5", "l2k2", "e1j1", "endturn"), Vector("3/1"))
+    val playingMidMatch = fen("6,5s,5s,4/11,1S[] - - w 14 5 - 5 0 0 - 99")
+
+    "give P2 the first turn when P2 wins the roll-off from the initial position" in {
+      Dumper(Backgammon, p2Starts, initialFen) === p2StartsSgf
+    }
+    "give P1 the first turn when P1 wins it" in {
+      Dumper(Backgammon, p1Starts, initialFen).take(3) === ";W["
+    }
+    "follow an old b FEN, with or without the match fields" in {
+      Dumper(Backgammon, p2Starts, fen(bg.initialFen.value.replace(" w ", " b ").replace(" F ", " - "))) ===
+        p2StartsSgf
+      Dumper(Backgammon, p2Starts, fen("5S,3,3s,1,5s,4,2S/5s,3,3S,1,5S,4,2s[] - - b 0 0 1")) === p2StartsSgf
+    }
+    "keep P1 first with no FEN, and for a Playing w FEN, whatever the dice" in {
+      Dumper(Backgammon, p2Starts).take(3) === ";W["
+      Dumper(Backgammon, p2Starts, fen(bg.initialFen.value.replace(" F ", " - "))).take(3) === ";W["
+    }
+    "keep an old endturn P2 start as before" in {
+      val legacy = Vector(Vector("endturn"), Vector("3/1", "e1h1", "g1h1"))
+      Dumper(Backgammon, legacy) === ";W[]\n;B[31hefe]"
+    }
+    "write no node for a skipped turn, and keep the colours alternating around it" in {
+      // P1 wins the point with a lift; P1 also wins the roll-off, so P2's turn is skipped
+      val record = Vector(Vector("1/2", "^l1", "endgame:single"), Vector(), Vector("3/4", "l2i2"))
+      val lines  = Dumper(Backgammon, record, playingMidMatch).split("\n").toList
+      lines.size === 2
+      lines.map(_.take(3)) === List(";W[", ";W[")
+    }
+    "count skipped turns when dropping the first d turns" in {
+      val record = Vector(Vector("1/2", "^l1", "endgame:single"), Vector(), Vector("3/4", "l2i2"))
+      Dumper(Backgammon, record, playingMidMatch, 2).split("\n").toList.map(_.take(3)) === List(";W[")
+    }
+  }
+
 }
