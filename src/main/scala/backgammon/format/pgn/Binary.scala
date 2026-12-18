@@ -4,6 +4,7 @@ package format.pgn
 import strategygames.backgammon.format.Uci
 import strategygames.ActionStrs
 
+import scala.annotation.tailrec
 import scala.util.Try
 
 object Binary {
@@ -21,9 +22,27 @@ object Binary {
     val DiceRoll = 0 // needs 6 bits, 3 for each dice
     val OnePos   = 1 // needs 5 bits, 1 for Drop/Lift, 1 for Player, 3 for pos offset
     val TwoPos   = 2 // needs 10 bits, handles Move, 5 for each Pos
-    val Boolean  = 3 // needs 2-3 bits to determine type as it handles:
-    //                  EndTurn, Double Offer, Double Accept, Double Reject
+    val Boolean  = 3 // needs 4 bits to determine type as it handles:
+    //                  EndTurn, Double Offer, Double Accept, Double Reject,
+    //                  the four point results (endgame:<outcome>) and a skipped turn
   }
+
+  // Values of the Boolean action type. 0-3 are actions; 4-7 the point result recorded in a
+  // match (Uci.EndGame, in Uci.EndGame.outcomes order); 8 a turn the roll-off skipped, which is
+  // recorded as an empty turn and isn't a ply.
+  private object BooleanValue {
+    val EndTurn      = 0
+    val OfferDouble  = 1
+    val AcceptDouble = 2
+    val RejectDouble = 3
+    val EndGame      = 4
+    val SkippedTurn  = 8
+  }
+
+  // A ply read back, or the marker for an empty turn.
+  sealed private trait Read
+  final private case class Ply(uci: String) extends Read
+  private case object SkippedTurn           extends Read
 
   private def right(i: Int, x: Int): Int          = i & lengthMasks(x)
   // subset and bitAt have been added for backgammon be careful when using these
@@ -35,42 +54,67 @@ object Binary {
 
   private object Reader {
 
-    // If changing this, consider changing other gamelogics and also lila game maxPlies
-    private val maxPlies = 1000
+    // If changing this, consider changing other gamelogics and also lila game maxPlies.
+    // Backgammon allows more than the other gamelogics: a whole match is one game.
+    private val maxPlies = 20000
 
     def actionStrs(bs: List[Byte]): ActionStrs          = actionStrs(bs, maxPlies)
     def actionStrs(bs: List[Byte], nb: Int): ActionStrs = toActionStrs(intPlies(bs map toInt, nb))
 
-    def toActionStrs(plies: List[String]): ActionStrs =
-      if (plies.isEmpty) List()
-      else
-        plies
-          .map { ply =>
-            ply match {
-              case Uci.EndTurn.endTurnR() | Uci.CubeAction.cubeActionR(_) => s"${ply}#"
-              case _                                                      => s"${ply},"
+    // Groups the plies back into turns. A turn ends after endturn, cubeo, cubey and a point
+    // result; after cuben only if no point result follows (a dropped cube ends the point, so the
+    // reject and its point result share the loser's turn). A skipped turn is an empty turn.
+    private def toActionStrs(reads: List[Read]): ActionStrs = {
+      @tailrec
+      def go(rest: List[Read], turn: Vector[String], turns: Vector[List[String]]): Vector[List[String]] =
+        rest match {
+          case Nil                 => if (turn.isEmpty) turns else turns :+ turn.toList
+          case SkippedTurn :: tail =>
+            val closed = if (turn.isEmpty) turns else turns :+ turn.toList
+            go(tail, Vector(), closed :+ List())
+          case Ply(uci) :: tail    =>
+            val nextIsEndGame = tail.headOption.exists {
+              case Ply(next) => isEndGame(next)
+              case _         => false
             }
-          }
-          .mkString
-          .split("#")
-          .map(_.split(",").toList)
-          .toList
+            val endsTurn      = uci match {
+              case Uci.EndTurn.endTurnR()          => true
+              case Uci.CubeAction.cubeActionR("n") => !nextIsEndGame
+              case Uci.CubeAction.cubeActionR(_)   => true
+              case _ if isEndGame(uci)             => true
+              case _                               => false
+            }
+            if (endsTurn) go(tail, Vector(), turns :+ (turn :+ uci).toList)
+            else go(tail, turn :+ uci, turns)
+        }
+      go(reads, Vector(), Vector()).toList
+    }
 
-    def intPlies(bs: List[Int], pliesToGo: Int): List[String] =
-      bs match {
-        case _ if pliesToGo <= 0                                      => Nil
-        case Nil                                                      => Nil
-        case (b1 :: rest) if headerBit(b1) == ActionType.DiceRoll     =>
-          rollDiceUci(b1) :: intPlies(rest, pliesToGo - 1)
-        case (b1 :: rest) if headerBit(b1) == ActionType.OnePos       =>
-          onePosUci(b1) :: intPlies(rest, pliesToGo - 1)
-        case (b1 :: b2 :: rest) if headerBit(b1) == ActionType.TwoPos =>
-          twoPosUci(b1, b2) :: intPlies(rest, pliesToGo - 1)
-        case (b1 :: rest) if headerBit(b1) == ActionType.Boolean      =>
-          booleanUci(b1) :: intPlies(rest, pliesToGo - 1)
-        case x                                                        =>
-          !!(x map showByte mkString ",")
-      }
+    private def isEndGame(uci: String) = Uci.EndGame.fromStrings(uci).isDefined
+
+    // Reads at most pliesToGo plies; a skipped-turn marker isn't a ply, so it doesn't count.
+    private def intPlies(bs: List[Int], pliesToGo: Int): List[Read] = {
+      @tailrec
+      def go(bs: List[Int], pliesToGo: Int, acc: List[Read]): List[Read] =
+        bs match {
+          case _ if pliesToGo <= 0                                      => acc.reverse
+          case Nil                                                      => acc.reverse
+          case (b1 :: rest) if headerBit(b1) == ActionType.DiceRoll     =>
+            go(rest, pliesToGo - 1, Ply(rollDiceUci(b1)) :: acc)
+          case (b1 :: rest) if headerBit(b1) == ActionType.OnePos       =>
+            go(rest, pliesToGo - 1, Ply(onePosUci(b1)) :: acc)
+          case (b1 :: b2 :: rest) if headerBit(b1) == ActionType.TwoPos =>
+            go(rest, pliesToGo - 1, Ply(twoPosUci(b1, b2)) :: acc)
+          case (b1 :: rest) if headerBit(b1) == ActionType.Boolean      =>
+            booleanRead(b1) match {
+              case SkippedTurn => go(rest, pliesToGo, SkippedTurn :: acc)
+              case ply         => go(rest, pliesToGo - 1, ply :: acc)
+            }
+          case x                                                        =>
+            !!(x map showByte mkString ",")
+        }
+      go(bs, pliesToGo, Nil)
+    }
 
     // 2 action type
     // 3 first dice (1-6)
@@ -106,13 +150,19 @@ object Binary {
       s"${posFromInt(right(b1, 6))}${posFromInt(b2)}"
 
     // 2 action type
-    // 6 boolean type: 0 EndTurn, 1 OfferDouble, 2 AcceptDouble, 3 RejectDouble
-    def booleanUci(b1: Int): String = right(b1, 6) match {
-      case 0 => "endturn"
-      case 1 => "cubeo"
-      case 2 => "cubey"
-      case 3 => "cuben"
-      case _ => sys.error("uncoded boolean type")
+    // 6 boolean type: 0 EndTurn, 1 OfferDouble, 2 AcceptDouble, 3 RejectDouble,
+    //                 4-7 the point results (single, gammon, backgammon, cubedrop),
+    //                 8 a skipped turn
+    def booleanRead(b1: Int): Read = right(b1, 6) match {
+      case BooleanValue.EndTurn                                                                   => Ply("endturn")
+      case BooleanValue.OfferDouble                                                               => Ply("cubeo")
+      case BooleanValue.AcceptDouble                                                              => Ply("cubey")
+      case BooleanValue.RejectDouble                                                              => Ply("cuben")
+      case v if v >= BooleanValue.EndGame && v < BooleanValue.EndGame + Uci.EndGame.outcomes.size =>
+        Ply(Uci.EndGame(Uci.EndGame.outcomes(v - BooleanValue.EndGame)).uci)
+      case BooleanValue.SkippedTurn                                                               => SkippedTurn
+      case _                                                                                      =>
+        sys.error("uncoded boolean type")
     }
 
     def posFromInt(b1: Int): String = Pos(right(b1, 6)).get.toString()
@@ -132,14 +182,22 @@ object Binary {
         case Uci.Lift.liftR(_, orig)       => liftUci(orig)
         case Uci.EndTurn.endTurnR()        => endTurnUci()
         case Uci.CubeAction.cubeActionR(c) => cubeActionUci(c)
+        case Uci.EndGame.endGameR(outcome) => endGameUci(outcome)
         case _                             => sys.error(s"Invalid action to write: ${str}")
       }) map (_.toByte)
 
     def plies(strs: Iterable[String]): Array[Byte] =
       strs.toList.flatMap(ply).to(Array)
 
-    // can flatten because this GameLogic has a clear definition of an end of a turn in the actions
-    def actionStrs(strs: ActionStrs): Array[Byte] = plies(strs.flatten)
+    // Turns are written as their plies, since this GameLogic has a clear definition of the end
+    // of a turn in the actions; an empty turn (one the roll-off skipped) is written as a
+    // skipped-turn marker, so it isn't lost.
+    def actionStrs(strs: ActionStrs): Array[Byte] =
+      strs.toList
+        .flatMap { turn =>
+          if (turn.isEmpty) skippedTurnUci().map(_.toByte) else turn.toList.flatMap(ply)
+        }
+        .to(Array)
 
     // def passUci = List(headerBit(MoveType.Pass))
 
@@ -170,14 +228,20 @@ object Binary {
       List(headerBit(ActionType.OnePos) + liftBit + playerBit + posIndex - offset)
     }
 
-    def endTurnUci() = List((headerBit(ActionType.Boolean)))
+    def endTurnUci() = List(headerBit(ActionType.Boolean) + BooleanValue.EndTurn)
 
     def cubeActionUci(c: String) = c match {
-      case "o" => List((headerBit(ActionType.Boolean) + 1))
-      case "y" => List((headerBit(ActionType.Boolean) + 2))
-      case "n" => List((headerBit(ActionType.Boolean) + 3))
+      case "o" => List(headerBit(ActionType.Boolean) + BooleanValue.OfferDouble)
+      case "y" => List(headerBit(ActionType.Boolean) + BooleanValue.AcceptDouble)
+      case "n" => List(headerBit(ActionType.Boolean) + BooleanValue.RejectDouble)
       case _   => sys.error(s"Invalid cube action to write: ${c}")
     }
+
+    def endGameUci(outcome: String) = List(
+      headerBit(ActionType.Boolean) + BooleanValue.EndGame + Uci.EndGame.outcomes.indexOf(outcome)
+    )
+
+    def skippedTurnUci() = List(headerBit(ActionType.Boolean) + BooleanValue.SkippedTurn)
 
     private def headerBit(i: Int) = i << 6
 
