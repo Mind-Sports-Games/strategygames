@@ -246,7 +246,7 @@ object Uci {
 
     def undoable = false
 
-    def apply(situation: Situation) = situation.endTurn // situation.cubeAction(interaction)
+    def apply(situation: Situation) = situation.cubeAction(interaction)
   }
 
   object CubeAction {

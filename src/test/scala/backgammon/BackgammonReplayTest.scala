@@ -235,6 +235,17 @@ class BackgammonReplayTest extends BackgammonTest with ValidatedMatchers {
         .toOption
         .map(_.actionStrs) === Some(liveLift.actionStrs)
     }
+    "replay a cube drop through Uci" in {
+      val strs: List[String]     = live.actionStrs.flatten[String].toList
+      val ucis: List[format.Uci] = strs.flatMap(s => format.Uci(s))
+      ucis.size === strs.size
+      val replay                 = Replay(ucis, Some(matchFen), Backgammon).toOption.map(_.state)
+      replay.map(_.actionStrs) === Some(live.actionStrs)
+      replay.map(_.situation.player) === Some(live.situation.player)
+      replay.map(_.situation.board.history.multiPointState) === Some(
+        live.situation.board.history.multiPointState
+      )
+    }
   }
 
   // The pending legacy record without its leading "endturn" is a new-style game: its first roll,
